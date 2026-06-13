@@ -1,0 +1,29 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  class?: string;
+  type?: 'button' | 'submit' | 'reset';
+  id?: string;
+}
+
+const { href, variant = 'primary', class: className = '', type = 'button', id, ...rest } = Astro.props;
+
+const baseStyles = "rounded-lg px-6 py-3 text-sm font-semibold shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const variants = {
+  primary: "bg-primary text-primary-foreground hover:bg-primary/80",
+  secondary: "border border-border bg-card text-foreground hover:bg-muted"
+};
+---
+
+{
+  href ? (
+    <a href={href} id={id} class:list={[baseStyles, variants[variant], className]} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} id={id} class:list={[baseStyles, variants[variant], className]} {...rest}>
+      <slot />
+    </button>
+  )
+}

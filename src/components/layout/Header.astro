@@ -1,0 +1,28 @@
+---
+import { getLocaleFromUrl, useTranslations, getLocalizedPath } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<header class="w-full border-b border-border bg-background/80 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href={getLocalizedPath("/", locale)} class="text-xl font-bold tracking-tight text-foreground">
+      {t.common.title}
+    </a>
+    <nav class="hidden md:flex items-center gap-6">
+      <a href={getLocalizedPath("/", locale)} class="text-sm font-medium hover:text-primary transition">
+        {t.navigation.home}
+      </a>
+      <a href="#services" class="text-sm font-medium hover:text-primary transition">
+        {t.navigation.services}
+      </a>
+      <a href="#projects" class="text-sm font-medium hover:text-primary transition">
+        {t.navigation.projects}
+      </a>
+      <a href="#contact" class="text-sm font-medium hover:text-primary transition">
+        {t.navigation.contact}
+      </a>
+    </nav>
+  </div>
+</header>

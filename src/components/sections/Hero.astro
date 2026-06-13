@@ -1,0 +1,28 @@
+---
+import Button from '../ui/Button.astro';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<section class="flex flex-col items-center justify-center p-6 text-center md:p-24 bg-background text-foreground min-h-[calc(100vh-4rem)]">
+  <div class="max-w-3xl space-y-8">
+    <header class="space-y-4">
+      <h1 class="text-4xl font-bold tracking-tight sm:text-6xl text-foreground">
+        {t.hero.title}
+      </h1>
+      <p class="text-lg leading-8 text-muted-foreground sm:text-xl">
+        {t.hero.subtitle}
+      </p>
+    </header>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <Button href="#projects" variant="primary">
+        {t.hero.ctaPrimary}
+      </Button>
+      <Button href="#contact" variant="secondary">
+        {t.hero.ctaSecondary}
+      </Button>
+    </div>
+  </div>
+</section>
