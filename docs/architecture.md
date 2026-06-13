@@ -1,31 +1,31 @@
-# Architectural Documentation
+# Documentación Arquitectónica
 
-## Core Technologies
-- **Astro**: High-performance static-first site generator.
-- **React**: Used exclusively for dynamic client-side elements ("islands") such as 3D canvas and interactive components.
-- **Tailwind CSS (v4)**: Modern utility-first CSS framework configured via CSS-first configurations.
-- **TypeScript**: Strict configuration for robust types.
+## Tecnologías Principales
+- **Astro**: Generador de sitios web estático-primero de alto rendimiento.
+- **React**: Utilizado exclusivamente para elementos dinámicos en el lado del cliente ("islands" o islas) tales como el canvas 3D e interfaces interactivas complejas.
+- **Tailwind CSS (v4)**: Framework de estilos moderno utilitario configurado mediante archivos CSS nativos.
+- **TypeScript**: Configuración estricta para garantizar un tipado robusto.
 
-## Folder Organization
-- `src/assets/`: Static asset imports.
-- `src/components/ui/`: Pure reusable visual components (Buttons, Inputs, Cards).
-- `src/components/layout/`: Common structural layouts (Header, Footer, Navbar).
-- `src/components/sections/`: Page section wrappers (Hero, Services, Projects).
-- `src/components/interactive/`: JavaScript-hydrated components (MobileMenu, Modals).
-- `src/features/seo/`: SEO metadata generation, OpenGraph builders, translation alternates.
-- `src/features/cms/`: Headless WordPress API communication adapters, normalization layers.
-- `src/features/three/`: Isolated 3D components, canvas, loaders and controllers.
-- `src/i18n/`: Multilingual configuration, translation dictionaries, URL language utilities.
-- `src/lib/`: Low-level core integrations (structured logger, custom typed errors).
-- `src/styles/`: Centralized typography, CSS custom properties, and utility styles.
+## Organización de Directorios
+- `src/assets/`: Importaciones de recursos estáticos.
+- `src/components/ui/`: Componentes visuales puros y reutilizables (Botones, Inputs, Tarjetas).
+- `src/components/layout/`: Plantillas estructurales comunes (Header, Footer, Navbar).
+- `src/components/sections/`: Envoltorios de secciones de página (Hero, Servicios, Proyectos).
+- `src/components/interactive/`: Componentes hidratados con JavaScript en el cliente (Menú Móvil, Modales).
+- `src/features/seo/`: Generación de metadatos SEO, builders de OpenGraph y rutas alternativas.
+- `src/features/cms/`: Adaptadores de comunicación y normalización con la API de WordPress Headless.
+- `src/features/three/`: Componentes 3D aislados, canvas, model loaders y controladores de escena.
+- `src/i18n/`: Configuración multilingüe, diccionarios de traducción y utilidades de idioma en URLs.
+- `src/lib/`: Integraciones centrales de bajo nivel (logger estructurado, clases de error personalizadas).
+- `src/styles/`: Tipografía centralizada, propiedades personalizadas de CSS (variables) y hojas de estilo de utilidades.
 
-## Design System & Theme
-Centralized design system utilizing CSS Custom Properties in `src/styles/tokens.css` extending into Tailwind config.
-- **Primary Color**: `#0F3FFF` (Hyper Blue)
-- **Primary Theme**: Dark Mode (Default)
-- **Secondary Theme**: Light Mode
-- **Typography**: Space Grotesk loaded via layout prefetching.
+## Sistema de Diseño y Tema
+Sistema de diseño centralizado utilizando variables de CSS en `src/styles/tokens.css` expuestas hacia el compilador de Tailwind CSS.
+- **Color Principal**: `#0F3FFF` (Hyper Blue)
+- **Tema Principal**: Dark Mode / Modo Oscuro (Por defecto)
+- **Tema Secundario**: Light Mode / Modo Claro
+- **Tipografía**: Space Grotesk precargada centralizadamente en el Layout global.
 
-## Multilingual Support (i18n)
-- Locale default is `es`. English (`en`) is supported.
-- All visible texts are localized via key-value mappings.
+## Soporte Multilingüe (i18n)
+- Idioma predeterminado es `es`. Inglés (`en`) soportado de forma nativa.
+- Todos los textos visibles se localizan dinámicamente mediante diccionarios clave-valor.
