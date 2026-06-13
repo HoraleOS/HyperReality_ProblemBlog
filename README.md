@@ -1,158 +1,157 @@
 # Hyper Reality website v2
 
 ## Overview
-Hyper Reality Company's premium web platform. A high-performance, mobile-first, multilingüe, interactive web experience integrating three-dimensional design components, fluid animations, headless CMS capabilities, and strict engineering standards.
+Plataforma web premium para Hyper Reality Company. Una experiencia web interactiva, responsiva, mobile-first y multilingüe que integra componentes tridimensionales en tiempo real, animaciones fluidas, capacidades de WordPress Headless y estrictos estándares de ingeniería de software.
 
 ## Project Status
-The project is currently in the **foundation stage**. The core architecture, layouts, design system variables, and internationalization directories are initialized and verified.
+El proyecto se encuentra en la **fase de inicialización y bases**. La estructura de carpetas, configuraciones clave, variables de tema y directorios de internacionalización ya están creados y validados.
 
 ## Current Phase
-**Phase 1: Architecture Foundation** — Setting up directory boundaries, path aliases, configuration variables, themes, i18n, custom errors, and verification tooling.
+**Fase 1: Bases de Arquitectura** — Configuración de límites de directorios, alias de rutas, variables de configuración, esquemas de temas, internacionalización (i18n), excepciones del dominio y herramientas de validación.
 
 ## Implemented
-- Minimal Astro v6 project scaffolding.
-- React and Tailwind CSS v4 integrations.
-- TypeScript strict compiler options and path aliases.
-- Design System theme tokens (`tokens.css`, `typography.css`, `utilities.css`, `global.css`).
-- Localized translations dictionary and routing helper utilities (`es` as default, `en` supported).
-- Custom structured error classes (`AppError`, `CmsError`, `Scene3DError`, `LocaleError`).
-- Centralized structured console logger.
-- Visual components: Layout, Header, Hero, Button, ThemeToggle.
-- Core folder organization.
-- Architecture docs and technical debt logging.
+- Inicialización del proyecto mínimo en Astro v6.
+- Integración nativa de React y Tailwind CSS v4.
+- Configuración de compilador estricto de TypeScript y alias de rutas.
+- Tokens del Sistema de Diseño (`tokens.css`, `typography.css`, `utilities.css`, `global.css`).
+- Diccionario de traducción dinámico y utilidades de enrutamiento i18n (`es` como predeterminado, `en` soportado).
+- Excepciones personalizadas del dominio (`AppError`, `CmsError`, `Scene3DError`, `LocaleError`).
+- Logger estructurado y formateado por consola.
+- Componentes visuales base: Layout, Header, Hero, Button y ThemeToggle.
+- Organización de directorios del proyecto.
+- Bitácoras de arquitectura y registro de deuda técnica.
 
 ## In Progress
-- Staging and auditing architecture baseline.
+- Pruebas y staging del baseline de la arquitectura.
 
 ## Planned
-- **Phase 2:** Component development (visual UI, layouts, sections, form inputs).
-- **Phase 3:** Headless WordPress CMS integration (REST API/GraphQL, schemas, adapters).
-- **Phase 4:** React Three Fiber 3D Canvas integration, asset compression pipelines, and performance budgets.
-- **Phase 5:** GSAP timeline animations and scroll-synchronized triggers.
+- **Fase 2:** Desarrollo de componentes comunes de UI, layouts completos y secciones de página.
+- **Fase 3:** Integración del CMS de WordPress Headless (endpoints REST/GraphQL, adaptadores y validación de esquemas).
+- **Fase 4:** Integración de Canvas 3D con React Three Fiber, compresión y optimización de polígonos/texturas.
+- **Fase 5:** Animaciones complejas y timelines sincronizados con scroll usando GSAP y ScrollTrigger.
 
 ## Tech Stack
 - **Core:** Astro v6, React, Tailwind CSS v4, TypeScript
-- **State Management:** React Context (Zustand planned for 3D state)
-- **CMS:** Headless WordPress (planned)
-- **3D Graphics:** React Three Fiber / Three.js (planned)
-- **Animations:** GSAP & ScrollTrigger (planned)
-- **Tooling:** ESLint, Prettier, npm (scripts build/dev/preview/check)
+- **Estado:** React Context (Zustand planificado para sincronización 3D)
+- **CMS:** WordPress Headless (planificado)
+- **Gráficos 3D:** React Three Fiber / Three.js (planificado)
+- **Animaciones:** GSAP y ScrollTrigger (planificado)
+- **Calidad:** ESLint, Prettier, npm scripts
 
 ## Architecture
-See details in [architecture.md](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/docs/architecture.md).
+Ver detalles en [architecture.md](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/docs/architecture.md).
 
 ## Folder Structure
 ```text
 src/
-├── assets/             # Images, SVGs, static files
+├── assets/             # Recursos estáticos importados (SVGs, iconos)
 ├── components/
-│   ├── ui/             # Reusable visual components (Button, Input)
-│   ├── layout/         # Structural wrappers (Header, Footer)
-│   ├── sections/       # Main section divisions (Hero, About)
-│   └── interactive/    # Interactive islands (ThemeToggle, MobileMenu)
-├── config/             # Site configuration and parameters
-├── constants/          # Constant declarations and limits
-├── content/            # Local content collections (Astro schemas)
+│   ├── ui/             # Componentes visuales reutilizables puros (Button, Input)
+│   ├── layout/         # Componentes estructurales (Header, Footer, Navbar)
+│   ├── sections/       # Divisiones principales de página (Hero, Services, Projects)
+│   └── interactive/    # Islas interactivas hidratadas con JS (ThemeToggle)
+├── config/             # Configuración general y de servicios del sitio
+├── constants/          # Constantes estables y límites globales
+├── content/            # Colecciones locales de Astro schemas
 ├── features/
-│   ├── cms/            # Headless WordPress clients and adapters
-│   ├── seo/            # Metadata and canonical URL builders
-│   └── three/          # Isolated 3D scene elements
-├── hooks/              # Reusable React hooks
+│   ├── cms/            # Clientes de WordPress API y adaptadores
+│   ├── seo/            # Generadores de metadatos y URL canonicals
+│   └── three/          # Componentes aislados y escenas 3D
+├── hooks/              # Hooks reutilizables de React
 ├── i18n/
-│   ├── translations/   # Dictionary files (es.ts, en.ts)
-│   └── utils.ts        # URL locale extractors and path builders
-├── layouts/            # Global document layouts (Layout.astro)
-├── lib/                # Shared infrastructure (logger, errors)
-├── pages/              # Astro routing controllers
-├── store/              # Global state wrappers
-├── styles/             # Centralized design tokens and CSS configurations
-├── types/              # Domain interfaces
-└── utils/              # Pure utility helpers
+│   ├── translations/   # Diccionarios de traducción (es.ts, en.ts)
+│   └── utils.ts        # Extractores de locales de URLs y builders de rutas
+├── layouts/            # Plantillas globales de documentos (Layout.astro)
+├── lib/                # Utilidades de infraestructura (logger, errors)
+├── pages/              # Controladores de rutas de Astro
+├── store/              # Estado global del cliente
+├── styles/             # Variables CSS y configuraciones globales de estilos
+├── types/              # Interfaces globales compartidas de TypeScript
+└── utils/              # Funciones puras de utilidad
 ```
 
 ## Design System
-Centralized HSL/Hex color variables declared in [tokens.css](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/src/styles/tokens.css) and registered inside Tailwind CSS v4.
-- **Themes:** Default Dark theme, Light theme toggle support.
-- **Primary Color:** `#0F3FFF` (Hyper Blue)
-- **Primary Theme Background:** `#000000` (Dark)
-- **Primary Theme Text:** `#FFFFFF` (White)
+Variables centralizadas en Hex declaradas en [tokens.css](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/src/styles/tokens.css) y mapeadas dentro de Tailwind CSS v4.
+- **Temas:** Tema oscuro (Dark) por defecto, soporte de tema claro (Light) disponible.
+- **Color Principal:** `#0F3FFF` (Hyper Blue)
+- **Fondo de Tema Oscuro:** `#000000` (Dark)
+- **Texto de Tema Oscuro:** `#FFFFFF` (White)
 
 ## Typography
-- **Primary Font:** Space Grotesk loaded via Google Fonts prefetching.
-- **Weights:** 300 (light detail), 400 (body), 500 (labels), 600 (subheadings), 700 (headings).
+- **Fuente Principal:** Space Grotesk cargada centralizadamente mediante prefetching de Google Fonts.
+- **Pesos:** 300 (detalles ligeros), 400 (cuerpo), 500 (etiquetas/botones), 600 (subtítulos), 700 (headings principales).
 
 ## Theme
-Configured using `data-theme` HTML root attributes. React-independent styling defaults avoid flashing or mismatching hydration states.
+Configurado mediante atributos de HTML `data-theme`. No se requiere React para aplicar los temas iniciales, previniendo parpadeos de color y hydration mismatch en el cliente.
 
 ## Internationalization
-Managed dynamically under [src/i18n/](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/src/i18n/).
-- Locales: `es` (default), `en` (supported).
-- Add new translations by creating dictionary files under `translations/` matching `TranslationSchema`.
+Ubicado en [src/i18n/](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/src/i18n/).
+- Idiomas: `es` (predeterminado), `en` (soportado).
+- Para añadir traducciones, basta con extender los archivos diccionarios dentro de `translations/` bajo la firma común `TranslationSchema`.
 
 ## SEO
-Primary meta tag injection blocks are built dynamically in `Layout.astro` including OpenGraph, Twitter Cards, canonical link validation, and localized alternate indexes.
+Metadatos inyectados dinámicamente en `Layout.astro` configurando OpenGraph, Twitter Cards, validación canonical y etiquetas hreflang para multilenguaje.
 
 ## SEM and Analytics
-Prepared for tag managers and tracking inputs. Code implementations are isolated and will be added under config files once tracking credentials are confirmed.
+Preparado para implementaciones futuras de trackers (GA4, píxeles de Meta, GTM) centralizados en archivos de configuración específicos para no dispersar scripts en el código.
 
 ## WordPress Headless
-Prepared CMS data pipeline structures located under `features/cms/`. Connectors must convert raw external responses into validated domain model objects using adapters.
+Estructuras preparadas bajo `features/cms/`. Los adaptadores se encargarán de mapear y normalizar las respuestas crudas de la API hacia modelos de tipado interno.
 
 ## 3D Architecture
-R3F, canvas, and Draco-compression workflows are isolated inside `features/three/`. Budget policies require loaders to supply static image fallbacks on WebGL unsupported devices.
+Las dependencias y configuraciones 3D se mantienen aisladas bajo `features/three/`. Las directivas de carga diferida de Astro (`client:visible`, `client:media`) se usarán para optimizar la hidratación del Canvas 3D.
 
 ## Asset Optimization
-3D elements and heavy assets must be cleaned and compressed using Draco/Meshopt and WebP/KTX2 texture mapping before release.
+Los modelos 3D futuros deben limpiarse y exportarse como archivos GLB/gltf comprimidos mediante Draco o Meshopt y texturas optimizadas en WebP/KTX2 antes de subirse.
 
 ## Error Handling
-Strongly typed system defining domain errors under `src/lib/errors.ts`. Includes standard tracking hooks for CMS, WebGL rendering, and invalid locales.
+Estructura de excepciones tipadas en [errors.ts](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/src/lib/errors.ts) cubriendo fallas de red del CMS, errores de renderizado 3D e idiomas no soportados.
 
 ## Testing
-Configuration blocks are ready. Vitest and Playwright tests are planned.
+Soportes para Vitest y Playwright listos para ser configurados e implementados en fases posteriores de la UI.
 
 ## Performance
-- Core Web Vitals target: LCP < 2.5s, CLS < 0.1, INP < 200ms.
-- High-level static render paths. Client loading is deferred using Astro visible and media directives.
+- Objetivos Core Web Vitals: LCP < 2.5s, CLS < 0.1, INP < 200ms.
+- Enfoque estático por defecto. La carga de JavaScript se restringe a las islas interactivas necesarias.
 
 ## Accessibility
-Astro builds are validated to match WCAG 2.1 AA checklist parameters, including keyboard tabs, skip navigation anchors, and screen reader labels.
+Uso de HTML5 semántico estructurado, focus ring visible en interacciones de teclado, skip link para navegación rápida y etiquetas de accesibilidad ARIA preparadas en layouts.
 
 ## Environment Variables
-- `PUBLIC_LOG_LEVEL`: Mappings for log verbosity filtering (debug, info, warn, error).
+- `PUBLIC_LOG_LEVEL`: Modifica la cantidad de logs mostrados por consola (debug, info, warn, error).
 
 ## Development
-To start the local development environment:
+Para iniciar el servidor de desarrollo local:
 ```sh
 npm run dev
 ```
 
-To run a static bundle compile:
+Para realizar la compilación estática de producción:
 ```sh
 npm run build
 ```
 
-To preview the local static compile:
+Para previsualizar la compilación de producción de forma local:
 ```sh
 npm run preview
 ```
 
 ## Deployment
-Static distribution bundle compile output is targetted to the local `dist/` directory, optimized for rapid edge/CDN distribution.
+El bundle estático generado se guarda en el directorio local `dist/`, optimizado para su despliegue inmediato en CDNs o plataformas de hosting edge.
 
 ## Git Workflow
-We employ a lightweight feature-branch workflow.
-1. `main` branch must always compile successfully and remain stable.
-2. Direct development on `main` is disallowed. Developers branch from `main` to short-lived prefixes (`feat/`, `fix/`, `chore/`).
-3. Commit messages adhere to Conventional Commits: `<type>(<scope>): <short description>`.
+1. La rama `main` siempre debe ser estable, funcional y compilar limpiamente.
+2. Está prohibido el desarrollo directo sobre `main`. Se deben usar ramas de corta duración prefijadas (`feat/`, `fix/`, `chore/`).
+3. Los commits deben seguir el estándar Conventional Commits: `<type>(<scope>): <descripción corta en inglés>`.
 
 ## Technical Debt
-See [tech-debt.md](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/docs/tech-debt.md).
+Ver el archivo [tech-debt.md](file:///c:/Users/hecto/Documents/Hyper%20Reality%20Company/Proyectos/hyper-reality-website-v2/docs/tech-debt.md).
 
 ## Contribution Rules
-- Write functional code in technical English.
-- Avoid using `any` type annotations.
-- Do not add comments within code blocks. All documentation and TODO explanations live in Markdown logs.
-- Format files using Prettier before staging.
+- Nombres de archivos, variables, componentes, commits y comentarios técnicos deben escribirse en inglés.
+- Prohibido el uso deliberado de anotaciones `any`.
+- No colocar explicaciones técnicas en comentarios del código; toda justificación debe registrarse en las bitácoras o documentación de arquitectura en Markdown.
+- Dar formato a los archivos con Prettier antes de subirlos.
 
 ## Progress Log
-- **2026-06-13:** Setup Astro core, Tailwind, React, i18n structure, custom errors, log utility, design system layout, and living logs.
+- **2026-06-13:** Bootstrap de Astro, Tailwind v4, React, estructura i18n, custom errors, utilidades de logs, tokens de temas y layouts semánticos.
