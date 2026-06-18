@@ -29,3 +29,101 @@ Sistema de diseño centralizado utilizando variables de CSS en `src/styles/token
 ## Soporte Multilingüe (i18n)
 - Idioma predeterminado es `es`. Inglés (`en`) soportado de forma nativa.
 - Todos los textos visibles se localizan dinámicamente mediante diccionarios clave-valor.
+- Detección automática de idioma del navegador via `navigator.language` en `<head>` (script `is:inline`).
+- Preferencia persistida en `localStorage` con clave `hr-lang`.
+- La redirección a `/en/` ocurre de forma transparente bajo el preloader.
+
+## Global Scroll and Motion Architecture
+
+### Decisión arquitectónica
+
+El sistema de scroll y animaciones del proyecto sigue la estrategia:
+
+```
+Native browser scroll + CSS position: sticky + GSAP ScrollTrigger + progressive enhancement
+```
+
+### Motivación
+
+- El scroll nativo es la fuente única y global de desplazamiento.
+- No se instala ni utiliza ningún motor de smooth scroll externo.
+- GSAP ScrollTrigger sincroniza animaciones con el progreso real del scroll sin interceptarlo.
+- El contenido es funcional sin JavaScript activo.
+
+### Librerías explícitamente excluidas
+
+No se instalarán ni usarán globalmente: Lenis, Locomotive Scroll, Framer Motion, react-spring ni ninguna librería de smooth scroll. El alias `@motion/*` apunta exclusivamente a `src/shared/motion/`.
+
+### Responsabilidad de CSS
+
+CSS controla estructura, layout, breakpoints, stacking contexts, overflow y estados visuales base. `position: sticky` se usa cuando CSS puede resolver el comportamiento sin JavaScript. `scroll-behavior: smooth` se limita a navegación por anchors.
+
+### Responsabilidad de GSAP y ScrollTrigger
+
+GSAP controla únicamente storytelling: timelines, reveals, opacity, transform (translate, scale, rotate), parallax moderado y secuencias de entrada/salida. No anima propiedades que generan layout recalculation: `top`, `left`, `width`, `height`, `margin`, `padding`.
+
+### Arquitectura centralizada
+
+```
+src/shared/motion/
+├── gsap.ts                — registro único de GSAP + ScrollTrigger
+├── create-scroll-scene.ts — abstracción reutilizable para escenas
+├── motion-preferences.ts  — detección de reduced motion y listeners
+├── scroll-breakpoints.ts  — breakpoints de animación centralizados
+└── types.ts               — tipos estrictos para configuraciones
+```
+
+Importar siempre desde `@motion/gsap` para garantizar el registro único del plugin.
+
+### Estrategia mobile-first
+
+- Mobile: scroll completamente nativo, sin parallax, sin Canvas 3D innecesario, sin timelines pesadas.
+- Tablet y desktop: timelines más completas activadas mediante `gsap.matchMedia()`.
+- Nunca cargar modelos 3D en mobile sin validación explícita de rendimiento.
+
+### Reduced motion
+
+`prefers-reduced-motion: reduce` se detecta centralmente en `motion-preferences.ts`. Cuando está activo: `createScrollScene` salta al estado final de la timeline (`progress(1)`), sin animación progresiva. No se repite esta lógica en cada componente.
+
+### Ciclo de vida y limpieza
+
+En componentes React: usar `gsap.context()` dentro de `useEffect` con cleanup en el return. `createScrollScene` retorna una función de cleanup que llama `trigger.kill()` y `timeline.kill()`. Nunca dejar triggers huérfanos ni acumular instancias entre navegaciones.
+
+### Secciones cinematográficas — convención
+
+```html
+<section class="scroll-scene">
+  <div class="scroll-scene__sticky">
+    <div class="scroll-scene__media"></div>
+    <div class="scroll-scene__content"></div>
+  </div>
+</section>
+```
+
+La altura de cada escena la define su contenido. No usar valores arbitrarios de `vh` sin justificación. La home usa pocas escenas cinematográficas clave.
+
+### Estrategia de assets
+
+Orden de preferencia por eficiencia:
+1. Imagen estática responsive
+2. Video corto optimizado
+3. Animación DOM controlada por scroll
+4. Secuencia de imágenes cuando esté justificado
+5. 3D en tiempo real solo cuando la interacción lo requiera
+
+### Uso de R3F
+
+React Three Fiber permanece aislado en islands específicas bajo `src/features/three/`. No se integra en el sistema de scroll global. Se activa solo cuando existe necesidad de interacción 3D real.
+
+### Compatibilidad con Astro
+
+Astro controla estructura, HTML semántico, SEO y render inicial. React se usa solo para interacciones con estado o ciclo de vida complejo. Los componentes Astro simples pueden inicializar GSAP mediante scripts de módulo sin convertirse en islands React.
+
+### Errores que deben evitarse
+
+- Aplicar `will-change: transform` globalmente.
+- Usar `ScrollTrigger.refresh()` indiscriminadamente.
+- Crear ScrollTriggers fuera de un `gsap.context()` en React.
+- Animar elementos sticky directamente (animar sus hijos internos).
+- Instalar cualquier librería de smooth scroll global.
+- Dejar timelines sin cleanup al desmontar componentes.
