@@ -34,7 +34,6 @@
   pointer-events: auto;
 }
 
-/* ── Logo ─────────────────────────────────────────────── */
 .sm-logo {
   display: flex;
   align-items: center;
@@ -67,14 +66,12 @@
   font-weight: 700;
 }
 
-/* ── Header right ──────────────────────────────────────── */
 .sm-header-right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-/* ── Toggle button (Menu / Close) ─────────────────────── */
 .sm-toggle {
   position: relative;
   display: inline-flex;
@@ -116,7 +113,6 @@
   line-height: 1;
 }
 
-/* ── Hamburger icon ───────────────────────────────────── */
 .sm-icon {
   position: relative;
   width: 14px;
@@ -140,7 +136,6 @@
   will-change: transform;
 }
 
-/* ── Pre-layers (slide-in animation) ─────────────────── */
 .sm-prelayers {
   position: absolute;
   top: 0;
@@ -166,7 +161,6 @@
   opacity: 0;
 }
 
-/* ── Panel ────────────────────────────────────────────── */
 .staggered-menu-panel {
   position: absolute;
   top: 0;
@@ -207,7 +201,6 @@
   gap: 1rem;
 }
 
-/* ── Nav items ────────────────────────────────────────── */
 .sm-panel-list {
   list-style: none;
   margin: 0;
@@ -235,7 +228,6 @@
   transition: color 0.2s ease;
   display: inline-block;
   text-decoration: none;
-  /* Fixed padding so number spacing doesn't scale with font-size */
   padding-right: 2.8rem;
 }
 
@@ -253,7 +245,6 @@
   transform-origin: 50% 100%;
 }
 
-/* ── Item numbering — tight to the text ──────────────── */
 .sm-panel-list[data-numbering] {
   counter-reset: smItem;
 }
@@ -263,7 +254,6 @@
   content: counter(smItem, decimal-leading-zero);
   position: absolute;
   top: 0.1em;
-  /* Fixed offset from item's right edge — keeps number close regardless of font size */
   right: 0.2rem;
   font-size: 0.68rem;
   font-weight: 600;
@@ -274,7 +264,6 @@
   opacity: var(--sm-num-opacity, 0);
 }
 
-/* ── Socials section ──────────────────────────────────── */
 .sm-socials {
   margin-top: auto;
   padding-top: 2rem;
@@ -334,12 +323,10 @@
   border-radius: 2px;
 }
 
-/* ── Extra buttons (theme + lang) — glass + curtain fill ── */
 .nav-extra-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Glass base with curtain (blue fills from left on hover) */
   background: linear-gradient(to right, #0f3fff 50%, rgba(255, 255, 255, 0.08) 50%);
   background-size: 200% 100%;
   background-position: 100% 0;
@@ -349,7 +336,6 @@
   border-radius: 8px;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.85);
-  /* Symmetrical fixed size */
   height: 2.1rem;
   min-width: 2.1rem;
   padding: 0 0.55rem;
@@ -389,7 +375,6 @@
   letter-spacing: 0.12em;
 }
 
-/* ── Mobile: panel full width ─────────────────────────── */
 @media (max-width: 1024px) {
   .staggered-menu-panel,
   .sm-prelayers {

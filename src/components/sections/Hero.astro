@@ -42,7 +42,6 @@ const socialLinks = [
 ---
 
 <style is:global>
-  /* Social icon hover: scale + glow */
   [data-hero-social] a {
     transition: color 0.2s, transform 0.2s, filter 0.2s;
   }
@@ -52,7 +51,6 @@ const socialLinks = [
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
   }
 
-  /* Light theme: icons become dark */
   [data-theme="light"] [data-hero-social] a {
     color: rgba(0, 0, 0, 0.45) !important;
   }
@@ -70,7 +68,6 @@ const socialLinks = [
   class="relative min-h-screen bg-background overflow-hidden"
   aria-label="Hero"
 >
-  <!-- Social links column — no separator after the last icon -->
   <div class="hidden lg:flex flex-col items-center gap-3 absolute left-6 xl:left-10 top-1/2 -translate-y-1/2 z-10" data-hero-social>
     {socialLinks.map(({ label, href, icon }, idx) => (
       <>
@@ -91,7 +88,6 @@ const socialLinks = [
 
   <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-20 lg:pt-0">
     <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1">
-      <!-- Ambient blue glow matching the statue's built-in neon effect -->
       <div
         class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[640px] h-[560px] pointer-events-none"
         aria-hidden="true"
@@ -123,7 +119,6 @@ const socialLinks = [
           class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-6
                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl"
         >
-          <!-- Inline style forces color over any Tailwind cascade issue -->
           <span style="color: var(--color-primary)">{t.hero.headlineAccentFirst}</span>{' '}
           {t.hero.headlineConnector}{' '}
           <span style="color: var(--color-primary)">{t.hero.headlineAccent2}</span>{' '}
