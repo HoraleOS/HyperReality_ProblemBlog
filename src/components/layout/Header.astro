@@ -1,57 +1,23 @@
 ---
-import { Image } from 'astro:assets';
 import logoImg from '@assets/logo.png';
-import { getLocaleFromUrl, useTranslations, getLocalizedPath } from '../../i18n/utils';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+import NavigationHeader from '../interactive/NavigationHeader';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-const navItems = [
-  { label: t.navigation.services, href: '#servicios' },
-  { label: t.navigation.cases,    href: '#casos'     },
-  { label: t.navigation.technology, href: '#tecnologia' },
-  { label: t.navigation.about,    href: '#nosotros'  },
-  { label: t.navigation.contact,  href: '#contacto'  },
+const items = [
+  { label: t.navigation.services,   ariaLabel: t.navigation.services,   link: '#servicios'  },
+  { label: t.navigation.cases,      ariaLabel: t.navigation.cases,      link: '#casos'       },
+  { label: t.navigation.technology, ariaLabel: t.navigation.technology, link: '#tecnologia'  },
+  { label: t.navigation.about,      ariaLabel: t.navigation.about,      link: '#nosotros'    },
+  { label: t.navigation.contact,    ariaLabel: t.navigation.contact,    link: '#contacto'    },
 ];
 ---
 
-<header
-  data-header
-  class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-5 md:px-10 lg:px-14"
->
-  <a
-    href={getLocalizedPath('/', locale)}
-    class="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
-    aria-label="HyperReality — Inicio"
-  >
-    <Image
-      src={logoImg}
-      alt="HyperReality"
-      class="h-8 w-auto"
-      loading="eager"
-    />
-  </a>
-
-  <nav class="hidden md:flex items-center gap-8" aria-label="Navegación principal">
-    {navItems.map(({ label, href }) => (
-      <a
-        href={href}
-        class="text-xs font-semibold uppercase tracking-widest text-white/70 hover:text-white transition-colors duration-200"
-      >
-        {label}
-      </a>
-    ))}
-  </nav>
-
-  <button
-    type="button"
-    aria-label="Abrir menú"
-    aria-expanded="false"
-    class="md:hidden flex flex-col gap-[5px] p-2 focus-ring"
-    data-mobile-menu-toggle
-  >
-    <span class="block w-5 h-px bg-white"></span>
-    <span class="block w-5 h-px bg-white"></span>
-    <span class="block w-3 h-px bg-white"></span>
-  </button>
-</header>
+<NavigationHeader
+  client:load
+  logoUrl={logoImg.src}
+  items={items}
+  locale={locale}
+/>

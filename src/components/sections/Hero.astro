@@ -36,10 +36,6 @@ const socialLinks = [
   class="relative min-h-screen bg-background overflow-hidden"
   aria-label="Hero"
 >
-  <div class="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none" aria-hidden="true">
-    <div class="w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px] -translate-x-1/4 translate-y-1/4"></div>
-  </div>
-
   <div class="hidden lg:flex flex-col items-center gap-3 absolute left-6 xl:left-10 top-1/2 -translate-y-1/2 z-10" data-hero-social>
     {socialLinks.map(({ label, href, icon }) => (
       <>
@@ -56,20 +52,26 @@ const socialLinks = [
     ))}
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-24 lg:pt-0">
-    <div class="relative flex items-end justify-center lg:items-end lg:justify-center order-1 lg:order-1 h-[55vw] lg:h-auto">
-      <div data-hero-image class="relative h-full w-full flex items-end justify-center">
+  <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-20 lg:pt-0">
+    <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1">
+      <div
+        class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[420px] h-[420px] pointer-events-none"
+        aria-hidden="true"
+        style="background: radial-gradient(ellipse at 50% 80%, rgba(15,63,255,0.32) 0%, rgba(15,63,255,0.14) 40%, transparent 70%); filter: blur(48px);"
+      ></div>
+
+      <div data-hero-image class="relative h-full w-full flex items-end justify-center z-10">
         <Image
           src={heroStatue}
           alt="HyperReality — Experiencias inmersivas"
-          class="h-full w-auto max-h-[90vh] object-contain object-bottom select-none"
+          class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
           loading="eager"
           fetchpriority="high"
         />
       </div>
     </div>
 
-    <div class="relative flex flex-col justify-center px-6 pb-16 lg:py-0 lg:pr-14 xl:pr-20 order-2 lg:order-2">
+    <div class="relative flex flex-col justify-center px-6 pb-16 lg:py-0 lg:pr-14 xl:pr-20 order-2">
       <div class="max-w-xl">
         <span
           data-hero-label
@@ -83,10 +85,11 @@ const socialLinks = [
           class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-6
                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl"
         >
-          {t.hero.headlineStart}{' '}
-          <span class="text-primary">{t.hero.headlineAccent1}</span>{' '}
+          <span class="text-primary">{t.hero.headlineAccentFirst}</span>{' '}
+          {t.hero.headlineConnector}{' '}
+          <span class="text-primary">{t.hero.headlineAccent2}</span>{' '}
           {t.hero.headlineMid}{' '}
-          <span class="text-primary">{t.hero.headlineAccent2}</span>
+          <span class="text-primary">{t.hero.headlineAccent3}</span>
         </h1>
 
         <p

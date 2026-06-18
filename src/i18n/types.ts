@@ -12,10 +12,11 @@ export interface TranslationSchema {
   };
   hero: {
     label: string;
-    headlineStart: string;
-    headlineAccent1: string;
-    headlineMid: string;
+    headlineAccentFirst: string;
+    headlineConnector: string;
     headlineAccent2: string;
+    headlineMid: string;
+    headlineAccent3: string;
     subtitle: string;
     cta: string;
     scrollHint: string;
