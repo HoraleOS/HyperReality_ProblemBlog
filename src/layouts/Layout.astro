@@ -51,6 +51,19 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <script is:inline>
+      (function () {
+        var stored = localStorage.getItem('hr-lang');
+        var browserLang = (navigator.language || 'es').toLowerCase();
+        var lang = stored || (browserLang.startsWith('en') ? 'en' : 'es');
+        if (!stored) localStorage.setItem('hr-lang', lang);
+        var onEn = window.location.pathname.startsWith('/en');
+        if (lang === 'en' && !onEn) {
+          window.location.replace('/en' + (window.location.pathname === '/' ? '' : window.location.pathname));
+        }
+      })();
+    </script>
   </head>
   <body class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring">
     <slot />
