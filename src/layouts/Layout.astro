@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { defaultLocale } from '../i18n/config';
 import type { Locale } from '../i18n/types';
+import Preloader from '../components/ui/Preloader';
 
 interface Props {
   title?: string;
@@ -66,6 +67,7 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     </script>
   </head>
   <body class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring">
+    <Preloader client:load />
     <slot />
   </body>
 </html>
