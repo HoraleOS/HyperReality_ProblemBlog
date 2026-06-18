@@ -34,25 +34,31 @@
   pointer-events: auto;
 }
 
+/* ── Logo ─────────────────────────────────────────────── */
 .sm-logo {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   user-select: none;
   text-decoration: none;
 }
 
 .sm-logo-img {
   display: block;
-  height: 28px;
+  height: 38px;
   width: auto;
   object-fit: contain;
+  transition: filter 0.2s;
+}
+
+[data-theme="light"] .sm-logo-img {
+  filter: brightness(0);
 }
 
 .sm-logo-label {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 400;
-  color: #ffffff;
+  color: var(--color-foreground);
   letter-spacing: -0.01em;
   line-height: 1;
 }
@@ -61,12 +67,14 @@
   font-weight: 700;
 }
 
+/* ── Header right ──────────────────────────────────────── */
 .sm-header-right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
+/* ── Toggle button (Menu / Close) ─────────────────────── */
 .sm-toggle {
   position: relative;
   display: inline-flex;
@@ -75,7 +83,6 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #e9e9ef;
   font-weight: 500;
   font-size: 0.8rem;
   letter-spacing: 0.04em;
@@ -84,7 +91,7 @@
 }
 
 .sm-toggle:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline: 2px solid rgba(15, 63, 255, 0.5);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -109,6 +116,7 @@
   line-height: 1;
 }
 
+/* ── Hamburger icon ───────────────────────────────────── */
 .sm-icon {
   position: relative;
   width: 14px;
@@ -132,6 +140,7 @@
   will-change: transform;
 }
 
+/* ── Pre-layers (slide-in animation) ─────────────────── */
 .sm-prelayers {
   position: absolute;
   top: 0;
@@ -157,6 +166,7 @@
   opacity: 0;
 }
 
+/* ── Panel ────────────────────────────────────────────── */
 .staggered-menu-panel {
   position: absolute;
   top: 0;
@@ -174,11 +184,20 @@
   border-left: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+[data-theme="light"] .staggered-menu-panel {
+  background: #f5f5f5;
+  border-left-color: rgba(0, 0, 0, 0.08);
+}
+
 [data-position='left'] .staggered-menu-panel {
   right: auto;
   left: 0;
   border-left: none;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] [data-position='left'] .staggered-menu-panel {
+  border-right-color: rgba(0, 0, 0, 0.08);
 }
 
 .sm-panel-inner {
@@ -188,6 +207,7 @@
   gap: 1rem;
 }
 
+/* ── Nav items ────────────────────────────────────────── */
 .sm-panel-list {
   list-style: none;
   margin: 0;
@@ -215,7 +235,12 @@
   transition: color 0.2s ease;
   display: inline-block;
   text-decoration: none;
-  padding-right: 1.6em;
+  /* Fixed padding so number spacing doesn't scale with font-size */
+  padding-right: 2.8rem;
+}
+
+[data-theme="light"] .sm-panel-item {
+  color: #000000;
 }
 
 .sm-panel-item:hover {
@@ -228,6 +253,7 @@
   transform-origin: 50% 100%;
 }
 
+/* ── Item numbering — tight to the text ──────────────── */
 .sm-panel-list[data-numbering] {
   counter-reset: smItem;
 }
@@ -236,17 +262,19 @@
   counter-increment: smItem;
   content: counter(smItem, decimal-leading-zero);
   position: absolute;
-  top: 0.12em;
-  right: 0.4em;
-  font-size: 0.75rem;
-  font-weight: 500;
+  top: 0.1em;
+  /* Fixed offset from item's right edge — keeps number close regardless of font size */
+  right: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   color: var(--sm-accent, #0f3fff);
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
   pointer-events: none;
   user-select: none;
   opacity: var(--sm-num-opacity, 0);
 }
 
+/* ── Socials section ──────────────────────────────────── */
 .sm-socials {
   margin-top: auto;
   padding-top: 2rem;
@@ -254,6 +282,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+[data-theme="light"] .sm-socials {
+  border-top-color: rgba(0, 0, 0, 0.1);
 }
 
 .sm-socials-title {
@@ -284,8 +316,16 @@
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
+[data-theme="light"] .sm-socials-link {
+  color: rgba(0, 0, 0, 0.55);
+}
+
 .sm-socials-link:hover {
   color: #ffffff;
+}
+
+[data-theme="light"] .sm-socials-link:hover {
+  color: #000000;
 }
 
 .sm-socials-link:focus-visible {
@@ -294,24 +334,44 @@
   border-radius: 2px;
 }
 
+/* ── Extra buttons (theme + lang) — glass, symmetrical ── */
 .nav-extra-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  /* Glass style */
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 0.35rem 0.45rem;
-  transition: color 0.2s, border-color 0.2s;
+  color: rgba(255, 255, 255, 0.85);
+  /* Symmetrical fixed size */
+  height: 2.1rem;
+  min-width: 2.1rem;
+  padding: 0 0.55rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
   pointer-events: auto;
   line-height: 1;
 }
 
 .nav-extra-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="light"] .nav-extra-btn {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.14);
+  color: rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="light"] .nav-extra-btn:hover {
+  background: rgba(0, 0, 0, 0.09);
+  border-color: rgba(0, 0, 0, 0.22);
+  color: #000000;
 }
 
 .nav-extra-btn:focus-visible {
@@ -323,10 +383,9 @@
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  min-width: 2.2rem;
-  text-align: center;
 }
 
+/* ── Mobile: panel full width ─────────────────────────── */
 @media (max-width: 1024px) {
   .staggered-menu-panel,
   .sm-prelayers {

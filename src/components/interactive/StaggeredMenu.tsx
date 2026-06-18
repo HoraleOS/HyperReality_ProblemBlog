@@ -402,8 +402,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               alt="HyperReality"
               className="sm-logo-img"
               draggable={false}
-              width={28}
-              height={28}
+              width={38}
+              height={38}
             />
           )}
           {logoLabel && <span className="sm-logo-label">{logoLabel}</span>}

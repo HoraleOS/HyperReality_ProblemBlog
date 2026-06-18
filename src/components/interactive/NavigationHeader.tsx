@@ -2,28 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { StaggeredMenu } from './StaggeredMenu';
 import type { StaggeredMenuItem } from './StaggeredMenu';
 
-function ThemeToggle() {
-  const [isDark, setIsDark] = useState(true);
-
-  useEffect(() => {
-    const stored = localStorage.getItem('hr-theme');
-    const current = document.documentElement.getAttribute('data-theme');
-    const resolved = stored ?? current ?? 'dark';
-    setIsDark(resolved === 'dark');
-  }, []);
-
-  const toggle = () => {
-    const next = !isDark;
-    setIsDark(next);
-    const theme = next ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('hr-theme', theme);
-  };
-
+function ThemeToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={onToggle}
       aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       className="nav-extra-btn"
     >
@@ -85,9 +68,28 @@ export default function NavigationHeader({
   items,
   locale,
 }: NavigationHeaderProps) {
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('hr-theme');
+    const current = document.documentElement.getAttribute('data-theme');
+    const resolved = stored ?? current ?? 'dark';
+    setIsDark(resolved !== 'light');
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    const theme = next ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('hr-theme', theme);
+  };
+
+  const menuColor = isDark ? '#ffffff' : '#000000';
+
   const rightExtras = (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      <ThemeToggle />
+      <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
       <LanguageToggle locale={locale} />
     </div>
   );
@@ -104,10 +106,10 @@ export default function NavigationHeader({
       items={items}
       logoUrl={logoUrl}
       logoLabel={logoLabel}
-      colors={['#0a0a12', '#0F3FFF']}
+      colors={isDark ? ['#0a0a12', '#0F3FFF'] : ['#f0f0f0', '#0F3FFF']}
       accentColor="#0F3FFF"
-      menuButtonColor="#ffffff"
-      openMenuButtonColor="#ffffff"
+      menuButtonColor={menuColor}
+      openMenuButtonColor={menuColor}
       changeMenuColorOnOpen={false}
       displaySocials={false}
       displayItemNumbering={true}
