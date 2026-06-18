@@ -41,23 +41,38 @@ const socialLinks = [
 ];
 ---
 
+<style>
+  /* Social icon hover: scale + white glow */
+  [data-hero-social] a {
+    transition: color 0.2s, transform 0.2s, filter 0.2s;
+  }
+  [data-hero-social] a:hover {
+    color: #ffffff !important;
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+  }
+</style>
+
 <section
   id="hero-section"
   class="relative min-h-screen bg-background overflow-hidden"
   aria-label="Hero"
 >
+  <!-- Social links column — no separator after the last icon -->
   <div class="hidden lg:flex flex-col items-center gap-3 absolute left-6 xl:left-10 top-1/2 -translate-y-1/2 z-10" data-hero-social>
-    {socialLinks.map(({ label, href, icon }) => (
+    {socialLinks.map(({ label, href, icon }, idx) => (
       <>
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          class="text-white/40 hover:text-white transition-colors duration-200 focus-ring rounded"
+          class="text-white/40 focus-ring rounded"
           set:html={icon}
         />
-        <div class="w-px h-6 bg-white/10" aria-hidden="true"></div>
+        {idx < socialLinks.length - 1 && (
+          <div class="w-px h-6 bg-white/10" aria-hidden="true"></div>
+        )}
       </>
     ))}
   </div>
@@ -96,11 +111,12 @@ const socialLinks = [
           class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-6
                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl"
         >
-          <span class="text-primary">{t.hero.headlineAccentFirst}</span>{' '}
+          <!-- Inline style forces color over any Tailwind cascade issue -->
+          <span style="color: var(--color-primary)">{t.hero.headlineAccentFirst}</span>{' '}
           {t.hero.headlineConnector}{' '}
-          <span class="text-primary">{t.hero.headlineAccent2}</span>{' '}
+          <span style="color: var(--color-primary)">{t.hero.headlineAccent2}</span>{' '}
           {t.hero.headlineMid}{' '}
-          <span class="text-primary">{t.hero.headlineAccent3}</span>
+          <span style="color: var(--color-primary)">{t.hero.headlineAccent3}</span>
         </h1>
 
         <p
@@ -121,19 +137,6 @@ const socialLinks = [
       </div>
     </div>
   </div>
-
-  <div
-    data-hero-scroll-hint
-    class="absolute bottom-7 left-6 lg:left-24 xl:left-28 z-10 flex items-center gap-2"
-    aria-hidden="true"
-  >
-    <svg width="12" height="16" viewBox="0 0 12 16" fill="none" class="text-white/30">
-      <path d="M6 1v14M1 10l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span class="text-[10px] font-semibold tracking-[0.3em] uppercase text-white/30">
-      {t.hero.scrollHint}
-    </span>
-  </div>
 </section>
 
 <script>
@@ -146,7 +149,6 @@ const socialLinks = [
     '[data-hero-headline]',
     '[data-hero-subtitle]',
     '[data-hero-cta]',
-    '[data-hero-scroll-hint]',
     '[data-hero-social] a',
     '[data-hero-social] div',
   ].join(', ');
@@ -188,11 +190,6 @@ const socialLinks = [
           { opacity: 0, y: 16 },
           { opacity: 1, y: 0, duration: 0.5 },
           1.05
-        )
-        .fromTo('[data-hero-scroll-hint]',
-          { opacity: 0 },
-          { opacity: 1, duration: 0.6 },
-          1.2
         );
     }, section);
 
