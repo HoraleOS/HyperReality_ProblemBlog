@@ -56,7 +56,7 @@
 }
 
 .sm-logo-label {
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 400;
   color: var(--color-foreground);
   letter-spacing: -0.01em;
@@ -334,13 +334,15 @@
   border-radius: 2px;
 }
 
-/* ── Extra buttons (theme + lang) — glass, symmetrical ── */
+/* ── Extra buttons (theme + lang) — glass + curtain fill ── */
 .nav-extra-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Glass style */
-  background: rgba(255, 255, 255, 0.08);
+  /* Glass base with curtain (blue fills from left on hover) */
+  background: linear-gradient(to right, #0f3fff 50%, rgba(255, 255, 255, 0.08) 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -351,27 +353,29 @@
   height: 2.1rem;
   min-width: 2.1rem;
   padding: 0 0.55rem;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  transition: background-position 0.4s ease, color 0.3s ease, border-color 0.3s ease;
   pointer-events: auto;
   line-height: 1;
 }
 
 .nav-extra-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.28);
+  background-position: 0% 0;
   color: #ffffff;
+  border-color: rgba(15, 63, 255, 0.5);
 }
 
 [data-theme="light"] .nav-extra-btn {
-  background: rgba(0, 0, 0, 0.05);
+  background: linear-gradient(to right, #0f3fff 50%, rgba(0, 0, 0, 0.05) 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
   border-color: rgba(0, 0, 0, 0.14);
   color: rgba(0, 0, 0, 0.7);
 }
 
 [data-theme="light"] .nav-extra-btn:hover {
-  background: rgba(0, 0, 0, 0.09);
-  border-color: rgba(0, 0, 0, 0.22);
-  color: #000000;
+  background-position: 0% 0;
+  color: #ffffff;
+  border-color: #0f3fff;
 }
 
 .nav-extra-btn:focus-visible {

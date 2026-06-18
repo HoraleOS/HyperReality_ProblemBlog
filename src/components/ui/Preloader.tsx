@@ -118,7 +118,7 @@ export default function Preloader() {
       <div
         className="relative z-10 rounded-full p-[2px]"
         style={{
-          background: 'linear-gradient(90deg, #7B2FFF 0%, #4F46E5 55%, transparent 100%)',
+          background: 'linear-gradient(90deg, #0F3FFF 0%, #0F3FFF 55%, transparent 100%)',
         }}
       >
         <div className="rounded-full bg-[#0d0d0d] px-10 py-[14px] min-w-[300px]">

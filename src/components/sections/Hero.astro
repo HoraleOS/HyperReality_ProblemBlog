@@ -41,8 +41,8 @@ const socialLinks = [
 ];
 ---
 
-<style>
-  /* Social icon hover: scale + white glow */
+<style is:global>
+  /* Social icon hover: scale + glow */
   [data-hero-social] a {
     transition: color 0.2s, transform 0.2s, filter 0.2s;
   }
@@ -50,6 +50,18 @@ const socialLinks = [
     color: #ffffff !important;
     transform: scale(1.25);
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+  }
+
+  /* Light theme: icons become dark */
+  [data-theme="light"] [data-hero-social] a {
+    color: rgba(0, 0, 0, 0.45) !important;
+  }
+  [data-theme="light"] [data-hero-social] a:hover {
+    color: rgba(0, 0, 0, 0.9) !important;
+    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.2));
+  }
+  [data-theme="light"] [data-hero-social] div {
+    background-color: rgba(0, 0, 0, 0.12);
   }
 </style>
 

@@ -9,13 +9,42 @@ interface Props {
 
 const { href, variant = 'primary', class: className = '', type = 'button', id, ...rest } = Astro.props;
 
-const baseStyles = "inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const baseStyles = "inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/80 shadow-sm",
-  secondary: "border border-border bg-card text-foreground hover:bg-muted shadow-sm",
-  outline: "border border-white/20 text-foreground bg-transparent hover:bg-primary hover:text-white hover:border-white"
+  primary: "bg-primary text-primary-foreground hover:bg-primary/80 shadow-sm transition",
+  secondary: "border border-border bg-card text-foreground hover:bg-muted shadow-sm transition",
+  outline: "btn-curtain-glass text-foreground",
 };
 ---
+
+<style is:global>
+  /* Glass outline button with curtain (sliding blue fill) on hover */
+  .btn-curtain-glass {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(to right, #0f3fff 50%, rgba(255, 255, 255, 0.07) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background-position 0.4s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .btn-curtain-glass:hover {
+    background-position: 0% 0;
+    color: #ffffff !important;
+    border-color: rgba(15, 63, 255, 0.6);
+  }
+  [data-theme="light"] .btn-curtain-glass {
+    border-color: rgba(0, 0, 0, 0.2);
+    background: linear-gradient(to right, #0f3fff 50%, rgba(0, 0, 0, 0.04) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+  }
+  [data-theme="light"] .btn-curtain-glass:hover {
+    color: #ffffff !important;
+    border-color: #0f3fff;
+  }
+</style>
 
 {
   href ? (
