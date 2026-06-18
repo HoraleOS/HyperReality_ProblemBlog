@@ -4,16 +4,21 @@ export interface TranslationSchema {
     description: string;
   };
   navigation: {
-    home: string;
     services: string;
-    projects: string;
+    cases: string;
+    technology: string;
+    about: string;
     contact: string;
   };
   hero: {
-    title: string;
+    label: string;
+    headlineStart: string;
+    headlineAccent1: string;
+    headlineMid: string;
+    headlineAccent2: string;
     subtitle: string;
-    ctaPrimary: string;
-    ctaSecondary: string;
+    cta: string;
+    scrollHint: string;
   };
   errors: {
     generic: string;

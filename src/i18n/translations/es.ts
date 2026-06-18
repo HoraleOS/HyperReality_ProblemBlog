@@ -3,19 +3,24 @@ import type { TranslationSchema } from "../types";
 export const es: TranslationSchema = {
   common: {
     title: "Hyper Reality",
-    description: "Creando realidades digitales interactivas premium y experiencias 3D a medida.",
+    description: "Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.",
   },
   navigation: {
-    home: "Inicio",
     services: "Servicios",
-    projects: "Proyectos",
+    cases: "Casos",
+    technology: "Tecnología",
+    about: "Nosotros",
     contact: "Contacto",
   },
   hero: {
-    title: "Experiencias Digitales de Hiperrealidad",
-    subtitle: "Conectamos diseño de vanguardia, tecnología 3D interactiva y WordPress Headless.",
-    ctaPrimary: "Explorar Proyectos",
-    ctaSecondary: "Contáctanos",
+    label: "HyperReality",
+    headlineStart: "AMPLIFICAMOS LAS INTERACCIONES ENTRE",
+    headlineAccent1: "CONSUMIDORES",
+    headlineMid: "Y",
+    headlineAccent2: "MARCAS.",
+    subtitle: "Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.",
+    cta: "VER EXPERIENCIAS",
+    scrollHint: "DESLIZA PARA EXPLORAR",
   },
   errors: {
     generic: "Ha ocurrido un error inesperado.",

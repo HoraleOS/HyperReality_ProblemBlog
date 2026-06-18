@@ -23,6 +23,7 @@ export default function Preloader() {
     if (!prefersReducedMotion()) return;
     document.body.style.overflow = '';
     setPhase('done');
+    window.dispatchEvent(new CustomEvent('hr:preloader-done'));
   }, []);
 
   useEffect(() => {
@@ -79,6 +80,7 @@ export default function Preloader() {
     const t = setTimeout(() => {
       document.body.style.overflow = '';
       setPhase('done');
+      window.dispatchEvent(new CustomEvent('hr:preloader-done'));
     }, 700);
     return () => clearTimeout(t);
   }, [phase]);
