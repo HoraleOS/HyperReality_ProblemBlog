@@ -149,7 +149,7 @@ ScrollTrigger.create({
 });
 ```
 
-La escena espera `hr:preloader-done` antes de medir el layout. `Hero.astro` y `About.astro` son paneles de contenido reutilizables; no crean triggers propios.
+La escena prepara sus estados invisibles antes de retirar el preloader y espera `hr:preloader-done` antes de medir el layout. El preloader también persiste `data-preloader-done="true"` en `<html>` para evitar condiciones de carrera si el módulo de la escena termina de cargar después del evento. `Hero.astro` y `About.astro` son paneles de contenido reutilizables; no crean triggers propios.
 
 ### Secuencia visual
 

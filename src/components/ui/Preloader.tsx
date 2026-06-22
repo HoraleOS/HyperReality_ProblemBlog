@@ -3,6 +3,11 @@ import { prefersReducedMotion } from '@motion/motion-preferences';
 
 type Phase = 'counting' | 'wiping' | 'welcome' | 'revealing' | 'done';
 
+function dispatchPreloaderDone() {
+  document.documentElement.dataset.preloaderDone = 'true';
+  window.dispatchEvent(new CustomEvent('hr:preloader-done'));
+}
+
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
@@ -23,7 +28,7 @@ export default function Preloader() {
     if (!prefersReducedMotion()) return;
     document.body.style.overflow = '';
     setPhase('done');
-    window.dispatchEvent(new CustomEvent('hr:preloader-done'));
+    dispatchPreloaderDone();
   }, []);
 
   useEffect(() => {
@@ -80,7 +85,7 @@ export default function Preloader() {
     const t = setTimeout(() => {
       document.body.style.overflow = '';
       setPhase('done');
-      window.dispatchEvent(new CustomEvent('hr:preloader-done'));
+      dispatchPreloaderDone();
     }, 700);
     return () => clearTimeout(t);
   }, [phase]);

@@ -95,6 +95,7 @@ const tagItems = [
 
 <div
   data-about-panel
+  style={variant === 'desktop' ? 'visibility:hidden' : undefined}
   class:list={[
     variant === 'desktop'
       ? 'absolute inset-y-0 left-0 z-20 hidden w-1/2 items-center px-10 lg:flex lg:pl-20 lg:pr-14 xl:pl-28 xl:pr-20'

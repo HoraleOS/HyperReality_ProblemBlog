@@ -89,6 +89,22 @@ const t = useTranslations(locale);
   import { gsap, ScrollTrigger } from '@motion/gsap';
   import { prefersReducedMotion } from '@motion/motion-preferences';
 
+  function prepareIntroScene() {
+    if (prefersReducedMotion() || window.matchMedia('(max-width: 1023px)').matches) return;
+
+    const track = document.querySelector<HTMLElement>('[data-intro-track]');
+    const aboutPanel = track?.querySelector<HTMLElement>('[data-about-panel]');
+    if (!track || !aboutPanel) return;
+
+    const aboutElements = aboutPanel.querySelectorAll<HTMLElement>(
+      '[data-about-label], [data-about-title], [data-about-p1], [data-about-p2], [data-about-icon-item]'
+    );
+    const frames = track.querySelectorAll<HTMLElement>('[data-intro-frame]');
+
+    gsap.set(aboutElements, { opacity: 0 });
+    gsap.set(Array.from(frames).slice(1), { opacity: 0 });
+  }
+
   function initIntroScene() {
     if (prefersReducedMotion()) return;
 
@@ -110,9 +126,9 @@ const t = useTranslations(locale);
 
       if (!aboutLabel || !aboutTitle || aboutParagraphs.length !== 2 || aboutIcons.length !== 4) return;
 
-      gsap.set(aboutPanel, { visibility: 'visible' });
       gsap.set([aboutLabel, aboutTitle, ...aboutParagraphs, ...aboutIcons], { opacity: 0 });
       gsap.set(frames.slice(1), { opacity: 0 });
+      gsap.set(aboutPanel, { visibility: 'visible' });
 
       gsap.timeline({ defaults: { ease: 'power3.out' } })
         .fromTo(statueGroup, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.2 })
@@ -166,8 +182,16 @@ const t = useTranslations(locale);
     return () => ctx.revert();
   }
 
-  window.addEventListener('hr:preloader-done', () => {
+  function startIntroScene() {
     ScrollTrigger.refresh();
     initIntroScene();
-  }, { once: true });
+  }
+
+  prepareIntroScene();
+
+  if (document.documentElement.dataset.preloaderDone === 'true') {
+    startIntroScene();
+  } else {
+    window.addEventListener('hr:preloader-done', startIntroScene, { once: true });
+  }
 </script>
