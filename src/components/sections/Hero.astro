@@ -291,12 +291,14 @@ const socialLinks = [
             const activeIdx = Math.floor(frameProgress);
             const blend = frameProgress - activeIdx;
             heroFrames.forEach((f, i) => {
+              const distance = frameProgress - i;
               const opacity = i === activeIdx
                 ? 1 - blend
                 : i === activeIdx + 1
                   ? blend
                   : 0;
-              gsap.set(f, { opacity });
+              const xPercent = i * 5 + (distance < 0 ? distance * 18 : distance * 20);
+              gsap.set(f, { opacity, xPercent });
             });
           },
         });
