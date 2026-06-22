@@ -93,15 +93,15 @@ const socialLinks = [
       <div data-hero-image class="relative h-full w-full flex items-end justify-center z-10">
         <!-- Glow: z-0 para que siempre quede detrás de los frames -->
         <div
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] pointer-events-none"
+          class="absolute left-1/2 top-1/2 z-0 h-[clamp(18rem,38vw,34rem)] w-[clamp(18rem,38vw,34rem)] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           aria-hidden="true"
-          style="z-index:0; background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
+          style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
         ></div>
         <Image
           src={heroStatue}
           alt="HyperReality — Experiencias inmersivas"
           data-statue-frame="0"
-          class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
+          class="relative z-10 h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
           loading="eager"
           fetchpriority="high"
         />
@@ -110,7 +110,7 @@ const socialLinks = [
           alt=""
           data-statue-frame="1"
           aria-hidden="true"
-          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          class="absolute bottom-0 inset-x-0 z-10 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
           style="opacity:0"
           loading="eager"
         />
@@ -119,7 +119,7 @@ const socialLinks = [
           alt=""
           data-statue-frame="2"
           aria-hidden="true"
-          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          class="absolute bottom-0 inset-x-0 z-10 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
           style="opacity:0"
           loading="eager"
         />
@@ -172,6 +172,7 @@ const socialLinks = [
 <script>
   import { gsap, ScrollTrigger } from '@motion/gsap';
   import { prefersReducedMotion } from '@motion/motion-preferences';
+  import { scrollBreakpoints } from '@motion/scroll-breakpoints';
 
   const ELEMENTS = [
     '[data-hero-image]',
@@ -188,6 +189,12 @@ const socialLinks = [
 
     const section = document.querySelector<HTMLElement>('#hero-section');
     if (!section) return;
+
+    const horizontalShift = window.matchMedia(scrollBreakpoints.desktop).matches
+      ? 62
+      : window.matchMedia(scrollBreakpoints.tablet).matches
+        ? 36
+        : 14;
 
     const ctx = gsap.context(() => {
       // Entrance — one-shot, not scrubbed
@@ -227,8 +234,8 @@ const socialLinks = [
       gsap.fromTo('[data-hero-image]',
         { yPercent: 0, xPercent: 0 },
         {
-          yPercent: -12,
-          xPercent: 55,
+          yPercent: -6,
+          xPercent: horizontalShift,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -280,9 +287,16 @@ const socialLinks = [
           scrub: 1,
           onUpdate: (self) => {
             const count = heroFrames.length;
-            const activeIdx = Math.min(Math.floor(self.progress * count), count - 1);
+            const frameProgress = self.progress * (count - 1);
+            const activeIdx = Math.floor(frameProgress);
+            const blend = frameProgress - activeIdx;
             heroFrames.forEach((f, i) => {
-              gsap.set(f, { opacity: i === activeIdx ? 1 : 0 });
+              const opacity = i === activeIdx
+                ? 1 - blend
+                : i === activeIdx + 1
+                  ? blend
+                  : 0;
+              gsap.set(f, { opacity });
             });
           },
         });
