@@ -22,6 +22,18 @@ export interface TranslationSchema {
     cta: string;
     scrollHint: string;
   };
+  about: {
+    label: string;
+    titleLine1: string;
+    titleLine2: string;
+    paragraph1: string;
+    paragraph2: string;
+    tag1: string;
+    tag2: string;
+    tag3: string;
+    tag4: string;
+    imageAlt: string;
+  };
   errors: {
     generic: string;
     notFound: string;

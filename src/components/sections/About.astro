@@ -1,0 +1,184 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+
+const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
+---
+
+<style is:global>
+  [data-about-tag] {
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  [data-about-tag]:hover {
+    background-color: rgba(15, 63, 255, 0.12);
+    border-color: rgba(15, 63, 255, 0.7);
+  }
+
+  [data-theme="light"] [data-about-divider] {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+  [data-theme="light"] [data-about-image-frame] {
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+</style>
+
+<section
+  id="nosotros"
+  class="relative bg-background overflow-hidden py-24 lg:py-36"
+  aria-label={t.about.label}
+>
+  <div
+    data-about-divider
+    class="absolute top-0 left-0 right-0 h-px bg-white/8"
+    aria-hidden="true"
+  ></div>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+
+      <div>
+        <span
+          data-about-label
+          class="block text-primary text-xs font-semibold tracking-[0.3em] uppercase mb-5"
+        >
+          {t.about.label}
+        </span>
+
+        <h2
+          data-about-title
+          class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-8
+                 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl"
+        >
+          {t.about.titleLine1}
+          <br />
+          <span style="color: var(--color-primary)">{t.about.titleLine2}</span>
+        </h2>
+
+        <p
+          data-about-p1
+          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-6 max-w-xl"
+          set:html={t.about.paragraph1}
+        />
+
+        <p
+          data-about-p2
+          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-10 max-w-xl"
+          set:html={t.about.paragraph2}
+        />
+
+        <div data-about-tags class="flex flex-wrap gap-3">
+          {tags.map((tag) => (
+            <span
+              data-about-tag
+              class="inline-flex items-center px-4 py-2 text-xs font-semibold tracking-[0.18em] uppercase
+                     border border-primary/35 text-primary bg-primary/5 rounded-full cursor-default select-none"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div
+        data-about-image
+        class="relative hidden lg:flex items-center justify-center"
+      >
+        <div
+          class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[480px] h-[480px] pointer-events-none"
+          aria-hidden="true"
+          style="background: radial-gradient(ellipse at 50% 78%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.16) 38%, transparent 68%); filter: blur(64px);"
+        ></div>
+
+        <div
+          data-about-image-frame
+          class="relative overflow-hidden rounded-2xl border border-white/10 w-full aspect-[4/5] max-w-md z-10"
+        >
+          <img
+            src="/images/about-visual.jpg"
+            alt={t.about.imageAlt}
+            class="w-full h-full object-cover object-center"
+            loading="lazy"
+            decoding="async"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent pointer-events-none"
+            aria-hidden="true"
+          ></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  const ABOUT_ELEMENTS = [
+    '[data-about-label]',
+    '[data-about-title]',
+    '[data-about-p1]',
+    '[data-about-p2]',
+    '[data-about-tags]',
+    '[data-about-image]',
+  ];
+
+  if (!prefersReducedMotion()) {
+    gsap.set(ABOUT_ELEMENTS, { opacity: 0 });
+  }
+
+  function initAboutAnimations() {
+    if (prefersReducedMotion()) return;
+
+    const section = document.querySelector<HTMLElement>('#nosotros');
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap
+        .timeline({ defaults: { ease: 'power3.out' } })
+        .fromTo('[data-about-label]',
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.5 }
+        )
+        .fromTo('[data-about-title]',
+          { opacity: 0, y: 32 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          0.15
+        )
+        .fromTo('[data-about-p1]',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.6 },
+          0.35
+        )
+        .fromTo('[data-about-p2]',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.6 },
+          0.5
+        )
+        .fromTo('[data-about-tags]',
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.5 },
+          0.65
+        )
+        .fromTo('[data-about-image]',
+          { opacity: 0, x: 28 },
+          { opacity: 1, x: 0, duration: 0.85, clearProps: 'transform' },
+          0.25
+        );
+
+      ScrollTrigger.create({
+        animation: tl,
+        trigger: '#nosotros',
+        start: 'top 75%',
+        toggleActions: 'play none none none',
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }
+
+  document.addEventListener('DOMContentLoaded', initAboutAnimations);
+</script>
