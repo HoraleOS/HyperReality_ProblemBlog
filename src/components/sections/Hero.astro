@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import heroStatue from '@assets/hero-statue.png';
+import statue02 from '@assets/statue-02.png';
+import statue03 from '@assets/statue-03.png';
 import Button from '../ui/Button.astro';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -88,19 +90,38 @@ const socialLinks = [
 
   <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-20 lg:pt-0">
     <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1">
-      <div
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none"
-        aria-hidden="true"
-        style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.55) 0%, rgba(15,63,255,0.30) 28%, rgba(15,63,255,0.12) 56%, transparent 78%); filter: blur(80px);"
-      ></div>
-
       <div data-hero-image class="relative h-full w-full flex items-end justify-center z-10">
+        <!-- Glow: z-0 para que siempre quede detrás de los frames -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] pointer-events-none"
+          aria-hidden="true"
+          style="z-index:0; background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
+        ></div>
         <Image
           src={heroStatue}
           alt="HyperReality — Experiencias inmersivas"
+          data-statue-frame="0"
           class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
           loading="eager"
           fetchpriority="high"
+        />
+        <img
+          src={statue02.src}
+          alt=""
+          data-statue-frame="1"
+          aria-hidden="true"
+          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          style="opacity:0"
+          loading="eager"
+        />
+        <img
+          src={statue03.src}
+          alt=""
+          data-statue-frame="2"
+          aria-hidden="true"
+          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          style="opacity:0"
+          loading="eager"
         />
       </div>
     </div>
@@ -149,7 +170,7 @@ const socialLinks = [
 </section>
 
 <script>
-  import { gsap } from '@motion/gsap';
+  import { gsap, ScrollTrigger } from '@motion/gsap';
   import { prefersReducedMotion } from '@motion/motion-preferences';
 
   const ELEMENTS = [
@@ -169,6 +190,7 @@ const socialLinks = [
     if (!section) return;
 
     const ctx = gsap.context(() => {
+      // Entrance — one-shot, not scrubbed
       gsap
         .timeline({ defaults: { ease: 'power3.out' } })
         .fromTo('[data-hero-image]',
@@ -201,40 +223,70 @@ const socialLinks = [
           1.05
         );
 
-      gsap.to('[data-hero-image]', {
-        yPercent: -15,
-        ease: 'none',
-        scrollTrigger: {
+      // Scroll-out: estatua se desplaza hacia la derecha mientras sube — prepara la ilusión de cruce hacia About
+      gsap.fromTo('[data-hero-image]',
+        { yPercent: 0, xPercent: 0 },
+        {
+          yPercent: -12,
+          xPercent: 55,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        }
+      );
+
+      gsap.fromTo('[data-hero-headline], [data-hero-label]',
+        { yPercent: 0, opacity: 1 },
+        {
+          yPercent: -20,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'center top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        }
+      );
+
+      gsap.fromTo('[data-hero-subtitle], [data-hero-cta]',
+        { yPercent: 0, opacity: 1 },
+        {
+          yPercent: -15,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'center top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        }
+      );
+
+      const heroFrames = Array.from(
+        section.querySelectorAll<HTMLElement>('[data-statue-frame]')
+      );
+      if (heroFrames.length > 1) {
+        ScrollTrigger.create({
           trigger: section,
           start: 'top top',
           end: 'bottom top',
           scrub: 1,
-        },
-      });
-
-      gsap.to('[data-hero-headline], [data-hero-label]', {
-        yPercent: -20,
-        opacity: 0,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'center top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-
-      gsap.to('[data-hero-subtitle], [data-hero-cta]', {
-        yPercent: -15,
-        opacity: 0,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'center top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
+          onUpdate: (self) => {
+            const count = heroFrames.length;
+            const activeIdx = Math.min(Math.floor(self.progress * count), count - 1);
+            heroFrames.forEach((f, i) => {
+              gsap.set(f, { opacity: i === activeIdx ? 1 : 0 });
+            });
+          },
+        });
+      }
     }, section);
 
     return () => ctx.revert();
@@ -244,5 +296,8 @@ const socialLinks = [
     gsap.set(ELEMENTS, { opacity: 0 });
   }
 
-  window.addEventListener('hr:preloader-done', () => initHeroAnimations(), { once: true });
+  window.addEventListener('hr:preloader-done', () => {
+    ScrollTrigger.refresh();
+    initHeroAnimations();
+  }, { once: true });
 </script>

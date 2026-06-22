@@ -1,4 +1,6 @@
 ---
+import statue04 from '@assets/statue-04.png';
+import statue05 from '@assets/statue-05.png';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -138,18 +140,40 @@ const tagItems = [
     </div>
 
     <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1 lg:order-2">
+      <!-- Glow detrás del contenedor de imágenes: z-index explícito 0 -->
       <div
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none"
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] pointer-events-none"
         aria-hidden="true"
-        style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.55) 0%, rgba(15,63,255,0.30) 28%, rgba(15,63,255,0.12) 56%, transparent 78%); filter: blur(80px);"
+        style="z-index:0; background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
       ></div>
 
-      <div data-about-image class="relative h-full w-full flex items-end justify-center z-10">
+      <div data-about-image class="relative h-full w-full flex items-end justify-center" style="z-index:1">
+        <img
+          src={statue04.src}
+          alt=""
+          data-about-frame="0"
+          aria-hidden="true"
+          class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
+          style="transform: scaleX(-1);"
+          loading="eager"
+          decoding="async"
+        />
+        <img
+          src={statue05.src}
+          alt=""
+          data-about-frame="1"
+          aria-hidden="true"
+          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          style="transform: scaleX(-1); opacity:0"
+          loading="eager"
+          decoding="async"
+        />
         <img
           src="/images/about-visual.png"
           alt={t.about.imageAlt}
-          class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
-          style="transform: scaleX(-1);"
+          data-about-frame="2"
+          class="absolute bottom-0 inset-x-0 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
+          style="transform: scaleX(-1); opacity:0"
           loading="lazy"
           decoding="async"
         />
@@ -209,10 +233,14 @@ const tagItems = [
           '<0.3'
         )
         .fromTo('[data-about-image]',
-          { opacity: 0, x: 120, scale: 0.92 },
+          { opacity: 0, x: -280, scale: 0.92 },
           { opacity: 1, x: 0, scale: 1, duration: 2 },
           0
         );
+
+      const aboutFrames = Array.from(
+        section.querySelectorAll<HTMLElement>('[data-about-frame]')
+      );
 
       ScrollTrigger.create({
         animation: tl,
@@ -222,6 +250,14 @@ const tagItems = [
         pin: true,
         scrub: 1.5,
         anticipatePin: 1,
+        onUpdate: (self) => {
+          if (aboutFrames.length < 2) return;
+          const count = aboutFrames.length;
+          const activeIdx = Math.min(Math.floor(self.progress * count), count - 1);
+          aboutFrames.forEach((f, i) => {
+            gsap.set(f, { opacity: i === activeIdx ? 1 : 0 });
+          });
+        },
       });
     }, section);
 
