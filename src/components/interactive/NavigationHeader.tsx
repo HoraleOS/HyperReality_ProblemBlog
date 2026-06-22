@@ -68,13 +68,20 @@ export default function NavigationHeader({
   items,
   locale,
 }: NavigationHeaderProps) {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const stored = localStorage.getItem('hr-theme');
+    const current = document.documentElement.getAttribute('data-theme');
+    return (stored ?? current ?? 'dark') !== 'light';
+  });
 
   useEffect(() => {
     const stored = localStorage.getItem('hr-theme');
     const current = document.documentElement.getAttribute('data-theme');
     const resolved = stored ?? current ?? 'dark';
-    setIsDark(resolved !== 'light');
+    const dark = resolved !== 'light';
+    setIsDark(dark);
+    document.documentElement.setAttribute('data-theme', resolved);
   }, []);
 
   const toggleTheme = () => {

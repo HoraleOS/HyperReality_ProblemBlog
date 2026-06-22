@@ -54,6 +54,11 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
 
     <script is:inline>
       (function () {
+        var storedTheme = localStorage.getItem('hr-theme');
+        if (storedTheme === 'light' || storedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', storedTheme);
+        }
+
         var stored = localStorage.getItem('hr-lang');
         var browserLang = (navigator.language || 'es').toLowerCase();
         var lang = stored || (browserLang.startsWith('en') ? 'en' : 'es');
