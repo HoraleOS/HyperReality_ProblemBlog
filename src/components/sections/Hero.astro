@@ -119,7 +119,9 @@ const socialLinks = [
           class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-6
                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl"
         >
-          <span style="color: var(--color-primary)">{t.hero.headlineAccentFirst}</span>{' '}
+          {t.hero.headlinePrefix ? (
+            <><span style="color: var(--color-foreground)">{t.hero.headlinePrefix}</span>{' '}</>
+          ) : null}<span style="color: var(--color-primary)">{t.hero.headlineAccentFirst}</span>{' '}
           {t.hero.headlineConnector}{' '}
           <span style="color: var(--color-primary)">{t.hero.headlineAccent2}</span>{' '}
           {t.hero.headlineMid}{' '}

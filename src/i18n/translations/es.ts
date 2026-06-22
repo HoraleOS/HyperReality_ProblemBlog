@@ -14,6 +14,7 @@ export const es: TranslationSchema = {
   },
   hero: {
     label: "HyperReality",
+    headlinePrefix: "",
     headlineAccentFirst: "AMPLIFICAMOS",
     headlineConnector: "LAS INTERACCIONES ENTRE",
     headlineAccent2: "CONSUMIDORES",

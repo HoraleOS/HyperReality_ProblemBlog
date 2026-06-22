@@ -12,6 +12,7 @@ export interface TranslationSchema {
   };
   hero: {
     label: string;
+    headlinePrefix: string;
     headlineAccentFirst: string;
     headlineConnector: string;
     headlineAccent2: string;
