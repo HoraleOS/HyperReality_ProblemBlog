@@ -127,3 +127,121 @@ Astro controla estructura, HTML semántico, SEO y render inicial. React se usa s
 - Animar elementos sticky directamente (animar sus hijos internos).
 - Instalar cualquier librería de smooth scroll global.
 - Dejar timelines sin cleanup al desmontar componentes.
+
+---
+
+## Implementación actual de scroll — Home v2
+
+### Regla de timing: esperar `hr:preloader-done`
+
+Ninguna sección inicializa GSAP o ScrollTrigger directamente al cargar el módulo. Todas esperan el evento `hr:preloader-done` que despacha `Preloader.tsx` al completar su secuencia. Hacerlo antes produce mediciones de posición incorrectas porque `body.overflow: hidden` está activo durante el preloader.
+
+```js
+window.addEventListener('hr:preloader-done', () => {
+  ScrollTrigger.refresh(); // re-mide posiciones con layout real
+  initXxxAnimations();
+}, { once: true });
+```
+
+`ScrollTrigger.refresh()` se llama una vez por sección que use ScrollTrigger, inmediatamente antes de inicializar sus triggers. Esto corrige coordenadas que pudieron calcularse con el DOM en estado de preloader.
+
+---
+
+### Hero — `src/components/sections/Hero.astro`
+
+**Tipo:** Entrance animation + parallax de salida scrubado.
+
+**Entrada:** Timeline GSAP clásica (no scrubada) que se dispara una vez al recibir `hr:preloader-done`. Anima imagen, headline, subtítulo, CTA y socials con `power3.out`.
+
+**Salida (scroll-out parallax):** Tres ScrollTriggers independientes dentro del mismo `gsap.context()`, todos scrubados contra `#hero-section`:
+
+| Target | Efecto | Start / End |
+|---|---|---|
+| `[data-hero-image]` | `yPercent: -15` (flota hacia arriba) | `top top` → `bottom top` |
+| `[data-hero-headline]`, `[data-hero-label]` | `yPercent: -20` + `opacity: 0` | `center top` → `bottom top` |
+| `[data-hero-subtitle]`, `[data-hero-cta]` | `yPercent: -15` + `opacity: 0` | `center top` → `bottom top` |
+
+El contenido del hero se desvanece y asciende mientras el usuario baja. La imagen tiene un parallax más lento que el scroll, creando profundidad de capas.
+
+**Import:** `import { gsap } from '@motion/gsap'` — `ScrollTrigger` no se importa directamente porque se usa como config inline `scrollTrigger: {}`. El plugin está registrado por `@motion/gsap` al cargarse.
+
+---
+
+### About — `src/components/sections/About.astro`
+
+**Tipo:** Pin + scrub (experiencia tipo Apple).
+
+**Comportamiento:** La sección se ancla (`pin: true`) cuando su borde superior toca el tope del viewport. Mientras el usuario continúa haciendo scroll 900px adicionales, la timeline avanza proporcionalmente (`scrub: 1.5`). Al completarse, la sección se desancla y el scroll continúa normalmente.
+
+```js
+ScrollTrigger.create({
+  animation: tl,
+  trigger: section,   // referencia directa al elemento, no selector
+  start: 'top top',
+  end: '+=900',
+  pin: true,
+  scrub: 1.5,
+  anticipatePin: 1,
+});
+```
+
+**Timeline:** Sin `ease` ni `defaults.ease` (irrelevante con scrub — la velocidad la dicta el scroll). Las `duration` relativas controlan el peso proporcional de cada paso dentro del recorrido total.
+
+| Elemento | From | To | Posición relativa |
+|---|---|---|---|
+| `[data-about-label]` | `opacity:0, y:40` | visible | inicio |
+| `[data-about-title]` | `opacity:0, y:80` | visible | `<0.2` |
+| `[data-about-p1]` | `opacity:0, y:50` | visible | `<0.4` |
+| `[data-about-p2]` | `opacity:0, y:50` | visible | `<0.3` |
+| `[data-about-tags]` | `opacity:0, y:30` | visible | `<0.3` |
+| `[data-about-image]` | `opacity:0, x:120, scale:0.92` | visible | `0` (paralelo desde el inicio) |
+
+**Sin `clearProps`:** Con scrub la animación es bidireccional (avanza y retrocede con el scroll). `clearProps` rompería el retroceso.
+
+**Import:** `import { gsap, ScrollTrigger } from '@motion/gsap'` — `ScrollTrigger` se usa directamente en `ScrollTrigger.create()` y `ScrollTrigger.refresh()`.
+
+---
+
+### Patrón estándar para nuevas secciones
+
+Toda sección que requiera scroll animations debe seguir este patrón:
+
+```js
+// 1. Importar desde el alias centralizado
+import { gsap, ScrollTrigger } from '@motion/gsap';
+import { prefersReducedMotion } from '@motion/motion-preferences';
+
+// 2. Estado inicial invisible (antes del preloader)
+if (!prefersReducedMotion()) {
+  gsap.set('[data-xxx-element]', { opacity: 0 });
+}
+
+// 3. Inicializar SOLO después del preloader
+function initXxxAnimations() {
+  if (prefersReducedMotion()) return;
+  const section = document.querySelector<HTMLElement>('#xxx');
+  if (!section) return;
+
+  const ctx = gsap.context(() => {
+    const tl = gsap.timeline();
+    // ... fromTo tweens ...
+
+    ScrollTrigger.create({
+      animation: tl,
+      trigger: section,       // referencia directa, no selector string
+      start: 'top top',
+      end: '+=900',
+      pin: true,
+      scrub: 1.5,
+      anticipatePin: 1,
+    });
+  }, section);
+
+  return () => ctx.revert();
+}
+
+window.addEventListener('hr:preloader-done', () => {
+  ScrollTrigger.refresh();
+  initXxxAnimations();
+}, { once: true });
+```

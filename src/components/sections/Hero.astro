@@ -200,6 +200,41 @@ const socialLinks = [
           { opacity: 1, y: 0, duration: 0.5 },
           1.05
         );
+
+      gsap.to('[data-hero-image]', {
+        yPercent: -15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+
+      gsap.to('[data-hero-headline], [data-hero-label]', {
+        yPercent: -20,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'center top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+
+      gsap.to('[data-hero-subtitle], [data-hero-cta]', {
+        yPercent: -15,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'center top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
     }, section);
 
     return () => ctx.revert();
