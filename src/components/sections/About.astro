@@ -19,14 +19,11 @@ const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
   [data-theme="light"] [data-about-divider] {
     background-color: rgba(0, 0, 0, 0.08);
   }
-  [data-theme="light"] [data-about-image-frame] {
-    border-color: rgba(0, 0, 0, 0.1);
-  }
 </style>
 
 <section
   id="nosotros"
-  class="relative bg-background overflow-hidden py-24 lg:py-36"
+  class="relative min-h-screen bg-background overflow-hidden"
   aria-label={t.about.label}
 >
   <div
@@ -35,10 +32,10 @@ const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
     aria-hidden="true"
   ></div>
 
-  <div class="max-w-7xl mx-auto px-6 lg:px-10">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+  <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-20 lg:pt-0">
 
-      <div>
+    <div class="relative flex flex-col justify-center px-6 pb-16 lg:py-0 lg:pl-20 xl:pl-28 order-2 lg:order-1">
+      <div class="max-w-xl">
         <span
           data-about-label
           class="block text-primary text-xs font-semibold tracking-[0.3em] uppercase mb-5"
@@ -58,13 +55,13 @@ const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
 
         <p
           data-about-p1
-          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-6 max-w-xl"
+          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-6"
           set:html={t.about.paragraph1}
         />
 
         <p
           data-about-p2
-          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-10 max-w-xl"
+          class="text-muted-foreground text-base lg:text-lg leading-relaxed mb-10"
           set:html={t.about.paragraph2}
         />
 
@@ -80,36 +77,27 @@ const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
           ))}
         </div>
       </div>
-
-      <div
-        data-about-image
-        class="relative hidden lg:flex items-center justify-center"
-      >
-        <div
-          class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[480px] h-[480px] pointer-events-none"
-          aria-hidden="true"
-          style="background: radial-gradient(ellipse at 50% 78%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.16) 38%, transparent 68%); filter: blur(64px);"
-        ></div>
-
-        <div
-          data-about-image-frame
-          class="relative overflow-hidden rounded-2xl border border-white/10 w-full aspect-[4/5] max-w-md z-10"
-        >
-          <img
-            src="/images/about-visual.jpg"
-            alt={t.about.imageAlt}
-            class="w-full h-full object-cover object-center"
-            loading="lazy"
-            decoding="async"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent pointer-events-none"
-            aria-hidden="true"
-          ></div>
-        </div>
-      </div>
-
     </div>
+
+    <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1 lg:order-2">
+      <div
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none"
+        aria-hidden="true"
+        style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.55) 0%, rgba(15,63,255,0.30) 28%, rgba(15,63,255,0.12) 56%, transparent 78%); filter: blur(80px);"
+      ></div>
+
+      <div data-about-image class="relative h-full w-full flex items-end justify-center z-10">
+        <img
+          src="/images/about-visual.png"
+          alt={t.about.imageAlt}
+          class="h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
+          style="transform: scaleX(-1);"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -180,5 +168,5 @@ const tags = [t.about.tag1, t.about.tag2, t.about.tag3, t.about.tag4];
     return () => ctx.revert();
   }
 
-  document.addEventListener('DOMContentLoaded', initAboutAnimations);
+  initAboutAnimations();
 </script>
