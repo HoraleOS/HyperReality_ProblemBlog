@@ -1,8 +1,11 @@
 ---
-import statue04 from '@assets/statue-04.png';
-import statue05 from '@assets/statue-05.png';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
+interface Props {
+  variant?: 'desktop' | 'mobile';
+}
+
+const { variant = 'desktop' } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
@@ -29,8 +32,8 @@ const tagItems = [
 <style is:global>
   [data-about-icon-bar] {
     display: flex;
-    gap: clamp(1.25rem, 5vw, 4rem);
     align-items: flex-start;
+    gap: clamp(1.25rem, 5vw, 4rem);
   }
 
   [data-about-icon-item] {
@@ -43,33 +46,33 @@ const tagItems = [
   }
 
   [data-about-icon-svg] {
+    display: block;
     width: 44px;
     height: 44px;
     color: rgba(255, 255, 255, 0.45);
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
-    display: block;
   }
 
   [data-about-icon-item]:hover [data-about-icon-svg] {
-    transform: scale(1.4);
     color: rgba(255, 255, 255, 0.95);
+    transform: scale(1.4);
   }
 
   [data-about-icon-label] {
     position: absolute;
     top: calc(100% + 12px);
     left: 50%;
-    transform: translateX(-50%) rotateX(45deg);
-    transform-origin: top center;
     opacity: 0;
+    color: #ffffff;
     font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #ffffff;
     white-space: nowrap;
-    transition: opacity 0.25s ease, transform 0.32s ease;
     pointer-events: none;
+    transform: translateX(-50%) rotateX(45deg);
+    transform-origin: top center;
+    transition: opacity 0.25s ease, transform 0.32s ease;
   }
 
   [data-about-icon-item]:hover [data-about-icon-label] {
@@ -90,197 +93,35 @@ const tagItems = [
   }
 </style>
 
-<section
-  id="nosotros"
-  class="relative min-h-screen bg-background overflow-hidden"
-  aria-label={t.about.label}
+<div
+  data-about-panel
+  class:list={[
+    variant === 'desktop'
+      ? 'absolute inset-y-0 left-0 z-20 hidden w-1/2 items-center px-10 lg:flex lg:pl-20 lg:pr-14 xl:pl-28 xl:pr-20'
+      : 'relative flex flex-col justify-center px-6 pb-20 sm:px-10',
+  ]}
 >
-  <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-20 lg:pt-0">
+  <div class="max-w-3xl">
+    <span data-about-label class="mb-5 block text-xs font-semibold uppercase tracking-[0.3em] text-primary">
+      {t.about.label}
+    </span>
 
-    <div class="relative flex flex-col justify-center px-6 pb-16 lg:py-0 lg:pl-20 xl:pl-28 lg:pr-14 xl:pr-20 order-2 lg:order-1">
-      <div>
-        <span
-          data-about-label
-          class="block text-primary text-xs font-semibold tracking-[0.3em] uppercase mb-5"
-        >
-          {t.about.label}
-        </span>
+    <h2 data-about-title class="mb-8 text-3xl font-bold uppercase leading-[0.92] tracking-tight text-foreground sm:text-4xl lg:text-5xl xl:text-6xl">
+      {t.about.titleLine1}
+      <br />
+      <span style="color: var(--color-primary)">{t.about.titleLine2}</span>
+    </h2>
 
-        <h2
-          data-about-title
-          class="font-bold uppercase leading-[0.92] tracking-tight text-foreground mb-8
-                 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl"
-        >
-          {t.about.titleLine1}
-          <br />
-          <span style="color: var(--color-primary)">{t.about.titleLine2}</span>
-        </h2>
+    <p data-about-p1 class="mb-6 text-base leading-relaxed text-foreground lg:text-lg" set:html={t.about.paragraph1} />
+    <p data-about-p2 class="mb-10 text-base leading-relaxed text-foreground lg:text-lg" set:html={t.about.paragraph2} />
 
-        <p
-          data-about-p1
-          class="text-foreground text-base lg:text-lg leading-relaxed mb-6"
-          set:html={t.about.paragraph1}
-        />
-
-        <p
-          data-about-p2
-          class="text-foreground text-base lg:text-lg leading-relaxed mb-10"
-          set:html={t.about.paragraph2}
-        />
-
-        <div data-about-tags data-about-icon-bar>
-          {tagItems.map((item) => (
-            <div data-about-icon-item role="img" aria-label={item.label}>
-              <span data-about-icon-svg set:html={item.icon} />
-              <span data-about-icon-label>{item.label}</span>
-            </div>
-          ))}
+    <div data-about-icon-bar>
+      {tagItems.map((item) => (
+        <div data-about-icon-item role="img" aria-label={item.label}>
+          <span data-about-icon-svg set:html={item.icon} />
+          <span data-about-icon-label>{item.label}</span>
         </div>
-      </div>
+      ))}
     </div>
-
-    <div class="relative flex items-end justify-center h-[60vw] lg:h-auto order-1 lg:order-2">
-      <!-- Glow detrás del contenedor de imágenes: z-index explícito 0 -->
-      <div data-about-image class="relative z-10 h-full w-full flex items-end justify-center">
-        <div
-          class="absolute left-1/2 top-1/2 z-0 h-[clamp(18rem,38vw,34rem)] w-[clamp(18rem,38vw,34rem)] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          aria-hidden="true"
-          style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
-        ></div>
-        <img
-          src={statue04.src}
-          alt=""
-          data-about-frame="0"
-          aria-hidden="true"
-          class="relative z-10 h-full w-auto max-h-[92vh] object-contain object-bottom select-none"
-          style="transform: scaleX(-1);"
-          loading="eager"
-          decoding="async"
-        />
-        <img
-          src={statue05.src}
-          alt=""
-          data-about-frame="1"
-          aria-hidden="true"
-          class="absolute bottom-0 inset-x-0 z-10 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
-          style="transform: scaleX(-1); opacity:0"
-          loading="eager"
-          decoding="async"
-        />
-        <img
-          src="/images/about-visual.png"
-          alt={t.about.imageAlt}
-          data-about-frame="2"
-          class="absolute bottom-0 inset-x-0 z-10 h-full w-auto max-h-[92vh] object-contain object-bottom mx-auto select-none"
-          style="transform: scaleX(-1); opacity:0"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-    </div>
-
   </div>
-</section>
-
-<script>
-  import { gsap, ScrollTrigger } from '@motion/gsap';
-  import { prefersReducedMotion } from '@motion/motion-preferences';
-  import { scrollBreakpoints } from '@motion/scroll-breakpoints';
-
-  const ABOUT_ELEMENTS = [
-    '[data-about-label]',
-    '[data-about-title]',
-    '[data-about-p1]',
-    '[data-about-p2]',
-    '[data-about-icon-item]',
-    '[data-about-image]',
-  ];
-
-  if (!prefersReducedMotion()) {
-    gsap.set(ABOUT_ELEMENTS, { opacity: 0 });
-  }
-
-  function initAboutAnimations() {
-    if (prefersReducedMotion()) return;
-
-    const section = document.querySelector<HTMLElement>('#nosotros');
-    if (!section) return;
-
-    const imageOffset = window.matchMedia(scrollBreakpoints.desktop).matches
-      ? -280
-      : window.matchMedia(scrollBreakpoints.tablet).matches
-        ? -120
-        : -40;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline()
-        .fromTo('[data-about-label]',
-          { opacity: 0, y: 40 },
-          { opacity: 1, y: 0, duration: 1 }
-        )
-        .fromTo('[data-about-title]',
-          { opacity: 0, y: 80 },
-          { opacity: 1, y: 0, duration: 1.5 },
-          '<0.2'
-        )
-        .fromTo('[data-about-p1]',
-          { opacity: 0, y: 50 },
-          { opacity: 1, y: 0, duration: 1 },
-          '<0.4'
-        )
-        .fromTo('[data-about-p2]',
-          { opacity: 0, y: 50 },
-          { opacity: 1, y: 0, duration: 1 },
-          '<0.3'
-        )
-        .fromTo('[data-about-icon-item]',
-          { opacity: 0, x: -44, y: 16 },
-          { opacity: 1, x: 0, y: 0, duration: 0.55, stagger: 0.24 },
-          '>'
-        )
-        .fromTo('[data-about-image]',
-          { opacity: 0, x: imageOffset, scale: 0.92 },
-          { opacity: 1, x: 0, scale: 1, duration: 2 },
-          0
-        );
-
-      const aboutFrames = Array.from(
-        section.querySelectorAll<HTMLElement>('[data-about-frame]')
-      );
-
-      ScrollTrigger.create({
-        animation: tl,
-        trigger: section,
-        start: 'top top',
-        end: '+=900',
-        pin: true,
-        scrub: 1.5,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          if (aboutFrames.length < 2) return;
-          const count = aboutFrames.length;
-          const frameProgress = self.progress * (count - 1);
-          const activeIdx = Math.floor(frameProgress);
-          const blend = frameProgress - activeIdx;
-          aboutFrames.forEach((f, i) => {
-            const distance = frameProgress - i;
-            const opacity = i === activeIdx
-              ? 1 - blend
-              : i === activeIdx + 1
-                ? blend
-                : 0;
-            const xPercent = i * 5 + (distance < 0 ? distance * 18 : distance * 20);
-            gsap.set(f, { opacity, xPercent });
-          });
-        },
-      });
-    }, section);
-
-    return () => ctx.revert();
-  }
-
-  window.addEventListener('hr:preloader-done', () => {
-    ScrollTrigger.refresh();
-    initAboutAnimations();
-  }, { once: true });
-</script>
+</div>

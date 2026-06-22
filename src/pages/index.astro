@@ -1,8 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/layout/Header.astro';
-import Hero from '../components/sections/Hero.astro';
-import About from '../components/sections/About.astro';
+import HomeIntroScene from '../components/sections/HomeIntroScene.astro';
 import { useTranslations } from '../i18n/utils';
 import { defaultLocale } from '../i18n/config';
 
@@ -12,7 +11,6 @@ const t = useTranslations(defaultLocale);
 <Layout title={t.common.title} description={t.common.description} lang={defaultLocale}>
   <Header />
   <main>
-    <Hero />
-    <About />
+    <HomeIntroScene />
   </main>
 </Layout>

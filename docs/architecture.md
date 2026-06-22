@@ -132,73 +132,44 @@ Astro controla estructura, HTML semántico, SEO y render inicial. React se usa s
 
 ## Implementación actual de scroll — Home v2
 
-### Regla de timing: esperar `hr:preloader-done`
+### Escena compartida — `src/components/sections/HomeIntroScene.astro`
 
-Ninguna sección inicializa GSAP o ScrollTrigger directamente al cargar el módulo. Todas esperan el evento `hr:preloader-done` que despacha `Preloader.tsx` al completar su secuencia. Hacerlo antes produce mediciones de posición incorrectas porque `body.overflow: hidden` está activo durante el preloader.
+Hero y About forman una sola escena cinematográfica. El contenedor `[data-intro-track]` mide `280vh` y su hijo visual usa `position: sticky`, `top: 0` y `height: 100vh`. El scroll nativo permanece como única fuente de desplazamiento.
 
-```js
-window.addEventListener('hr:preloader-done', () => {
-  ScrollTrigger.refresh(); // re-mide posiciones con layout real
-  initXxxAnimations();
-}, { once: true });
-```
-
-`ScrollTrigger.refresh()` se llama una vez por sección que use ScrollTrigger, inmediatamente antes de inicializar sus triggers. Esto corrige coordenadas que pudieron calcularse con el DOM en estado de preloader.
-
----
-
-### Hero — `src/components/sections/Hero.astro`
-
-**Tipo:** Entrance animation + parallax de salida scrubado.
-
-**Entrada:** Timeline GSAP clásica (no scrubada) que se dispara una vez al recibir `hr:preloader-done`. Anima imagen, headline, subtítulo, CTA y socials con `power3.out`.
-
-**Salida (scroll-out parallax):** Tres ScrollTriggers independientes dentro del mismo `gsap.context()`, todos scrubados contra `#hero-section`:
-
-| Target | Efecto | Start / End |
-|---|---|---|
-| `[data-hero-image]` | `yPercent: -15` (flota hacia arriba) | `top top` → `bottom top` |
-| `[data-hero-headline]`, `[data-hero-label]` | `yPercent: -20` + `opacity: 0` | `center top` → `bottom top` |
-| `[data-hero-subtitle]`, `[data-hero-cta]` | `yPercent: -15` + `opacity: 0` | `center top` → `bottom top` |
-
-El contenido del hero se desvanece y asciende mientras el usuario baja. La imagen tiene un parallax más lento que el scroll, creando profundidad de capas.
-
-**Import:** `import { gsap } from '@motion/gsap'` — `ScrollTrigger` no se importa directamente porque se usa como config inline `scrollTrigger: {}`. El plugin está registrado por `@motion/gsap` al cargarse.
-
----
-
-### About — `src/components/sections/About.astro`
-
-**Tipo:** Pin + scrub (experiencia tipo Apple).
-
-**Comportamiento:** La sección se ancla (`pin: true`) cuando su borde superior toca el tope del viewport. Mientras el usuario continúa haciendo scroll 900px adicionales, la timeline avanza proporcionalmente (`scrub: 1.5`). Al completarse, la sección se desancla y el scroll continúa normalmente.
+Un único ScrollTrigger conecta el recorrido completo con una timeline normalizada:
 
 ```js
 ScrollTrigger.create({
-  animation: tl,
-  trigger: section,   // referencia directa al elemento, no selector
+  animation: timeline,
+  trigger: track,
   start: 'top top',
-  end: '+=900',
-  pin: true,
-  scrub: 1.5,
-  anticipatePin: 1,
+  end: 'bottom bottom',
+  scrub: 1.2,
+  invalidateOnRefresh: true,
 });
 ```
 
-**Timeline:** Sin `ease` ni `defaults.ease` (irrelevante con scrub — la velocidad la dicta el scroll). Las `duration` relativas controlan el peso proporcional de cada paso dentro del recorrido total.
+La escena espera `hr:preloader-done` antes de medir el layout. `Hero.astro` y `About.astro` son paneles de contenido reutilizables; no crean triggers propios.
 
-| Elemento | From | To | Posición relativa |
-|---|---|---|---|
-| `[data-about-label]` | `opacity:0, y:40` | visible | inicio |
-| `[data-about-title]` | `opacity:0, y:80` | visible | `<0.2` |
-| `[data-about-p1]` | `opacity:0, y:50` | visible | `<0.4` |
-| `[data-about-p2]` | `opacity:0, y:50` | visible | `<0.3` |
-| `[data-about-tags]` | `opacity:0, y:30` | visible | `<0.3` |
-| `[data-about-image]` | `opacity:0, x:120, scale:0.92` | visible | `0` (paralelo desde el inicio) |
+### Secuencia visual
 
-**Sin `clearProps`:** Con scrub la animación es bidireccional (avanza y retrocede con el scroll). `clearProps` rompería el retroceso.
+Las seis estatuas están superpuestas dentro de `[data-statue-group]`. El grupo mantiene un único glow centrado detrás de todos los frames y recorre una trayectoria descendente de izquierda a derecha mediante `xPercent`, `yPercent` y `scale`.
 
-**Import:** `import { gsap, ScrollTrigger } from '@motion/gsap'` — `ScrollTrigger` se usa directamente en `ScrollTrigger.create()` y `ScrollTrigger.refresh()`.
+| Progreso | Estado principal |
+|---|---|
+| `0.00–0.14` | Hero y estatua inicial visibles |
+| `0.12–0.72` | Cinco transiciones de frame en cascada |
+| `0.14–0.32` | Salida del contenido Hero |
+| `0.52–0.80` | Entrada secuencial del contenido About |
+| `0.80–1.00` | Entrada individual de iconos y estabilización final |
+
+Cada transición mantiene brevemente dos frames visibles: el anterior sale hacia la derecha y el siguiente entra desde la izquierda. No se animan propiedades que provoquen layout recalculation.
+
+### Responsive y reduced motion
+
+- Desktop (`min-width: 1024px`): escena sticky completa de `280vh`.
+- Mobile y tablet: Hero y About permanecen en flujo normal sin scroll cinematográfico.
+- `prefers-reduced-motion: reduce`: se usa el mismo fallback en flujo normal incluso en desktop.
 
 ---
 

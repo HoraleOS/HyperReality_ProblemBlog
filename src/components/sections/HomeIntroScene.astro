@@ -1,0 +1,173 @@
+---
+import { Image } from 'astro:assets';
+import heroStatue from '@assets/hero-statue.png';
+import statue02 from '@assets/statue-02.png';
+import statue03 from '@assets/statue-03.png';
+import statue04 from '@assets/statue-04.png';
+import statue05 from '@assets/statue-05.png';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<style>
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    [data-intro-track] {
+      display: none !important;
+    }
+
+    [data-intro-mobile] {
+      display: block !important;
+    }
+  }
+</style>
+
+<section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
+  <span id="nosotros" class="pointer-events-none absolute left-0 top-[58%] h-px w-px" aria-hidden="true"></span>
+
+  <div data-intro-track class="relative hidden min-h-[280vh] lg:block">
+    <div class="sticky top-0 h-screen overflow-hidden bg-background">
+      <div data-statue-group class="absolute bottom-0 left-0 z-10 flex h-full w-1/2 items-end justify-center will-change-transform">
+        <div
+          class="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[clamp(24rem,38vw,36rem)] w-[clamp(24rem,38vw,36rem)] -translate-x-1/2 -translate-y-1/2"
+          aria-hidden="true"
+          style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
+        ></div>
+
+        <div class="relative z-10 h-full w-full" role="img" aria-label={t.about.imageAlt}>
+          <Image
+            src={heroStatue}
+            alt=""
+            data-intro-frame="0"
+            aria-hidden="true"
+            class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <img src={statue02.src} alt="" data-intro-frame="1" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0" loading="eager" decoding="async" />
+          <img src={statue03.src} alt="" data-intro-frame="2" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0" loading="eager" decoding="async" />
+          <img src={statue04.src} alt="" data-intro-frame="3" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
+          <img src={statue05.src} alt="" data-intro-frame="4" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
+          <img src="/images/about-visual.png" alt="" data-intro-frame="5" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
+        </div>
+      </div>
+
+      <Hero variant="desktop" />
+      <About variant="desktop" />
+    </div>
+  </div>
+
+  <div data-intro-mobile class="lg:hidden">
+    <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.hero.label}>
+      <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
+        <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:h-auto">
+          <div class="pointer-events-none absolute left-1/2 top-1/2 h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(64px);"></div>
+          <Image src={heroStatue} alt={t.hero.subtitle} class="relative h-full w-auto select-none object-contain object-bottom" loading="eager" fetchpriority="high" />
+        </div>
+        <Hero variant="mobile" />
+      </div>
+    </section>
+
+    <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.about.label}>
+      <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
+        <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:order-2 lg:h-auto">
+          <div class="pointer-events-none absolute left-1/2 top-1/2 h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(64px);"></div>
+          <img src="/images/about-visual.png" alt={t.about.imageAlt} class="relative h-full w-auto select-none object-contain object-bottom" style="transform:scaleX(-1)" loading="lazy" decoding="async" />
+        </div>
+        <div class="lg:order-1">
+          <About variant="mobile" />
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  function initIntroScene() {
+    if (prefersReducedMotion()) return;
+
+    const track = document.querySelector<HTMLElement>('[data-intro-track]');
+    if (!track || window.matchMedia('(max-width: 1023px)').matches) return;
+
+    const ctx = gsap.context(() => {
+      const statueGroup = track.querySelector<HTMLElement>('[data-statue-group]');
+      const heroPanel = track.querySelector<HTMLElement>('[data-hero-panel]');
+      const aboutPanel = track.querySelector<HTMLElement>('[data-about-panel]');
+      const frames = Array.from(track.querySelectorAll<HTMLElement>('[data-intro-frame]'));
+
+      if (!statueGroup || !heroPanel || !aboutPanel || frames.length !== 6) return;
+
+      const aboutLabel = aboutPanel.querySelector<HTMLElement>('[data-about-label]');
+      const aboutTitle = aboutPanel.querySelector<HTMLElement>('[data-about-title]');
+      const aboutParagraphs = Array.from(aboutPanel.querySelectorAll<HTMLElement>('[data-about-p1], [data-about-p2]'));
+      const aboutIcons = Array.from(aboutPanel.querySelectorAll<HTMLElement>('[data-about-icon-item]'));
+
+      if (!aboutLabel || !aboutTitle || aboutParagraphs.length !== 2 || aboutIcons.length !== 4) return;
+
+      gsap.set(aboutPanel, { visibility: 'visible' });
+      gsap.set([aboutLabel, aboutTitle, ...aboutParagraphs, ...aboutIcons], { opacity: 0 });
+      gsap.set(frames.slice(1), { opacity: 0 });
+
+      gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .fromTo(statueGroup, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.2 })
+        .fromTo(heroPanel.querySelectorAll('[data-hero-label], [data-hero-headline], [data-hero-subtitle], [data-hero-cta]'),
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 },
+          0.3
+        )
+        .fromTo(heroPanel.querySelectorAll('[data-hero-social] a, [data-hero-social] div'),
+          { opacity: 0, x: -12 },
+          { opacity: 1, x: 0, duration: 0.35, stagger: 0.05 },
+          0.35
+        );
+
+      const timeline = gsap.timeline({ defaults: { ease: 'none' } });
+
+      timeline
+        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.18 }, 0)
+        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.18 }, 0.18)
+        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.92, duration: 0.18 }, 0.36)
+        .to(statueGroup, { xPercent: 78, yPercent: 5, scale: 0.94, duration: 0.16 }, 0.54)
+        .to(statueGroup, { xPercent: 100, yPercent: 0, scale: 1, duration: 0.3 }, 0.70)
+        .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.18 }, 0.14)
+        .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.08 }, 0.52)
+        .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.12 }, 0.56)
+        .fromTo(aboutParagraphs[0], { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.1 }, 0.64)
+        .fromTo(aboutParagraphs[1], { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.1 }, 0.70)
+        .fromTo(aboutIcons, { opacity: 0, x: -36, y: 14 }, { opacity: 1, x: 0, y: 0, duration: 0.06, stagger: 0.035 }, 0.80);
+
+      const framePhases = [0.12, 0.27, 0.42, 0.57, 0.72];
+      framePhases.forEach((phase, index) => {
+        timeline
+          .to(frames[index], { opacity: 0, xPercent: 18, duration: 0.1 }, phase)
+          .fromTo(frames[index + 1],
+            { opacity: 0, xPercent: -18 },
+            { opacity: 1, xPercent: index * 3, duration: 0.1 },
+            phase
+          );
+      });
+
+      ScrollTrigger.create({
+        animation: timeline,
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 1.2,
+        invalidateOnRefresh: true,
+      });
+    }, track);
+
+    return () => ctx.revert();
+  }
+
+  window.addEventListener('hr:preloader-done', () => {
+    ScrollTrigger.refresh();
+    initIntroScene();
+  }, { once: true });
+</script>
