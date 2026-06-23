@@ -132,7 +132,7 @@ const t = useTranslations(locale);
 
       gsap.timeline({ defaults: { ease: 'power3.out' } })
         .fromTo(statueGroup, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.2 })
-        .fromTo(heroPanel.querySelectorAll('[data-hero-label], [data-hero-headline], [data-hero-subtitle], [data-hero-cta]'),
+        .fromTo(heroPanel.querySelectorAll('[data-hero-headline], [data-hero-subtitle], [data-hero-cta]'),
           { opacity: 0, y: 30 },
           { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 },
           0.3

@@ -46,20 +46,41 @@ const socialLinks = [
 
 <style is:global>
   [data-hero-social] a {
-    transition: color 0.2s, transform 0.2s, filter 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.62) !important;
+    transition: color 0.2s, transform 0.2s, filter 0.2s, background-color 0.2s;
   }
 
-  [data-hero-social] a:hover {
+  [data-hero-social] svg {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+  }
+
+  [data-hero-social] a:hover,
+  [data-hero-social] a:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
     color: #ffffff !important;
-    transform: scale(1.25);
+    transform: scale(1.28);
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+  }
+
+  [data-hero-social] a:active {
+    transform: scale(1.12);
   }
 
   [data-theme="light"] [data-hero-social] a {
     color: rgba(0, 0, 0, 0.45) !important;
   }
 
-  [data-theme="light"] [data-hero-social] a:hover {
+  [data-theme="light"] [data-hero-social] a:hover,
+  [data-theme="light"] [data-hero-social] a:focus-visible {
+    background-color: rgba(0, 0, 0, 0.06);
     color: #000000 !important;
     filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.25));
   }
@@ -78,21 +99,17 @@ const socialLinks = [
   ]}
 >
   {variant === 'desktop' && (
-    <div class="absolute left-[calc(-100%+1.5rem)] top-1/2 flex -translate-y-1/2 flex-col items-center gap-3 xl:left-[calc(-100%+2.5rem)]" data-hero-social>
+    <div class="absolute left-[calc(-100%+1.5rem)] top-1/2 flex -translate-y-1/2 flex-col items-center gap-2 xl:left-[calc(-100%+2.5rem)]" data-hero-social>
       {socialLinks.map(({ label, href, icon }, idx) => (
         <>
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} class="text-white/40 focus-ring rounded" set:html={icon} />
-          {idx < socialLinks.length - 1 && <div class="h-6 w-px bg-white/10" aria-hidden="true"></div>}
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} class="focus-ring" set:html={icon} />
+          {idx < socialLinks.length - 1 && <div class="h-5 w-px bg-white/10" aria-hidden="true"></div>}
         </>
       ))}
     </div>
   )}
 
   <div class="max-w-xl">
-    <span data-hero-label class="mb-5 block text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-      {t.hero.label}
-    </span>
-
     <h1 data-hero-headline class="mb-6 text-4xl font-bold uppercase leading-[0.92] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-7xl">
       {t.hero.headlinePrefix ? <><span style="color: var(--color-foreground)">{t.hero.headlinePrefix}</span>{' '}</> : null}
       <span style="color: var(--color-primary)">{t.hero.headlineAccentFirst}</span>{' '}
