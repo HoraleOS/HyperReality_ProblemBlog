@@ -68,6 +68,7 @@ export default function NavigationHeader({
   items,
   locale,
 }: NavigationHeaderProps) {
+  const [availableItems, setAvailableItems] = useState<StaggeredMenuItem[]>([]);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     const stored = localStorage.getItem('hr-theme');
@@ -84,6 +85,30 @@ export default function NavigationHeader({
     document.documentElement.setAttribute('data-theme', resolved);
   }, []);
 
+  useEffect(() => {
+    const discoveredItems = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-nav-section][id]')
+    ).map((section) => {
+      const label = section.dataset.navLabel?.trim() || section.id;
+      return {
+        label,
+        ariaLabel: section.dataset.navAriaLabel?.trim() || label,
+        link: `#${section.id}`,
+      };
+    });
+
+    if (discoveredItems.length > 0) {
+      setAvailableItems(discoveredItems);
+      return;
+    }
+
+    const resolvedItems = items.filter((item) => {
+      if (!item.link.startsWith('#')) return true;
+      return Boolean(document.getElementById(item.link.slice(1)));
+    });
+    setAvailableItems(resolvedItems);
+  }, [items]);
+
   const toggleTheme = () => {
     const next = !isDark;
     setIsDark(next);
@@ -94,8 +119,8 @@ export default function NavigationHeader({
 
   const menuColor = isDark ? '#ffffff' : '#000000';
 
-  const rightExtras = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+  const renderControls = () => (
+    <div className="sm-menu-controls">
       <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
       <LanguageToggle locale={locale} />
     </div>
@@ -110,7 +135,7 @@ export default function NavigationHeader({
   return (
     <StaggeredMenu
       position="right"
-      items={items}
+      items={availableItems}
       logoUrl={logoUrl}
       logoLabel={logoLabel}
       colors={isDark ? ['#0a0a12', '#0F3FFF'] : ['#f0f0f0', '#0F3FFF']}
@@ -122,7 +147,8 @@ export default function NavigationHeader({
       displayItemNumbering={true}
       isFixed={true}
       closeOnClickAway={true}
-      rightExtras={rightExtras}
+      rightExtras={renderControls()}
+      panelExtras={renderControls()}
       openLabel="Menu"
       closeLabel="Close"
     />

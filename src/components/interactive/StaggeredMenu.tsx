@@ -39,6 +39,7 @@ export interface StaggeredMenuProps {
   isFixed?: boolean;
   closeOnClickAway?: boolean;
   rightExtras?: React.ReactNode;
+  panelExtras?: React.ReactNode;
   openLabel?: string;
   closeLabel?: string;
   onMenuOpen?: () => void;
@@ -62,6 +63,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   isFixed = false,
   closeOnClickAway = true,
   rightExtras,
+  panelExtras,
   openLabel = 'Menu',
   closeLabel = 'Close',
   onMenuOpen,
@@ -489,6 +491,12 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {panelExtras && (
+            <div className="sm-panel-extras">
+              {panelExtras}
             </div>
           )}
         </div>

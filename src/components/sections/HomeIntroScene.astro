@@ -7,6 +7,7 @@ import statue04 from '@assets/statue-04.png';
 import statue05 from '@assets/statue-05.png';
 import Hero from './Hero.astro';
 import About from './About.astro';
+import HeroSocialLinks from './HeroSocialLinks.astro';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -26,7 +27,14 @@ const t = useTranslations(locale);
 </style>
 
 <section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
-  <span id="nosotros" class="pointer-events-none absolute left-0 top-[58%] h-px w-px" aria-hidden="true"></span>
+  <span
+    id="nosotros"
+    class="pointer-events-none absolute left-0 top-[58%] h-px w-px"
+    data-nav-section
+    data-nav-label={t.navigation.about}
+    data-nav-aria-label={t.navigation.about}
+    aria-hidden="true"
+  ></span>
 
   <div data-intro-track class="relative hidden min-h-[280vh] xl:block">
     <div class="sticky top-0 h-screen overflow-hidden bg-background">
@@ -55,6 +63,7 @@ const t = useTranslations(locale);
         </div>
       </div>
 
+      <HeroSocialLinks />
       <Hero variant="desktop" />
       <About variant="desktop" />
     </div>
@@ -114,6 +123,7 @@ const t = useTranslations(locale);
     const ctx = gsap.context(() => {
       const statueGroup = track.querySelector<HTMLElement>('[data-statue-group]');
       const heroPanel = track.querySelector<HTMLElement>('[data-hero-panel]');
+      const socialBar = track.querySelector<HTMLElement>('[data-hero-social]');
       const aboutPanel = track.querySelector<HTMLElement>('[data-about-panel]');
       const frames = Array.from(track.querySelectorAll<HTMLElement>('[data-intro-frame]'));
 
@@ -130,18 +140,23 @@ const t = useTranslations(locale);
       gsap.set(frames.slice(1), { opacity: 0 });
       gsap.set(aboutPanel, { visibility: 'visible' });
 
-      gsap.timeline({ defaults: { ease: 'power3.out' } })
+      const introTimeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      introTimeline
         .fromTo(statueGroup, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.2 })
         .fromTo(heroPanel.querySelectorAll('[data-hero-headline], [data-hero-subtitle], [data-hero-cta]'),
           { opacity: 0, y: 30 },
           { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 },
           0.3
-        )
-        .fromTo(heroPanel.querySelector('[data-hero-social]'),
+        );
+
+      if (socialBar) {
+        introTimeline.fromTo(socialBar,
           { opacity: 0, x: -12 },
           { opacity: 1, x: 0, duration: 0.35 },
           0.35
         );
+      }
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
@@ -152,6 +167,7 @@ const t = useTranslations(locale);
         .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.16 }, 0.54)
         .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.3 }, 0.70)
         .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.18 }, 0.14)
+        .to(socialBar, { opacity: 0, duration: 0.18 }, 0.14)
         .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.08 }, 0.52)
         .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.12 }, 0.56)
         .fromTo(aboutParagraphs[0], { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.1 }, 0.64)
