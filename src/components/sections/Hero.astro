@@ -45,7 +45,14 @@ const socialLinks = [
 ---
 
 <style is:global>
+  [data-hero-social] {
+    z-index: 60;
+    pointer-events: auto;
+  }
+
   [data-hero-social] a {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -53,6 +60,8 @@ const socialLinks = [
     height: 2.25rem;
     border-radius: 9999px;
     color: rgba(255, 255, 255, 0.62) !important;
+    pointer-events: auto;
+    transform-origin: center;
     transition: color 0.2s, transform 0.2s, filter 0.2s, background-color 0.2s;
   }
 
