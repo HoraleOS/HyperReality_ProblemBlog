@@ -78,8 +78,8 @@ Variables centralizadas en Hex declaradas en [tokens.css](file:///c:/Users/hecto
 - **Texto de Tema Oscuro:** `#FFFFFF` (White)
 
 ## Typography
-- **Fuente Principal:** Space Grotesk cargada centralizadamente mediante prefetching de Google Fonts.
-- **Pesos:** 300 (detalles ligeros), 400 (cuerpo), 500 (etiquetas/botones), 600 (subtítulos), 700 (headings principales).
+- **Fuente Principal:** Clash Grotesk cargada centralizadamente desde Fontshare en los estilos globales.
+- **Escala global:** títulos en peso 700 hasta 160px, subtítulos en peso 400 hasta 64px, contenidos en peso 400 hasta 48px y destacados de contenido en peso 600.
 
 ## Theme
 Configurado mediante atributos de HTML `data-theme`. No se requiere React para aplicar los temas iniciales, previniendo parpadeos de color y hydration mismatch en el cliente.

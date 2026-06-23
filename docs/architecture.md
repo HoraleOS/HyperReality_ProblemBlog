@@ -24,7 +24,7 @@ Sistema de diseño centralizado utilizando variables de CSS en `src/styles/token
 - **Color Principal**: `#0F3FFF` (Hyper Blue)
 - **Tema Principal**: Dark Mode / Modo Oscuro (Por defecto)
 - **Tema Secundario**: Light Mode / Modo Claro
-- **Tipografía**: Space Grotesk precargada centralizadamente en el Layout global.
+- **Tipografía**: Clash Grotesk cargada centralizadamente desde Fontshare en los estilos globales. La escala global usa títulos en peso 700 hasta 160px, subtítulos en peso 400 hasta 64px, contenidos en peso 400 hasta 48px y destacados de contenido en peso 600.
 
 ## Soporte Multilingüe (i18n)
 - Idioma predeterminado es `es`. Inglés (`en`) soportado de forma nativa.

@@ -1,12 +1,70 @@
+:root {
+  --font-family-project: "Clash Grotesk Variable", "Clash Grotesk", system-ui, sans-serif;
+  --font-size-title: clamp(4rem, 8.333vw, 10rem);
+  --font-size-subtitle: clamp(2.25rem, 3.333vw, 4rem);
+  --font-size-content: clamp(1.25rem, 2.5vw, 3rem);
+}
+
 body {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-family-project);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+h1,
+h2,
+[data-hero-headline],
+[data-about-title] {
+  font-family: var(--font-family-project);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  font-style: normal;
+  font-size: var(--font-size-title);
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: bottom;
+}
+
+h3,
+h4,
+h5,
+h6,
+[data-typography-subtitle] {
+  font-family: var(--font-family-project);
+  font-weight: 400;
+  font-style: normal;
+  font-size: var(--font-size-subtitle);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+p,
+li,
+[data-typography-content] {
+  font-family: var(--font-family-project);
+  font-weight: 400;
+  font-style: normal;
+  font-size: var(--font-size-content);
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: bottom;
+}
+
+b,
+strong,
+p b,
+p strong,
+li b,
+li strong,
+[data-typography-content] b,
+[data-typography-content] strong {
+  font-family: var(--font-family-project);
+  font-weight: 600;
+  font-style: normal;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  vertical-align: bottom;
 }
