@@ -1,8 +1,9 @@
 :root {
   --font-family-project: "Clash Grotesk Variable", "Clash Grotesk", system-ui, sans-serif;
-  --font-size-title: clamp(4rem, 8.333vw, 10rem);
-  --font-size-subtitle: clamp(2.25rem, 3.333vw, 4rem);
-  --font-size-content: clamp(1.25rem, 2.5vw, 3rem);
+  --font-size-title: clamp(2.75rem, 5.4vw, 6rem);
+  --font-size-subtitle: clamp(1.75rem, 3vw, 3.5rem);
+  --font-size-content: clamp(1rem, 1.1vw, 1.375rem);
+  --font-size-content-large: clamp(1.125rem, 1.6vw, 2rem);
 }
 
 body {
@@ -19,10 +20,14 @@ h2,
   font-family: var(--font-family-project);
   font-weight: 700;
   font-style: normal;
-  font-size: var(--font-size-title);
   line-height: 1;
   letter-spacing: 0;
   vertical-align: bottom;
+}
+
+[data-hero-headline],
+[data-about-title] {
+  font-size: var(--font-size-title);
 }
 
 h3,
@@ -46,10 +51,14 @@ li,
   font-family: var(--font-family-project);
   font-weight: 400;
   font-style: normal;
-  font-size: var(--font-size-content);
-  line-height: 1;
+  line-height: 1.18;
   letter-spacing: 0;
   vertical-align: bottom;
+}
+
+[data-typography-content] {
+  font-size: var(--font-size-content-large);
+  line-height: 1;
 }
 
 b,
