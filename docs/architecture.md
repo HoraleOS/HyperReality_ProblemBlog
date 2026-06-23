@@ -167,8 +167,8 @@ Cada transición mantiene brevemente dos frames visibles: el anterior sale hacia
 
 ### Responsive y reduced motion
 
-- Desktop (`min-width: 1024px`): escena sticky completa de `280vh`.
-- Mobile y tablet: Hero y About permanecen en flujo normal sin scroll cinematográfico.
+- Desktop amplio (`min-width: 1280px`): escena sticky completa de `280vh`.
+- Mobile y tablet/iPad: Hero y About permanecen en flujo normal sin scroll cinematográfico.
 - `prefers-reduced-motion: reduce`: se usa el mismo fallback en flujo normal incluso en desktop.
 
 ---

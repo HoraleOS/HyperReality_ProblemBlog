@@ -14,7 +14,7 @@ const t = useTranslations(locale);
 ---
 
 <style>
-  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  @media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
     [data-intro-track] {
       display: none !important;
     }
@@ -28,7 +28,7 @@ const t = useTranslations(locale);
 <section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
   <span id="nosotros" class="pointer-events-none absolute left-0 top-[58%] h-px w-px" aria-hidden="true"></span>
 
-  <div data-intro-track class="relative hidden min-h-[280vh] lg:block">
+  <div data-intro-track class="relative hidden min-h-[280vh] xl:block">
     <div class="sticky top-0 h-screen overflow-hidden bg-background">
       <div data-statue-group class="absolute bottom-0 left-0 z-10 flex h-full w-1/2 items-end justify-center will-change-transform">
         <div
@@ -60,7 +60,7 @@ const t = useTranslations(locale);
     </div>
   </div>
 
-  <div data-intro-mobile class="lg:hidden">
+  <div data-intro-mobile class="xl:hidden">
     <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.hero.label}>
       <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
         <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:h-auto">
@@ -90,7 +90,7 @@ const t = useTranslations(locale);
   import { prefersReducedMotion } from '@motion/motion-preferences';
 
   function prepareIntroScene() {
-    if (prefersReducedMotion() || window.matchMedia('(max-width: 1023px)').matches) return;
+    if (prefersReducedMotion() || window.matchMedia('(max-width: 1279px)').matches) return;
 
     const track = document.querySelector<HTMLElement>('[data-intro-track]');
     const aboutPanel = track?.querySelector<HTMLElement>('[data-about-panel]');
@@ -109,7 +109,7 @@ const t = useTranslations(locale);
     if (prefersReducedMotion()) return;
 
     const track = document.querySelector<HTMLElement>('[data-intro-track]');
-    if (!track || window.matchMedia('(max-width: 1023px)').matches) return;
+    if (!track || window.matchMedia('(max-width: 1279px)').matches) return;
 
     const ctx = gsap.context(() => {
       const statueGroup = track.querySelector<HTMLElement>('[data-statue-group]');
@@ -149,8 +149,8 @@ const t = useTranslations(locale);
         .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.18 }, 0)
         .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.18 }, 0.18)
         .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.92, duration: 0.18 }, 0.36)
-        .to(statueGroup, { xPercent: 78, yPercent: 5, scale: 0.94, duration: 0.16 }, 0.54)
-        .to(statueGroup, { xPercent: 100, yPercent: 0, scale: 1, duration: 0.3 }, 0.70)
+        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.16 }, 0.54)
+        .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.3 }, 0.70)
         .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.18 }, 0.14)
         .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.08 }, 0.52)
         .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.12 }, 0.56)
