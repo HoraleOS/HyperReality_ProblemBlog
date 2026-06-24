@@ -8,38 +8,15 @@ function dispatchPreloaderDone() {
   window.dispatchEvent(new CustomEvent('hr:preloader-done'));
 }
 
-function resolveIsDark(): boolean {
-  const stored = localStorage.getItem('hr-theme');
-  const attr = document.documentElement.getAttribute('data-theme');
-  return (stored ?? attr ?? 'dark') !== 'light';
-}
-
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
   const [clipProgress, setClipProgress] = useState(0);
   const [lang, setLang] = useState<'es' | 'en'>('es');
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return resolveIsDark();
-  });
 
   useEffect(() => {
     const stored = localStorage.getItem('hr-lang');
     if (stored === 'en') setLang('en');
-  }, []);
-
-  useEffect(() => {
-    setIsDark(resolveIsDark());
-
-    const observer = new MutationObserver(() => {
-      setIsDark(resolveIsDark());
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -123,28 +100,21 @@ export default function Preloader() {
 
   const isWipingOrLater = phase === 'wiping' || phase === 'welcome';
 
-  const bgColor = isDark ? 'bg-black' : 'bg-[#f0f0f0]';
-  const cardBg = isDark ? 'bg-[#0d0d0d]' : 'bg-white';
-  const textColor = isDark ? 'text-white' : 'text-black';
-  const wiperColor = isDark ? 'bg-white/40' : 'bg-black/40';
-  const marqueeText_ = isDark ? 'text-white' : 'text-black';
-
   return (
     <div
       aria-hidden="true"
       className={[
-        'fixed inset-0 z-[9999] flex items-center justify-center',
+        'fixed inset-0 z-[9999] flex items-center justify-center bg-background text-foreground',
         'transition-transform duration-700 ease-in-out',
         phase === 'revealing' ? '-translate-y-full' : 'translate-y-0',
-        bgColor,
       ].join(' ')}
     >
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
         <div className="preloader-marquee">
-          <span className={`text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] ${marqueeText_}`}>
+          <span className="text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
-          <span className={`text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] ${marqueeText_}`}>
+          <span className="text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
         </div>
@@ -156,13 +126,13 @@ export default function Preloader() {
           background: 'linear-gradient(90deg, #0F3FFF 0%, #0F3FFF 55%, transparent 100%)',
         }}
       >
-        <div className={`rounded-full px-10 py-[14px] min-w-[300px] ${cardBg}`}>
+        <div className="rounded-full px-10 py-[14px] min-w-[300px] bg-card">
           <div className="relative h-5 overflow-hidden">
             <div
               className="absolute inset-0 flex items-center justify-center"
               style={{ clipPath: `inset(0 ${100 - clipProgress}% 0 0)` }}
             >
-              <span className={`text-sm font-semibold tracking-[0.25em] uppercase ${textColor}`}>
+              <span className="text-sm font-semibold tracking-[0.25em] uppercase text-card-foreground">
                 {welcomeText}
               </span>
             </div>
@@ -173,17 +143,17 @@ export default function Preloader() {
                 clipPath: isWipingOrLater ? `inset(0 0 0 ${clipProgress}%)` : 'none',
               }}
             >
-              <span className={`text-sm font-semibold tracking-[0.15em] uppercase ${textColor}`}>
+              <span className="text-sm font-semibold tracking-[0.15em] uppercase text-card-foreground">
                 {loadingText}
               </span>
-              <span className={`text-sm font-semibold tabular-nums ${textColor}`}>
+              <span className="text-sm font-semibold tabular-nums text-card-foreground">
                 {isWipingOrLater ? '100%' : `${count}%`}
               </span>
             </div>
 
             {phase === 'wiping' && clipProgress < 99 && (
               <div
-                className={`absolute top-0 bottom-0 w-[2px] ${wiperColor}`}
+                className="absolute top-0 bottom-0 w-[2px] bg-foreground/40"
                 style={{ left: `${clipProgress}%`, transform: 'translateX(-50%)' }}
               />
             )}
