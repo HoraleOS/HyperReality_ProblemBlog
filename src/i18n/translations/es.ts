@@ -49,7 +49,7 @@ export const es: TranslationSchema = {
     label: "Productos",
     title1: "NUESTRAS",
     title2: "SOLUCIONES.",
-    dragHint: "Drag or click",
+    dragHint: "Arrastra o clic",
   },
   errors: {
     generic: "Ha ocurrido un error inesperado.",
