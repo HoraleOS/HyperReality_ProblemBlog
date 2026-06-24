@@ -1,0 +1,441 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+
+const p1Lines = t.problem.paragraph1.split('. ').filter(Boolean);
+const p2Lines = t.problem.paragraph2.split('. ').filter(Boolean);
+---
+
+<style is:global>
+  [data-problem-section] {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: var(--color-background);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .problem-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: clamp(5rem, 8vw, 8rem) clamp(1.25rem, 5.8vw, 7rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 6vw, 7rem);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .problem-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .brain-col {
+    position: relative;
+    order: 2;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brain-col::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(88vw, clamp(24rem, 44vw, 48rem));
+    height: min(72vw, clamp(20rem, 34vw, 38rem));
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(15, 63, 255, 0.42), rgba(15, 63, 255, 0.18) 42%, rgba(15, 63, 255, 0.06) 64%, transparent 78%);
+    filter: blur(58px);
+    pointer-events: none;
+  }
+
+  .text-col {
+    order: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 46rem;
+  }
+
+  @media (min-width: 900px) {
+    .brain-col {
+      order: 1;
+      justify-content: flex-end;
+    }
+
+    .brain-col::before {
+      left: 58%;
+    }
+
+    .text-col {
+      order: 2;
+      justify-self: start;
+    }
+  }
+
+  [data-brain-visual] {
+    position: relative;
+    z-index: 1;
+    width: min(94vw, clamp(25rem, 45vw, 48rem));
+    aspect-ratio: 1.28 / 1;
+  }
+
+  [data-brain-visual] svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  [data-problem-label] {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem);
+  }
+
+  .problem-para {
+    margin: 0 0 clamp(1.35rem, 2.2vw, 2rem);
+  }
+
+  [data-rain-line],
+  [data-problem-statement] {
+    display: block;
+    color: var(--color-foreground);
+    font-size: var(--font-size-content-large);
+    font-weight: 400;
+    line-height: 1.16;
+    letter-spacing: 0;
+  }
+
+  [data-problem-statement] {
+    max-width: 38rem;
+    margin-top: clamp(0.5rem, 1vw, 1rem);
+  }
+
+  .problem-statement-accent {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .brain-2d {
+    --brain-line: rgba(255, 255, 255, 0.88);
+    --brain-line-soft: rgba(255, 255, 255, 0.34);
+    --brain-node: rgba(255, 255, 255, 0.92);
+    filter: drop-shadow(0 0 16px rgba(15, 63, 255, 0.52));
+  }
+
+  [data-theme="light"] .brain-2d {
+    --brain-line: rgba(0, 0, 0, 0.78);
+    --brain-line-soft: rgba(0, 0, 0, 0.32);
+    --brain-node: rgba(0, 0, 0, 0.82);
+  }
+
+  .brain-outline {
+    fill: rgba(15, 63, 255, 0.1);
+    stroke: var(--brain-line);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 18px rgba(15, 63, 255, 0.72));
+  }
+
+  .brain-link {
+    stroke: var(--brain-line-soft);
+    stroke-width: 1.15;
+    stroke-linecap: round;
+  }
+
+  .brain-link-strong {
+    stroke: var(--brain-line);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+
+  .brain-node-static {
+    fill: var(--brain-node);
+    opacity: 0.88;
+  }
+
+  .brain-node-glow {
+    fill: rgba(255, 197, 77, 0.95);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: neuronGlow 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(255, 197, 77, 0.95)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
+  }
+
+  .brain-electric-path {
+    fill: none;
+    stroke: rgba(255, 198, 76, 0.98);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 44 250;
+    animation: neuronTravel 3.6s linear infinite;
+    filter: drop-shadow(0 0 8px rgba(255, 198, 76, 0.95)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.6));
+  }
+
+  .brain-electric-dot {
+    fill: rgba(255, 213, 124, 1);
+    filter: drop-shadow(0 0 8px rgba(255, 213, 124, 1)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
+  }
+
+  @keyframes neuronTravel {
+    0% {
+      stroke-dashoffset: 290;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    86% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes neuronGlow {
+    0%, 100% {
+      opacity: 0.38;
+      transform: scale(0.72);
+    }
+    45%, 58% {
+      opacity: 1;
+      transform: scale(1.22);
+    }
+  }
+
+  @media (max-width: 899px) {
+    [data-problem-section] {
+      min-height: auto;
+    }
+
+    .problem-inner {
+      padding-top: clamp(5rem, 18vw, 7rem);
+      padding-bottom: clamp(4rem, 14vw, 6rem);
+    }
+
+    .text-col {
+      max-width: 44rem;
+    }
+
+    [data-brain-visual] {
+      width: min(94vw, 36rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brain-electric-path,
+    .brain-node-glow {
+      animation: none;
+    }
+  }
+</style>
+
+<section
+  id="problema"
+  data-problem-section
+  data-nav-section
+  data-nav-label={t.navigation.problem}
+  data-nav-aria-label={t.navigation.problem}
+  aria-label={t.problem.label}
+>
+  <div class="problem-inner">
+    <div class="brain-col">
+      <div data-brain-visual aria-label={locale === 'en' ? 'Animated neural brain visual' : 'Visual animado de cerebro neuronal'} role="img">
+        <svg class="brain-2d" viewBox="0 0 900 680" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <path id="brainShape" d="M133 336 C86 282 92 207 146 155 C192 111 252 108 294 136 C326 82 407 70 462 114 C512 70 594 84 636 140 C676 192 676 248 648 296 C716 320 758 374 748 442 C738 512 684 558 612 562 C560 564 520 548 486 520 C442 588 338 588 286 526 C232 532 174 512 144 468 C114 424 114 374 133 336 Z" />
+            <clipPath id="brainClip">
+              <use href="#brainShape" />
+            </clipPath>
+          </defs>
+
+          <use href="#brainShape" class="brain-outline" />
+
+          <g clip-path="url(#brainClip)">
+            <line class="brain-link" x1="166" y1="250" x2="244" y2="176" />
+            <line class="brain-link" x1="166" y1="250" x2="292" y2="276" />
+            <line class="brain-link" x1="244" y1="176" x2="346" y2="216" />
+            <line class="brain-link" x1="292" y1="276" x2="346" y2="216" />
+            <line class="brain-link" x1="292" y1="276" x2="238" y2="396" />
+            <line class="brain-link" x1="238" y1="396" x2="348" y2="442" />
+            <line class="brain-link" x1="348" y1="442" x2="438" y2="360" />
+            <line class="brain-link" x1="346" y1="216" x2="438" y2="360" />
+            <line class="brain-link" x1="438" y1="360" x2="548" y2="238" />
+            <line class="brain-link" x1="462" y1="154" x2="548" y2="238" />
+            <line class="brain-link" x1="462" y1="154" x2="346" y2="216" />
+            <line class="brain-link" x1="548" y1="238" x2="654" y2="198" />
+            <line class="brain-link" x1="548" y1="238" x2="626" y2="340" />
+            <line class="brain-link" x1="626" y1="340" x2="694" y2="438" />
+            <line class="brain-link" x1="626" y1="340" x2="512" y2="438" />
+            <line class="brain-link" x1="512" y1="438" x2="438" y2="360" />
+            <line class="brain-link" x1="512" y1="438" x2="594" y2="518" />
+            <line class="brain-link" x1="594" y1="518" x2="694" y2="438" />
+            <line class="brain-link" x1="348" y1="442" x2="420" y2="536" />
+            <line class="brain-link" x1="420" y1="536" x2="512" y2="438" />
+            <line class="brain-link" x1="238" y1="396" x2="178" y2="452" />
+            <line class="brain-link" x1="178" y1="452" x2="348" y2="442" />
+            <line class="brain-link" x1="244" y1="176" x2="462" y2="154" />
+            <line class="brain-link" x1="654" y1="198" x2="626" y2="340" />
+            <line class="brain-link" x1="420" y1="536" x2="594" y2="518" />
+            <line class="brain-link" x1="166" y1="250" x2="178" y2="452" />
+            <line class="brain-link-strong" x1="146" y1="338" x2="292" y2="276" />
+            <line class="brain-link-strong" x1="292" y1="276" x2="438" y2="360" />
+            <line class="brain-link-strong" x1="438" y1="360" x2="626" y2="340" />
+            <line class="brain-link-strong" x1="244" y1="176" x2="346" y2="216" />
+            <line class="brain-link-strong" x1="346" y1="216" x2="548" y2="238" />
+            <line class="brain-link-strong" x1="238" y1="396" x2="348" y2="442" />
+            <line class="brain-link-strong" x1="348" y1="442" x2="512" y2="438" />
+            <line class="brain-link-strong" x1="512" y1="438" x2="694" y2="438" />
+          </g>
+
+          <path class="brain-link-strong" d="M144 338 C210 314 260 294 324 292 C394 290 438 256 486 216 C530 180 586 176 640 206" />
+          <path class="brain-link-strong" d="M178 452 C260 406 334 400 424 424 C504 446 592 424 704 374" />
+          <path class="brain-link" d="M220 156 C266 222 286 286 270 352 C258 404 282 462 420 536" />
+          <path class="brain-link" d="M462 116 C438 188 454 262 512 328 C562 386 576 456 594 518" />
+          <path class="brain-link" d="M620 150 C568 220 570 292 626 340 C676 382 694 438 682 510" />
+
+          <path id="pulsePathA" class="brain-electric-path" d="M146 338 C210 314 260 294 324 292 C394 290 438 256 486 216 C530 180 586 176 640 206" />
+          <path id="pulsePathB" class="brain-electric-path" style="animation-delay:0.8s" d="M178 452 C260 406 334 400 424 424 C504 446 592 424 704 374" />
+          <path id="pulsePathC" class="brain-electric-path" style="animation-delay:1.45s" d="M220 156 C266 222 286 286 270 352 C258 404 282 462 420 536" />
+          <path id="pulsePathD" class="brain-electric-path" style="animation-delay:2.05s" d="M462 116 C438 188 454 262 512 328 C562 386 576 456 594 518" />
+
+          <circle class="brain-node-static" cx="166" cy="250" r="5" />
+          <circle class="brain-node-static" cx="244" cy="176" r="6" />
+          <circle class="brain-node-static" cx="292" cy="276" r="5" />
+          <circle class="brain-node-static" cx="346" cy="216" r="7" />
+          <circle class="brain-node-static" cx="462" cy="154" r="5" />
+          <circle class="brain-node-static" cx="548" cy="238" r="6" />
+          <circle class="brain-node-static" cx="654" cy="198" r="5" />
+          <circle class="brain-node-static" cx="238" cy="396" r="5" />
+          <circle class="brain-node-static" cx="348" cy="442" r="6" />
+          <circle class="brain-node-static" cx="438" cy="360" r="8" />
+          <circle class="brain-node-static" cx="512" cy="438" r="5" />
+          <circle class="brain-node-static" cx="626" cy="340" r="6" />
+          <circle class="brain-node-static" cx="694" cy="438" r="5" />
+          <circle class="brain-node-static" cx="420" cy="536" r="5" />
+          <circle class="brain-node-static" cx="594" cy="518" r="6" />
+          <circle class="brain-node-static" cx="178" cy="452" r="5" />
+
+          <circle class="brain-node-glow" cx="292" cy="276" r="9" style="animation-delay:0.2s" />
+          <circle class="brain-node-glow" cx="438" cy="360" r="13" style="animation-delay:1s" />
+          <circle class="brain-node-glow" cx="626" cy="340" r="10" style="animation-delay:1.75s" />
+          <circle class="brain-node-glow" cx="348" cy="442" r="9" style="animation-delay:2.35s" />
+          <circle class="brain-node-glow" cx="594" cy="518" r="10" style="animation-delay:2.85s" />
+
+          <circle class="brain-electric-dot" r="5">
+            <animateMotion dur="3.6s" repeatCount="indefinite">
+              <mpath href="#pulsePathA" />
+            </animateMotion>
+          </circle>
+          <circle class="brain-electric-dot" r="4.5">
+            <animateMotion dur="3.6s" begin="0.8s" repeatCount="indefinite">
+              <mpath href="#pulsePathB" />
+            </animateMotion>
+          </circle>
+          <circle class="brain-electric-dot" r="4.5">
+            <animateMotion dur="3.6s" begin="1.45s" repeatCount="indefinite">
+              <mpath href="#pulsePathC" />
+            </animateMotion>
+          </circle>
+          <circle class="brain-electric-dot" r="4.5">
+            <animateMotion dur="3.6s" begin="2.05s" repeatCount="indefinite">
+              <mpath href="#pulsePathD" />
+            </animateMotion>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="text-col">
+      <span data-problem-label data-rain-trigger>{t.problem.label}</span>
+
+      <div class="problem-para">
+        {p1Lines.map((line, i) => (
+          <span data-rain-line>{line}{i < p1Lines.length - 1 ? '.' : ''}</span>
+        ))}
+      </div>
+
+      <div class="problem-para">
+        {p2Lines.map((line, i) => (
+          <span data-rain-line>{line}{i < p2Lines.length - 1 ? '.' : ''}</span>
+        ))}
+      </div>
+
+      <span data-problem-statement data-rain-line>
+        {t.problem.statementLead}{' '}
+        <span class="problem-statement-accent">{t.problem.statementAccent}</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  function initProblemScene() {
+    const section = document.querySelector<HTMLElement>('[data-problem-section]');
+    if (!section) return;
+
+    const label = section.querySelector<HTMLElement>('[data-problem-label]');
+    const rainLines = Array.from(section.querySelectorAll<HTMLElement>('[data-rain-line]'));
+
+    const ctx = gsap.context(() => {
+      if (prefersReducedMotion()) return;
+
+      const allTextEls = [label, ...rainLines].filter(Boolean) as HTMLElement[];
+      gsap.set(allTextEls, { opacity: 0, y: 34 });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 78%',
+        onEnter: () => {
+          gsap.to(allTextEls, {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.1,
+            ease: 'power3.out',
+          });
+        },
+        once: true,
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }
+
+  let cleanup: (() => void) | undefined;
+
+  function startProblemScene() {
+    cleanup?.();
+    cleanup = initProblemScene();
+  }
+
+  if (document.documentElement.dataset.preloaderDone === 'true') {
+    startProblemScene();
+  } else {
+    window.addEventListener('hr:preloader-done', startProblemScene, { once: true });
+  }
+</script>

@@ -8,6 +8,8 @@ export interface TranslationSchema {
     cases: string;
     technology: string;
     about: string;
+    problem: string;
+    products: string;
     contact: string;
   };
   hero: {
@@ -33,6 +35,19 @@ export interface TranslationSchema {
     tag3: string;
     tag4: string;
     imageAlt: string;
+  };
+  problem: {
+    label: string;
+    paragraph1: string;
+    paragraph2: string;
+    statementLead: string;
+    statementAccent: string;
+  };
+  products: {
+    label: string;
+    title1: string;
+    title2: string;
+    dragHint: string;
   };
   errors: {
     generic: string;

@@ -10,6 +10,8 @@ export const es: TranslationSchema = {
     cases: "Casos",
     technology: "Tecnología",
     about: "Nosotros",
+    problem: "El Problema",
+    products: "Productos",
     contact: "Contacto",
   },
   hero: {
@@ -35,6 +37,19 @@ export const es: TranslationSchema = {
     tag3: "AR / VR",
     tag4: "Narrativa Interactiva",
     imageAlt: "HyperReality — Equipo Creativo",
+  },
+  problem: {
+    label: "El Problema",
+    paragraph1: "En un mundo saturado de contenido, las marcas que no capturan atención en segundos se vuelven invisibles.",
+    paragraph2: "Transformamos mensajes comunes en experiencias que detienen, conectan y permanecen en la mente del público.",
+    statementLead: "Porque ser visto ya no es suficiente.",
+    statementAccent: "¡Hay que ser recordado!",
+  },
+  products: {
+    label: "Productos",
+    title1: "NUESTRAS",
+    title2: "SOLUCIONES.",
+    dragHint: "Drag or click",
   },
   errors: {
     generic: "Ha ocurrido un error inesperado.",
