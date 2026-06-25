@@ -40,9 +40,10 @@ const t = useTranslations(locale);
     <div class="sticky top-0 h-screen overflow-hidden bg-background">
       <div data-statue-group class="absolute bottom-0 left-0 z-10 flex h-full w-1/2 items-end justify-center will-change-transform">
         <div
-          class="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[clamp(24rem,38vw,36rem)] w-[clamp(24rem,38vw,36rem)] -translate-x-1/2 -translate-y-1/2"
+          data-statue-glow
+          class="pointer-events-none absolute left-1/2 top-[54%] z-0 h-[clamp(24rem,38vw,36rem)] w-[clamp(24rem,38vw,36rem)] -translate-x-1/2 -translate-y-1/2"
           aria-hidden="true"
-          style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(72px);"
+          style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.58) 0%, rgba(15,63,255,0.28) 30%, rgba(15,63,255,0.10) 60%, transparent 80%); filter: blur(72px);"
         ></div>
 
         <div class="relative z-10 h-full w-full" role="img" aria-label={t.about.imageAlt}>
@@ -73,7 +74,7 @@ const t = useTranslations(locale);
     <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.hero.label}>
       <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
         <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:h-auto">
-          <div class="pointer-events-none absolute left-1/2 top-1/2 h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(64px);"></div>
+          <div class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.58) 0%, rgba(15,63,255,0.28) 30%, rgba(15,63,255,0.10) 60%, transparent 80%); filter: blur(64px);"></div>
           <Image src={heroStatue} alt={t.hero.subtitle} class="relative h-full w-auto select-none object-contain object-bottom" loading="eager" fetchpriority="high" />
         </div>
         <Hero variant="mobile" />
@@ -111,9 +112,11 @@ const t = useTranslations(locale);
     const frames = track.querySelectorAll<HTMLElement>('[data-intro-frame]');
 
     const socialItems = track.querySelectorAll<HTMLElement>('[data-hero-social] > *');
+    const statueGlow = track.querySelector<HTMLElement>('[data-statue-glow]');
     gsap.set(aboutElements, { opacity: 0 });
     gsap.set(Array.from(frames).slice(1), { opacity: 0 });
     gsap.set(socialItems, { opacity: 0, y: -20 });
+    if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
   }
 
   function initIntroScene() {
@@ -177,6 +180,9 @@ const t = useTranslations(locale);
         .fromTo(aboutParagraphs[1], { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.1 }, 0.70)
         .fromTo(aboutIcons, { opacity: 0, x: -36, y: 14 }, { opacity: 1, x: 0, y: 0, duration: 0.06, stagger: 0.035 }, 0.80);
 
+      const statueGlow = statueGroup.querySelector<HTMLElement>('[data-statue-glow]');
+      if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
+
       const framePhases = [0.12, 0.27, 0.42, 0.57, 0.72];
       framePhases.forEach((phase, index) => {
         timeline
@@ -186,6 +192,9 @@ const t = useTranslations(locale);
             { opacity: 1, xPercent: index * 3, duration: 0.1 },
             phase
           );
+        if (statueGlow) {
+          timeline.to(statueGlow, { xPercent: -50 + index * 3, duration: 0.1 }, phase);
+        }
       });
 
       ScrollTrigger.create({
