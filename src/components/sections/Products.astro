@@ -186,7 +186,7 @@ const allCards = [...products, ...products, ...products];
       0 16px 48px rgba(0, 0, 0, 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transform: translateZ(0);
-    transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 260ms ease, box-shadow 260ms ease;
+    transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 260ms ease, box-shadow 260ms ease, filter 300ms ease, opacity 300ms ease;
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
@@ -239,19 +239,7 @@ const allCards = [...products, ...products, ...products];
   }
 
   .product-card__info {
-    position: absolute;
-    left: clamp(0.85rem, 1.4vw, 1.5rem);
-    right: clamp(0.85rem, 1.4vw, 1.5rem);
-    top: calc(100% + clamp(0.6rem, 0.9vw, 1rem));
-    padding-top: clamp(0.45rem, 0.65vw, 0.8rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    z-index: 10;
-    opacity: 0;
-    transform: translateY(-0.6rem);
-    transition: opacity 220ms ease, transform 220ms ease;
-    pointer-events: none;
+    display: none;
   }
 
   .product-card__tech {
@@ -286,9 +274,10 @@ const allCards = [...products, ...products, ...products];
     transform: scale(1);
   }
 
-  .product-card:hover .product-card__info {
-    opacity: 1;
-    transform: translateY(0);
+  [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover) {
+    filter: blur(3px);
+    transform: scale(0.9) translateZ(0);
+    opacity: 0.55;
   }
 
   [data-products-cursor-label] {
