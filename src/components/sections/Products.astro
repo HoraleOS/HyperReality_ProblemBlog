@@ -63,7 +63,7 @@ const allCards = [...products, ...products, ...products];
   [data-products-section] {
     position: relative;
     z-index: 0;
-    overflow: hidden;
+    overflow: clip;
     background: var(--color-background);
     min-height: 250vh;
     scroll-margin-top: clamp(5rem, 8vw, 7rem);
@@ -158,8 +158,8 @@ const allCards = [...products, ...products, ...products];
 
   [data-products-tilt] {
     width: max-content;
-    transform: rotate(7deg);
-    transform-origin: 50% 50%;
+    transform: rotate(7deg) translateY(clamp(-0.75rem, -0.6vw, -0.25rem));
+    transform-origin: 8% 0%;
   }
 
   [data-products-track] {
