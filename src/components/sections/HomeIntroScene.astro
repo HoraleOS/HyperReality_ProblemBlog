@@ -1,13 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import heroStatue from '@assets/hero-statue.png';
-import statue02 from '@assets/statue-02.png';
-import statue03 from '@assets/statue-03.png';
-import statue04 from '@assets/statue-04.png';
-import statue05 from '@assets/statue-05.png';
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
+import StatueScene from '@features/three/StatueScene';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -50,17 +47,13 @@ const t = useTranslations(locale);
           <Image
             src={heroStatue}
             alt=""
-            data-intro-frame="0"
+            data-statue-fallback
             aria-hidden="true"
             class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom"
             loading="eager"
             fetchpriority="high"
           />
-          <img src={statue02.src} alt="" data-intro-frame="1" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0" loading="eager" decoding="async" />
-          <img src={statue03.src} alt="" data-intro-frame="2" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0" loading="eager" decoding="async" />
-          <img src={statue04.src} alt="" data-intro-frame="3" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
-          <img src={statue05.src} alt="" data-intro-frame="4" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
-          <img src="/images/about-visual.png" alt="" data-intro-frame="5" aria-hidden="true" class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom" style="opacity:0; transform:scaleX(-1)" loading="eager" decoding="async" />
+          <StatueScene client:visible />
         </div>
       </div>
 
@@ -98,6 +91,7 @@ const t = useTranslations(locale);
 <script>
   import { gsap, ScrollTrigger } from '@motion/gsap';
   import { prefersReducedMotion } from '@motion/motion-preferences';
+  import { statueController } from '@features/three/statueController';
 
   function prepareIntroScene() {
     if (prefersReducedMotion() || window.matchMedia('(max-width: 1279px)').matches) return;
@@ -109,12 +103,10 @@ const t = useTranslations(locale);
     const aboutElements = aboutPanel.querySelectorAll<HTMLElement>(
       '[data-about-label], [data-about-title], [data-about-p1], [data-about-p2], [data-about-icon-item]'
     );
-    const frames = track.querySelectorAll<HTMLElement>('[data-intro-frame]');
 
     const socialItems = track.querySelectorAll<HTMLElement>('[data-hero-social] > *');
     const statueGlow = track.querySelector<HTMLElement>('[data-statue-glow]');
     gsap.set(aboutElements, { opacity: 0 });
-    gsap.set(Array.from(frames).slice(1), { opacity: 0 });
     gsap.set(socialItems, { opacity: 0, y: -20 });
     if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
   }
@@ -130,9 +122,8 @@ const t = useTranslations(locale);
       const heroPanel = track.querySelector<HTMLElement>('[data-hero-panel]');
       const socialBar = track.querySelector<HTMLElement>('[data-hero-social]');
       const aboutPanel = track.querySelector<HTMLElement>('[data-about-panel]');
-      const frames = Array.from(track.querySelectorAll<HTMLElement>('[data-intro-frame]'));
 
-      if (!statueGroup || !heroPanel || !aboutPanel || frames.length !== 6) return;
+      if (!statueGroup || !heroPanel || !aboutPanel) return;
 
       const aboutLabel = aboutPanel.querySelector<HTMLElement>('[data-about-label]');
       const aboutTitle = aboutPanel.querySelector<HTMLElement>('[data-about-title]');
@@ -142,7 +133,6 @@ const t = useTranslations(locale);
       if (!aboutLabel || !aboutTitle || aboutParagraphs.length !== 2 || aboutIcons.length !== 4) return;
 
       gsap.set([aboutLabel, aboutTitle, ...aboutParagraphs, ...aboutIcons], { opacity: 0 });
-      gsap.set(frames.slice(1), { opacity: 0 });
       gsap.set(aboutPanel, { visibility: 'visible' });
 
       const introTimeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -183,19 +173,8 @@ const t = useTranslations(locale);
       const statueGlow = statueGroup.querySelector<HTMLElement>('[data-statue-glow]');
       if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
-      const framePhases = [0.12, 0.27, 0.42, 0.57, 0.72];
-      framePhases.forEach((phase, index) => {
-        timeline
-          .to(frames[index], { opacity: 0, xPercent: 18, duration: 0.1 }, phase)
-          .fromTo(frames[index + 1],
-            { opacity: 0, xPercent: -18 },
-            { opacity: 1, xPercent: index * 3, duration: 0.1 },
-            phase
-          );
-        if (statueGlow) {
-          timeline.to(statueGlow, { xPercent: -50 + index * 3, duration: 0.1 }, phase);
-        }
-      });
+      gsap.set(statueController, { rotationY: 0 });
+      timeline.to(statueController, { rotationY: Math.PI * 2, duration: 1 }, 0);
 
       ScrollTrigger.create({
         animation: timeline,
