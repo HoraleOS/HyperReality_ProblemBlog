@@ -4,9 +4,10 @@ import { useGLTF } from '@react-three/drei';
 import { Box3, Vector3, type Group } from 'three';
 import { statueController } from './statueController';
 
-const MODEL_URL = '/models/hero-statue.glb';
+const MODEL_URL = '/models/statue-cybersuit.glb';
 const TARGET_HEIGHT = 3.1;
 const FLOOR_Y = -1.6;
+const BASE_ROTATION_Y = Math.PI;
 
 export function StatueModel() {
   const { scene } = useGLTF(MODEL_URL);
@@ -31,7 +32,7 @@ export function StatueModel() {
 
   useFrame(() => {
     if (!groupRef.current) return;
-    groupRef.current.rotation.y = statueController.rotationY;
+    groupRef.current.rotation.y = BASE_ROTATION_Y + statueController.rotationY;
   });
 
   return (

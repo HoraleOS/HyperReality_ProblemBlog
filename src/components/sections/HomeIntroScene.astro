@@ -173,8 +173,8 @@ const t = useTranslations(locale);
       const statueGlow = statueGroup.querySelector<HTMLElement>('[data-statue-glow]');
       if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
-      gsap.set(statueController, { rotationY: 0 });
-      timeline.to(statueController, { rotationY: Math.PI * 2, duration: 1 }, 0);
+      gsap.set(statueController, { rotationY: -0.55 });
+      timeline.to(statueController, { rotationY: 0.55, duration: 1 }, 0);
 
       ScrollTrigger.create({
         animation: timeline,
