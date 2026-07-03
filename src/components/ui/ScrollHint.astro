@@ -1,0 +1,100 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<div data-scroll-hint class="scroll-hint" aria-hidden="true">
+  <span class="scroll-hint__label">{t.hero.scrollHint}</span>
+  <span class="scroll-hint__mouse"></span>
+  <span class="scroll-hint__chevrons">
+    <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+      <path d="M3 3.5 11 10l8-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M3 10.5 11 17l8-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </span>
+</div>
+
+<style>
+  .scroll-hint {
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    user-select: none;
+  }
+
+  .scroll-hint__label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+    color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
+    white-space: nowrap;
+  }
+
+  .scroll-hint__mouse {
+    position: relative;
+    display: block;
+    width: 1.4rem;
+    height: 2.25rem;
+    border: 2px solid color-mix(in srgb, var(--color-foreground) 38%, transparent);
+    border-radius: 9999px;
+  }
+
+  .scroll-hint__mouse::after {
+    content: "";
+    position: absolute;
+    top: 0.42rem;
+    left: 50%;
+    width: 0.28rem;
+    height: 0.46rem;
+    margin-left: -0.14rem;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    animation: scroll-hint-wheel 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  .scroll-hint__chevrons {
+    display: block;
+    color: color-mix(in srgb, var(--color-foreground) 38%, transparent);
+    animation: scroll-hint-bounce 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  .scroll-hint__chevrons svg {
+    display: block;
+  }
+
+  @keyframes scroll-hint-wheel {
+    0% { transform: translateY(0); opacity: 0; }
+    25% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(0.72rem); opacity: 0; }
+  }
+
+  @keyframes scroll-hint-bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(0.28rem); opacity: 1; }
+  }
+
+  @media (min-width: 1280px) {
+    .scroll-hint__label {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+    }
+
+    .scroll-hint__mouse {
+      width: 1.55rem;
+      height: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint__mouse::after,
+    .scroll-hint__chevrons {
+      animation: none;
+    }
+  }
+</style>

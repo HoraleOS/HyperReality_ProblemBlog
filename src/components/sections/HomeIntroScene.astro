@@ -4,6 +4,7 @@ import heroStatue from '@assets/hero-statue.png';
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
+import ScrollHint from '../ui/ScrollHint.astro';
 import StatueScene from '@features/three/StatueScene';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -22,36 +23,6 @@ const t = useTranslations(locale);
     }
   }
 
-  .scroll-hint-line {
-    position: relative;
-    display: block;
-    width: 1px;
-    height: 44px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--color-foreground) 18%, transparent);
-  }
-
-  .scroll-hint-line::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 45%;
-    background: var(--color-primary);
-    animation: scroll-hint-fall 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-
-  @keyframes scroll-hint-fall {
-    0% { transform: translateY(-100%); opacity: 0; }
-    35% { opacity: 1; }
-    100% { transform: translateY(222%); opacity: 0; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-hint-line::after {
-      animation: none;
-    }
-  }
 </style>
 
 <section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
@@ -92,13 +63,8 @@ const t = useTranslations(locale);
       <Hero variant="desktop" />
       <About variant="desktop" />
 
-      <div
-        data-scroll-hint
-        class="pointer-events-none absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-3"
-        aria-hidden="true"
-      >
-        <span class="text-[0.72rem] font-semibold uppercase tracking-[0.28em] text-foreground/55">{t.hero.scrollHint}</span>
-        <span class="scroll-hint-line"></span>
+      <div class="pointer-events-none absolute bottom-8 left-1/2 z-30 -translate-x-1/2">
+        <ScrollHint />
       </div>
     </div>
   </div>
