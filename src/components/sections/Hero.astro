@@ -22,19 +22,19 @@ const heroPrimaryLine = t.hero.headlinePrefix ? `${t.hero.headlinePrefix} ${t.he
       : 'relative flex flex-col justify-center px-6 pb-16 sm:px-10',
   ]}
 >
-  <div class="max-w-[min(54rem,100%)] text-center">
-    <h1 data-hero-headline class="mx-auto mb-10 !text-[clamp(2.25rem,7.8vw,3.4rem)] font-bold uppercase !leading-[0.9] tracking-tight text-foreground sm:!text-[clamp(2.75rem,6.8vw,4.4rem)] lg:!text-[clamp(3rem,4vw,4.3rem)] xl:!text-[clamp(3.25rem,3.8vw,4.85rem)] 2xl:!text-[clamp(3.6rem,3.65vw,5.15rem)]">
-      <span class="block whitespace-nowrap" style="color: var(--color-primary)">
+  <div class="mx-auto max-w-[min(64rem,100%)] text-center">
+    <h1 data-hero-headline class="mx-auto mb-10 !text-[clamp(2.25rem,7.8vw,3.4rem)] font-bold uppercase !leading-[0.9] tracking-tight text-foreground sm:!text-[clamp(2.75rem,6.8vw,4.4rem)] lg:!text-[clamp(3.3rem,4.4vw,4.75rem)] xl:!text-[clamp(3.6rem,4.2vw,5.35rem)] 2xl:!text-[clamp(4rem,4vw,5.75rem)]">
+      <span data-hero-line class="block whitespace-nowrap" style="color: var(--color-primary)">
         {heroPrimaryLine}
       </span>
-      <span class="block whitespace-nowrap">
+      <span data-hero-line class="block whitespace-nowrap">
         {heroConnectorLead}
       </span>
-      <span class="block whitespace-nowrap">
+      <span data-hero-line class="block whitespace-nowrap">
         {heroConnectorBridge}{' '}
         <span style="color: var(--color-primary)">{t.hero.headlineAccent2}</span>
       </span>
-      <span class="block whitespace-nowrap">
+      <span data-hero-line class="block whitespace-nowrap">
         {t.hero.headlineMid}{' '}
         <span style="color: var(--color-primary)">{t.hero.headlineAccent3}</span>
       </span>

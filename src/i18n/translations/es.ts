@@ -21,7 +21,7 @@ export const es: TranslationSchema = {
     headlineConnector: "LAS INTERACCIONES ENTRE",
     headlineAccent2: "CONSUMIDORES",
     headlineMid: "Y",
-    headlineAccent3: "MARCAS.",
+    headlineAccent3: "MARCAS",
     subtitle: "Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.",
     cta: "VER EXPERIENCIAS",
     scrollHint: "DESLIZA PARA EXPLORAR",
@@ -29,7 +29,7 @@ export const es: TranslationSchema = {
   about: {
     label: "Nosotros",
     titleLine1: "CREAMOS",
-    titleLine2: "EXPERIENCIAS.",
+    titleLine2: "EXPERIENCIAS",
     paragraph1: `En <strong style="color:var(--color-primary)">HyperReality</strong> fusionamos <strong style="color:var(--color-primary)">tecnología avanzada</strong> y <strong style="color:var(--color-primary)">creatividad audaz</strong> para crear <strong style="color:var(--color-primary)">experiencias inmersivas</strong> que inspiran, conectan y dejan un impacto duradero. Basados en Guatemala y EE.UU., nos asociamos con marcas y agencias para romper límites, capturar la atención y redefinir la <strong style="color:var(--color-primary)">comunicación digital</strong>.`,
     paragraph2: `Usando <strong style="color:var(--color-primary)">IA</strong>, <strong style="color:var(--color-primary)">CGI</strong>, <strong style="color:var(--color-primary)">AR/VR</strong> y <strong style="color:var(--color-primary)">narrativa interactiva</strong>, convertimos ideas en experiencias <strong style="color:var(--color-primary)">inolvidables</strong> y funcionales — impulsadas por precisión, <strong style="color:var(--color-primary)">audacia</strong> e <strong style="color:var(--color-primary)">impacto emocional</strong>.`,
     tag1: "IA",

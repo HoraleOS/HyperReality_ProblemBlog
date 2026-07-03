@@ -21,7 +21,7 @@ export const en: TranslationSchema = {
     headlineConnector: "INTERACTIONS BETWEEN",
     headlineAccent2: "CONSUMERS",
     headlineMid: "AND",
-    headlineAccent3: "BRANDS.",
+    headlineAccent3: "BRANDS",
     subtitle: "We create immersive experiences that connect, surprise, and generate impact.",
     cta: "SEE EXPERIENCES",
     scrollHint: "SCROLL TO EXPLORE",
@@ -29,7 +29,7 @@ export const en: TranslationSchema = {
   about: {
     label: "About Us",
     titleLine1: "WE CREATE",
-    titleLine2: "EXPERIENCES.",
+    titleLine2: "EXPERIENCES",
     paragraph1: `At <strong style="color:var(--color-primary)">HyperReality</strong> we fuse <strong style="color:var(--color-primary)">advanced technology</strong> and <strong style="color:var(--color-primary)">bold creativity</strong> to create <strong style="color:var(--color-primary)">immersive experiences</strong> that inspire, connect and leave a lasting impact. Based in Guatemala and the U.S., we partner with brands and agencies to break boundaries, capture attention and redefine <strong style="color:var(--color-primary)">digital communication</strong>.`,
     paragraph2: `Using <strong style="color:var(--color-primary)">AI</strong>, <strong style="color:var(--color-primary)">CGI</strong>, <strong style="color:var(--color-primary)">AR/VR</strong> and <strong style="color:var(--color-primary)">interactive narrative</strong>, we turn ideas into <strong style="color:var(--color-primary)">unforgettable</strong> and functional experiences — driven by precision, <strong style="color:var(--color-primary)">boldness</strong> and <strong style="color:var(--color-primary)">emotional impact</strong>.`,
     tag1: "AI",
