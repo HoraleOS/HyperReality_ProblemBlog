@@ -70,6 +70,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   onMenuClose,
 }) => {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const openRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const preLayersRef = useRef<HTMLDivElement>(null);
@@ -355,6 +356,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     if (!closeOnClickAway || !open) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -389,6 +397,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       style={accentColor ? ({ '--sm-accent': accentColor } as React.CSSProperties) : undefined}
       data-position={position}
       data-open={open || undefined}
+      data-scrolled={scrolled && !open ? '' : undefined}
     >
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {prelayerColors.map((c, i) => (

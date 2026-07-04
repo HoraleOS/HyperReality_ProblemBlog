@@ -139,6 +139,62 @@
   will-change: transform;
 }
 
+.sm-logo-label,
+.staggered-menu-header .sm-menu-controls,
+.sm-toggle-textWrap {
+  transition:
+    opacity 0.35s ease,
+    max-width 0.4s ease,
+    margin 0.4s ease;
+}
+
+.sm-logo-label {
+  max-width: 60vw;
+}
+
+.staggered-menu-header .sm-menu-controls {
+  max-width: 220px;
+}
+
+.sm-toggle-textWrap {
+  max-width: 120px;
+}
+
+.staggered-menu-wrapper[data-scrolled] .sm-logo-label {
+  opacity: 0;
+  max-width: 0;
+  margin-left: -0.6rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.staggered-menu-wrapper[data-scrolled] .staggered-menu-header .sm-menu-controls {
+  opacity: 0;
+  max-width: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.staggered-menu-wrapper[data-scrolled] .sm-toggle-textWrap {
+  opacity: 0;
+  max-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.staggered-menu-wrapper[data-scrolled] .sm-toggle {
+  gap: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-logo-label,
+  .staggered-menu-header .sm-menu-controls,
+  .sm-toggle-textWrap {
+    transition: none;
+  }
+}
+
 .sm-prelayers {
   position: absolute;
   top: 0;
