@@ -268,11 +268,7 @@ const t = useTranslations(locale);
       const aboutIcons = aboutPanel ? Array.from(aboutPanel.querySelectorAll<HTMLElement>('[data-about-icon-item]')) : [];
 
       if (aboutTrack) {
-        // El About se arma con el scroll (pin vía sticky + scrub), igual que el hero,
-        // para que la animación sea perceptible aunque el usuario haga flick rápido.
         const aboutTl = gsap.timeline({ defaults: { ease: 'none' } });
-        // Solo opacity: la figura tiene transform:scaleX(-1) (espejo) y animar scale
-        // haría que GSAP reinterprete la matriz y la voltee boca abajo.
         if (aboutFig) aboutTl.fromTo(aboutFig, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' }, 0.02);
         if (aboutLabel) aboutTl.fromTo(aboutLabel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' }, 0.16);
         if (aboutTitle) aboutTl.fromTo(aboutTitle, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, 0.24);
@@ -296,8 +292,6 @@ const t = useTranslations(locale);
   function startIntroScene() {
     initIntroScene();
     initMobileScene();
-    // Refrescar DESPUÉS de crear los triggers (y de nuevo tras un breve lapso) para que
-    // las posiciones del About no queden obsoletas por imágenes/fuentes que cargan tarde.
     ScrollTrigger.refresh();
     setTimeout(() => ScrollTrigger.refresh(), 500);
     setTimeout(() => ScrollTrigger.refresh(), 1500);
@@ -309,9 +303,6 @@ const t = useTranslations(locale);
   prepareIntroScene();
   prepareMobileScene();
 
-  // Las imágenes/fuentes que cargan tarde cambian la altura del layout y dejan
-  // posiciones de ScrollTrigger obsoletas (el About revelaba de golpe). Refrescamos
-  // al terminar de cargar y ante cambios de orientación/resize.
   window.addEventListener('load', () => ScrollTrigger.refresh());
   window.addEventListener('orientationchange', () => setTimeout(() => ScrollTrigger.refresh(), 250));
 

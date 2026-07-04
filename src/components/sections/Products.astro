@@ -192,8 +192,6 @@ const allCards = [...products, ...products, ...products];
     -webkit-backdrop-filter: blur(24px);
   }
 
-  /* El glow radial se reemplazó por una sombra azul hyper en la propia tarjeta
-     (box-shadow) que se intensifica al seleccionarla. */
   .product-card::before {
     display: none;
   }
@@ -384,7 +382,6 @@ const allCards = [...products, ...products, ...products];
     [data-products-cursor] {
       display: none;
     }
-    /* En touch no hay hover: mostramos la info (tecnología + nombre) en cada tarjeta. */
     .product-card__info {
       display: flex;
       flex-direction: column;
@@ -396,8 +393,6 @@ const allCards = [...products, ...products, ...products];
       font-size: clamp(1.5rem, 6.5vw, 2.4rem);
       text-shadow: none;
     }
-    /* En touch no hay hover: la tarjeta centrada crece un poco y su sombra azul hyper
-       se intensifica (la sombra queda siempre detrás de la tarjeta). */
     .product-card.is-centered {
       transform: scale(1.05);
       border-color: rgba(15, 63, 255, 0.5);
@@ -581,9 +576,6 @@ const allCards = [...products, ...products, ...products];
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     if (cards.length === 0) return;
 
-    // Mobile/tablet (touch): scroll nativo horizontal con snap centrado (CSS) y
-    // bucle infinito. Las tarjetas están triplicadas; mantenemos al usuario en el set
-    // central y saltamos ±unSet al cruzar los buffers (imperceptible: cartas idénticas).
     if (window.matchMedia('(hover: none)').matches) {
       gsap.set(track, { clearProps: 'transform' });
       const UNIQUE = 7;
@@ -594,9 +586,6 @@ const allCards = [...products, ...products, ...products];
       requestAnimationFrame(recenter);
       window.addEventListener('load', () => { sw = getSet(); recenter(); });
 
-      // La tarjeta más cercana al centro del viewport queda marcada como "centrada"
-      // para pintar su glow (en touch no hay :hover). El glow vive en ::before con
-      // z-index:-1, así que siempre queda detrás de la tarjeta en ambos temas.
       const markCentered = () => {
         if (sw <= 0) return;
         const mid = viewport.scrollLeft + viewport.clientWidth / 2;
@@ -616,8 +605,7 @@ const allCards = [...products, ...products, ...products];
         if (sw <= 0) return;
         const x = viewport.scrollLeft;
         markCentered();
-        if (x >= sw && x < 2 * sw) return; // dentro del set central: nada que hacer
-        // Saltar ±unSet con el snap desactivado para que no vibre al reengancharse.
+        if (x >= sw && x < 2 * sw) return;
         const next = x < sw ? x + sw : x - sw;
         viewport.style.scrollSnapType = 'none';
         viewport.scrollLeft = next;

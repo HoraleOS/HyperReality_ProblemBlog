@@ -58,9 +58,6 @@ const heroPrimaryLine = t.hero.headlinePrefix ? `${t.hero.headlinePrefix} ${t.he
 </div>
 
 <style is:global>
-  /* Hero mobile en landscape se muestra en 2 columnas (columna de texto angosta):
-     reducimos el título para que no se corte. No afecta al desktop (variante distinta).
-     Va en @layer utilities para ganar a las clases !important de Tailwind por especificidad. */
   @layer utilities {
     @media (orientation: landscape) and (max-width: 1279px) {
       [data-hero-headline].hero-headline--mobile {

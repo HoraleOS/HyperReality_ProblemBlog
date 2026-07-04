@@ -41,7 +41,6 @@ const tagItems = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* reset de <button> */
     appearance: none;
     background: none;
     border: 0;
@@ -100,16 +99,11 @@ const tagItems = [
     color: rgba(0, 0, 0, 0.85);
   }
 
-  /* ABOUT US se oculta en mobile/tablet para ahorrar espacio vertical. */
   .about-panel--mobile [data-about-label] {
     display: none;
   }
 
-  /* En mobile/tablet (touch) no hay hover: la label de cada icono aparece SOLO al
-     seleccionarlo (tap → .is-active). La barra ocupa todo el ancho y reparte los iconos
-     con espacio uniforme; los iconos escalan con el ancho de pantalla. */
   @media (max-width: 1279px) {
-    /* Interlineado y separaciones más compactas para que los iconos no se corten. */
     .about-panel--mobile [data-about-title] {
       margin-bottom: 0.7rem !important;
     }
@@ -138,8 +132,6 @@ const tagItems = [
       width: clamp(30px, 8.5vw, 44px);
       height: clamp(30px, 8.5vw, 44px);
     }
-    /* La label se posiciona ARRIBA del icono y ajusta dentro del ancho de la columna
-       (wrap) para no cortarse en los bordes de la pantalla. Oculta por defecto. */
     .about-panel--mobile [data-about-icon-label] {
       top: auto;
       bottom: calc(100% + 8px);
@@ -158,9 +150,6 @@ const tagItems = [
     }
   }
 
-  /* En landscape mobile/tablet el About se muestra pinneado en 2 columnas (columna de
-     texto angosta y poca altura): compactamos título, párrafos e iconos para que quepa.
-     Va en @layer utilities para ganar a las clases !important de Tailwind. */
   @layer utilities {
     @media (orientation: landscape) and (max-width: 1279px) {
       .about-panel--mobile [data-about-title] {
@@ -219,7 +208,6 @@ const tagItems = [
 </div>
 
 <script>
-  // En touch no hay hover: al tocar un icono se muestra su label (uno a la vez).
   function initAboutIcons() {
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-about-icon-item]'));
     if (items.length === 0) return;
