@@ -288,6 +288,7 @@ const allCards = [...products, ...products, ...products];
     text-transform: uppercase;
     color: var(--color-primary);
     display: block;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
   }
 
   [data-products-cursor-name] {
@@ -298,15 +299,7 @@ const allCards = [...products, ...products, ...products];
     text-transform: uppercase;
     color: var(--color-foreground);
     display: block;
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
-  }
-
-  [data-theme="light"] [data-products-cursor-name] {
-    text-shadow: 0 0 18px rgba(255, 255, 255, 1), 0 2px 24px rgba(255, 255, 255, 0.95);
-  }
-
-  [data-theme="light"] [data-products-cursor-tech] {
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
   [data-products-cursor] {
@@ -391,7 +384,10 @@ const allCards = [...products, ...products, ...products];
     .product-card__name {
       color: var(--color-foreground);
       font-size: clamp(1.5rem, 6.5vw, 2.4rem);
-      text-shadow: none;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .product-card__tech {
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
     }
     .product-card.is-centered {
       transform: scale(1.05);
