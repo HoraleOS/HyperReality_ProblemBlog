@@ -23,7 +23,13 @@ const heroPrimaryLine = t.hero.headlinePrefix ? `${t.hero.headlinePrefix} ${t.he
   ]}
 >
   <div class="mx-auto max-w-[min(64rem,100%)] text-center">
-    <h1 data-hero-headline class="mx-auto mb-10 !text-[clamp(2.25rem,7.8vw,3.4rem)] font-bold uppercase !leading-[0.9] tracking-tight text-foreground sm:!text-[clamp(2.75rem,6.8vw,4.4rem)] lg:!text-[clamp(3.3rem,4.4vw,4.75rem)] xl:!text-[clamp(3.6rem,4.2vw,5.35rem)] 2xl:!text-[clamp(4rem,4vw,5.75rem)]">
+    <h1
+      data-hero-headline
+      class:list={[
+        'mx-auto mb-10 !text-[clamp(1.5rem,7.2vw,3.1rem)] font-bold uppercase !leading-[0.92] tracking-tight text-foreground sm:!text-[clamp(2.2rem,5.6vw,3.8rem)] lg:!text-[clamp(2rem,3.5vw,3.5rem)] xl:!text-[clamp(3.6rem,4.2vw,5.35rem)] 2xl:!text-[clamp(4rem,4vw,5.75rem)]',
+        variant === 'mobile' && 'hero-headline--mobile',
+      ]}
+    >
       <span data-hero-line class="block whitespace-nowrap" style="color: var(--color-primary)">
         {heroPrimaryLine}
       </span>
@@ -50,3 +56,16 @@ const heroPrimaryLine = t.hero.headlinePrefix ? `${t.hero.headlinePrefix} ${t.he
     </div>
   </div>
 </div>
+
+<style is:global>
+  /* Hero mobile en landscape se muestra en 2 columnas (columna de texto angosta):
+     reducimos el título para que no se corte. No afecta al desktop (variante distinta).
+     Va en @layer utilities para ganar a las clases !important de Tailwind por especificidad. */
+  @layer utilities {
+    @media (orientation: landscape) and (max-width: 1279px) {
+      [data-hero-headline].hero-headline--mobile {
+        font-size: clamp(1.15rem, 2.9vw, 2.1rem) !important;
+      }
+    }
+  }
+</style>

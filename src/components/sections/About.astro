@@ -41,7 +41,15 @@ const tagItems = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    cursor: default;
+    /* reset de <button> */
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
     perspective: 500px;
   }
 
@@ -91,6 +99,89 @@ const tagItems = [
   [data-theme="light"] [data-about-icon-label] {
     color: rgba(0, 0, 0, 0.85);
   }
+
+  /* ABOUT US se oculta en mobile/tablet para ahorrar espacio vertical. */
+  .about-panel--mobile [data-about-label] {
+    display: none;
+  }
+
+  /* En mobile/tablet (touch) no hay hover: la label de cada icono aparece SOLO al
+     seleccionarlo (tap → .is-active). La barra ocupa todo el ancho y reparte los iconos
+     con espacio uniforme; los iconos escalan con el ancho de pantalla. */
+  @media (max-width: 1279px) {
+    /* Interlineado y separaciones más compactas para que los iconos no se corten. */
+    .about-panel--mobile [data-about-title] {
+      margin-bottom: 0.7rem !important;
+    }
+    .about-panel--mobile [data-about-p1] {
+      margin-bottom: 0.5rem !important;
+    }
+    .about-panel--mobile [data-about-p2] {
+      margin-bottom: 0.9rem !important;
+    }
+    .about-panel--mobile [data-about-p1],
+    .about-panel--mobile [data-about-p2] {
+      line-height: 1.35 !important;
+    }
+
+    .about-panel--mobile [data-about-icon-bar] {
+      width: 100%;
+      gap: 0;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .about-panel--mobile [data-about-icon-item] {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .about-panel--mobile [data-about-icon-svg] {
+      width: clamp(30px, 8.5vw, 44px);
+      height: clamp(30px, 8.5vw, 44px);
+    }
+    /* La label se posiciona ARRIBA del icono y ajusta dentro del ancho de la columna
+       (wrap) para no cortarse en los bordes de la pantalla. Oculta por defecto. */
+    .about-panel--mobile [data-about-icon-label] {
+      top: auto;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.15;
+      font-size: clamp(0.5rem, 2.3vw, 0.64rem);
+      letter-spacing: 0.12em;
+      transform: translateX(-50%) translateY(6px);
+    }
+    .about-panel--mobile [data-about-icon-item].is-active [data-about-icon-label] {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  /* En landscape mobile/tablet el About se muestra pinneado en 2 columnas (columna de
+     texto angosta y poca altura): compactamos título, párrafos e iconos para que quepa.
+     Va en @layer utilities para ganar a las clases !important de Tailwind. */
+  @layer utilities {
+    @media (orientation: landscape) and (max-width: 1279px) {
+      .about-panel--mobile [data-about-title] {
+        font-size: clamp(1.1rem, 2.7vw, 2rem) !important;
+        margin-bottom: 0.5rem !important;
+      }
+      .about-panel--mobile [data-about-p1],
+      .about-panel--mobile [data-about-p2] {
+        font-size: 0.72rem !important;
+        line-height: 1.3 !important;
+        margin-bottom: 0.45rem !important;
+      }
+      .about-panel--mobile [data-about-icon-svg] {
+        width: 26px !important;
+        height: 26px !important;
+      }
+      .about-panel--mobile [data-about-icon-label] {
+        font-size: 0.52rem !important;
+      }
+    }
+  }
 </style>
 
 <div
@@ -99,7 +190,7 @@ const tagItems = [
   class:list={[
     variant === 'desktop'
       ? 'absolute inset-y-0 left-0 z-20 hidden w-1/2 items-center px-10 lg:flex lg:pl-20 lg:pr-14 xl:pl-28 xl:pr-20'
-      : 'relative flex flex-col justify-center px-6 pb-20 sm:px-10',
+      : 'about-panel--mobile relative flex flex-col justify-center px-6 sm:px-10',
   ]}
 >
   <div class="max-w-3xl">
@@ -107,7 +198,7 @@ const tagItems = [
       {t.about.label}
     </span>
 
-    <h2 data-about-title class="mb-8 text-3xl font-bold uppercase leading-[0.92] tracking-tight text-foreground sm:text-4xl lg:text-5xl xl:text-6xl">
+    <h2 data-about-title class="mb-8 !text-[clamp(1.5rem,7.2vw,3.1rem)] font-bold uppercase !leading-[0.92] tracking-tight text-foreground sm:!text-[clamp(2.2rem,5.6vw,3.8rem)] lg:text-5xl xl:text-6xl">
       {t.about.titleLine1}
       <br />
       <span style="color: var(--color-primary)">{t.about.titleLine2}</span>
@@ -118,11 +209,31 @@ const tagItems = [
 
     <div data-about-icon-bar>
       {tagItems.map((item) => (
-        <div data-about-icon-item role="img" aria-label={item.label}>
+        <button type="button" data-about-icon-item aria-label={item.label}>
           <span data-about-icon-svg set:html={item.icon} />
           <span data-about-icon-label>{item.label}</span>
-        </div>
+        </button>
       ))}
     </div>
   </div>
 </div>
+
+<script>
+  // En touch no hay hover: al tocar un icono se muestra su label (uno a la vez).
+  function initAboutIcons() {
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-about-icon-item]'));
+    if (items.length === 0) return;
+    items.forEach((item) => {
+      if (item.dataset.tapBound === 'true') return;
+      item.dataset.tapBound = 'true';
+      item.addEventListener('click', () => {
+        const wasActive = item.classList.contains('is-active');
+        items.forEach((i) => i.classList.remove('is-active'));
+        if (!wasActive) item.classList.add('is-active');
+      });
+    });
+  }
+
+  initAboutIcons();
+  document.addEventListener('astro:page-load', initAboutIcons);
+</script>

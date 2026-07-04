@@ -111,10 +111,10 @@ export default function Preloader() {
     >
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
         <div className="preloader-marquee">
-          <span className="text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground">
+          <span className="text-[34vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
-          <span className="text-[10vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground">
+          <span className="text-[34vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
         </div>

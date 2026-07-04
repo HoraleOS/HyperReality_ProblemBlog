@@ -184,6 +184,7 @@ const allCards = [...products, ...products, ...products];
     cursor: none;
     box-shadow:
       0 16px 48px rgba(0, 0, 0, 0.42),
+      0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transform: translateZ(0);
     transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 260ms ease, box-shadow 260ms ease, filter 300ms ease, opacity 300ms ease;
@@ -191,18 +192,10 @@ const allCards = [...products, ...products, ...products];
     -webkit-backdrop-filter: blur(24px);
   }
 
+  /* El glow radial se reemplazó por una sombra azul hyper en la propia tarjeta
+     (box-shadow) que se intensifica al seleccionarla. */
   .product-card::before {
-    content: "";
-    position: absolute;
-    inset: -22%;
-    border-radius: inherit;
-    background: radial-gradient(circle, rgba(15, 63, 255, 0.55), rgba(15, 63, 255, 0.18) 36%, transparent 70%);
-    filter: blur(42px);
-    opacity: 0;
-    transform: scale(0.92);
-    transition: opacity 260ms ease, transform 260ms ease;
-    pointer-events: none;
-    z-index: -1;
+    display: none;
   }
 
   .product-card__visual {
@@ -265,13 +258,9 @@ const allCards = [...products, ...products, ...products];
     transform: scale(1.2) translateZ(0);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
-      0 28px 72px rgba(0, 0, 0, 0.5),
+      0 30px 80px rgba(0, 0, 0, 0.5),
+      0 18px 56px rgba(15, 63, 255, 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-
-  .product-card:hover::before {
-    opacity: 1;
-    transform: scale(1);
   }
 
   [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover) {
@@ -372,12 +361,50 @@ const allCards = [...products, ...products, ...products];
       width: 100%;
       height: auto;
       padding-top: clamp(2rem, 6vw, 4rem);
+      perspective: none;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    [data-products-viewport]::-webkit-scrollbar {
+      display: none;
+    }
+    [data-products-tilt] {
+      transform: none;
+    }
+    .product-card {
+      scroll-snap-align: center;
+    }
+    [data-products-track] {
+      transform-style: flat;
     }
     .product-card {
       cursor: pointer;
     }
     [data-products-cursor] {
       display: none;
+    }
+    /* En touch no hay hover: mostramos la info (tecnología + nombre) en cada tarjeta. */
+    .product-card__info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: clamp(0.9rem, 3.5vw, 1.35rem) clamp(1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.6rem);
+    }
+    .product-card__name {
+      color: var(--color-foreground);
+      font-size: clamp(1.5rem, 6.5vw, 2.4rem);
+      text-shadow: none;
+    }
+    /* En touch no hay hover: la tarjeta centrada crece un poco y su sombra azul hyper
+       se intensifica (la sombra queda siempre detrás de la tarjeta). */
+    .product-card.is-centered {
+      transform: scale(1.05);
+      border-color: rgba(15, 63, 255, 0.5);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.5),
+        0 16px 48px rgba(15, 63, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
   }
 
@@ -415,7 +442,7 @@ const allCards = [...products, ...products, ...products];
     }
 
     [data-products-tilt] {
-      transform: rotate(4deg) translateY(-0.5rem);
+      transform: none;
     }
 
     .product-card {
@@ -432,12 +459,17 @@ const allCards = [...products, ...products, ...products];
     border-color: rgba(0, 0, 0, 0.08);
     box-shadow:
       0 2px 16px rgba(0, 0, 0, 0.07),
+      0 6px 22px rgba(15, 63, 255, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  [data-theme="light"] .product-card::before {
-    background: radial-gradient(circle, rgba(15, 63, 255, 0.92), rgba(15, 63, 255, 0.52) 38%, rgba(15, 63, 255, 0.18) 65%, transparent 82%);
-    filter: blur(28px);
+  [data-theme="light"] .product-card:hover,
+  [data-theme="light"] .product-card.is-centered {
+    border-color: rgba(15, 63, 255, 0.45);
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.1),
+      0 20px 54px rgba(15, 63, 255, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 </style>
 
@@ -548,6 +580,61 @@ const allCards = [...products, ...products, ...products];
 
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     if (cards.length === 0) return;
+
+    // Mobile/tablet (touch): scroll nativo horizontal con snap centrado (CSS) y
+    // bucle infinito. Las tarjetas están triplicadas; mantenemos al usuario en el set
+    // central y saltamos ±unSet al cruzar los buffers (imperceptible: cartas idénticas).
+    if (window.matchMedia('(hover: none)').matches) {
+      gsap.set(track, { clearProps: 'transform' });
+      const UNIQUE = 7;
+      const g = parseFloat(getComputedStyle(track).gap) || 18;
+      const getSet = () => cards.slice(0, UNIQUE).reduce((acc, c) => acc + c.offsetWidth, 0) + g * UNIQUE;
+      let sw = getSet();
+      const recenter = () => { if (sw > 0) viewport.scrollLeft = sw; };
+      requestAnimationFrame(recenter);
+      window.addEventListener('load', () => { sw = getSet(); recenter(); });
+
+      // La tarjeta más cercana al centro del viewport queda marcada como "centrada"
+      // para pintar su glow (en touch no hay :hover). El glow vive en ::before con
+      // z-index:-1, así que siempre queda detrás de la tarjeta en ambos temas.
+      const markCentered = () => {
+        if (sw <= 0) return;
+        const mid = viewport.scrollLeft + viewport.clientWidth / 2;
+        let best: HTMLElement | null = null;
+        let bestDist = Infinity;
+        for (const c of cards) {
+          const cMid = c.offsetLeft + c.offsetWidth / 2;
+          const d = Math.abs(cMid - mid);
+          if (d < bestDist) { bestDist = d; best = c; }
+        }
+        for (const c of cards) c.classList.toggle('is-centered', c === best);
+      };
+
+      let rafId = 0;
+      const wrapScroll = () => {
+        rafId = 0;
+        if (sw <= 0) return;
+        const x = viewport.scrollLeft;
+        markCentered();
+        if (x >= sw && x < 2 * sw) return; // dentro del set central: nada que hacer
+        // Saltar ±unSet con el snap desactivado para que no vibre al reengancharse.
+        const next = x < sw ? x + sw : x - sw;
+        viewport.style.scrollSnapType = 'none';
+        viewport.scrollLeft = next;
+        requestAnimationFrame(() => {
+          viewport.style.scrollSnapType = '';
+        });
+      };
+      viewport.addEventListener('scroll', () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(wrapScroll);
+      }, { passive: true });
+
+      requestAnimationFrame(markCentered);
+      window.addEventListener('load', markCentered);
+      window.addEventListener('resize', () => { sw = getSet(); recenter(); markCentered(); });
+      return;
+    }
 
     const TOTAL_UNIQUE = 7;
     const trackStyle = getComputedStyle(track);

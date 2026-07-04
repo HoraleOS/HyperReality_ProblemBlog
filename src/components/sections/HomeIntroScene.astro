@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import heroStatue from '@assets/hero-statue.png';
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
@@ -46,8 +44,8 @@ const t = useTranslations(locale);
         ></div>
 
         <div data-statue-figure class="relative z-10 h-full w-full" role="img" aria-label={t.about.imageAlt}>
-          <Image
-            src={heroStatue}
+          <img
+            src="/images/hero-statue-3d.png"
             alt=""
             data-statue-fallback
             aria-hidden="true"
@@ -70,27 +68,33 @@ const t = useTranslations(locale);
   </div>
 
   <div data-intro-mobile class="xl:hidden">
-    <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.hero.label}>
-      <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-        <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:h-auto">
-          <div class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.58) 0%, rgba(15,63,255,0.28) 30%, rgba(15,63,255,0.10) 60%, transparent 80%); filter: blur(64px);"></div>
-          <Image src={heroStatue} alt={t.hero.subtitle} class="relative h-full w-auto select-none object-contain object-bottom" loading="eager" fetchpriority="high" />
+    <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
+      <div class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background pt-16 landscape:flex-row landscape:gap-4 landscape:pt-14">
+        <div class="relative flex h-[min(34vh,55vw)] shrink-0 items-end justify-center landscape:h-[78vh] landscape:min-w-0 landscape:flex-1">
+          <div class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(12rem,48vw,22rem)] w-[clamp(12rem,48vw,22rem)] -translate-x-1/2 -translate-y-1/2 landscape:h-[clamp(13rem,46vh,24rem)] landscape:w-[clamp(13rem,46vh,24rem)]" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.58) 0%, rgba(15,63,255,0.28) 30%, rgba(15,63,255,0.10) 60%, transparent 80%); filter: blur(64px);"></div>
+          <img src="/images/hero-statue-3d.png" alt={t.hero.subtitle} data-mobile-hero-fig class="relative h-full w-auto max-w-full select-none object-contain object-bottom" loading="eager" fetchpriority="high" />
         </div>
-        <Hero variant="mobile" />
-      </div>
-    </section>
+        <div class="w-full landscape:min-w-0 landscape:flex-1">
+          <Hero variant="mobile" />
+        </div>
 
-    <section class="min-h-screen overflow-hidden bg-background pt-20" aria-label={t.about.label}>
-      <div class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-        <div class="relative flex h-[72vw] max-h-[42rem] items-end justify-center lg:order-2 lg:h-auto">
-          <div class="pointer-events-none absolute left-1/2 top-1/2 h-[clamp(18rem,62vw,30rem)] w-[clamp(18rem,62vw,30rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.38) 0%, rgba(15,63,255,0.18) 30%, rgba(15,63,255,0.06) 60%, transparent 80%); filter: blur(64px);"></div>
-          <img src="/images/about-visual.png" alt={t.about.imageAlt} class="relative h-full w-auto select-none object-contain object-bottom" style="transform:scaleX(-1)" loading="lazy" decoding="async" />
+        <div data-mobile-scroll-hint class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 landscape:bottom-3">
+          <ScrollHint />
         </div>
-        <div class="lg:order-1">
+      </div>
+    </div>
+
+    <div data-mobile-about-track class="relative min-h-[185vh]" aria-label={t.about.label}>
+      <div class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-background pt-16 landscape:flex-row landscape:items-center landscape:gap-3 landscape:pt-14">
+        <div class="relative flex h-[min(34vh,55vw)] shrink-0 items-end justify-center landscape:order-2 landscape:h-[78vh] landscape:min-w-0 landscape:flex-1">
+          <div class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(12rem,48vw,22rem)] w-[clamp(12rem,48vw,22rem)] -translate-x-1/2 -translate-y-1/2 landscape:top-1/2 landscape:h-[clamp(13rem,46vh,24rem)] landscape:w-[clamp(13rem,46vh,24rem)]" aria-hidden="true" style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.5) 0%, rgba(15,63,255,0.24) 30%, rgba(15,63,255,0.09) 60%, transparent 80%); filter: blur(60px);"></div>
+          <img src="/images/hero-statue-3d.png" alt={t.about.imageAlt} data-mobile-about-fig class="relative h-full w-auto max-w-full select-none object-contain object-bottom" style="transform:scaleX(-1)" loading="lazy" decoding="async" />
+        </div>
+        <div class="w-full landscape:order-1 landscape:min-w-0 landscape:flex-1">
           <About variant="mobile" />
         </div>
       </div>
-    </section>
+    </div>
   </div>
 </section>
 
@@ -162,19 +166,14 @@ const t = useTranslations(locale);
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
-      // El hint "desliza para explorar" se desvanece apenas empieza el scroll
       if (scrollHint) timeline.to(scrollHint, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
 
-      // Fase de armado (scroll-driven): estatua → iconos → líneas del título → botón
       timeline
         .fromTo(statueFigure, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.06, ease: 'power2.out' }, 0.01)
         .fromTo(socialItems, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.015, stagger: 0.006, ease: 'power2.out' }, 0.07)
         .fromTo(heroLines, { opacity: 0, y: -48 }, { opacity: 1, y: 0, duration: 0.025, stagger: 0.025, ease: 'power2.out' }, 0.15)
         .fromTo(heroCta, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' }, 0.25);
 
-      // Hold (~0.28 → 0.38): el hero queda armado y estático
-
-      // Transición a About: la estatua cruza a la derecha y rota, el hero sale, About entra
       timeline
         .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.09 }, 0.40)
         .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.09 }, 0.49)
@@ -203,12 +202,118 @@ const t = useTranslations(locale);
     return () => ctx.revert();
   }
 
+  const isMobileViewport = () => window.matchMedia('(max-width: 1279px)').matches;
+
+  function prepareMobileScene() {
+    if (prefersReducedMotion() || !isMobileViewport()) return;
+
+    const mobile = document.querySelector<HTMLElement>('[data-intro-mobile]');
+    if (!mobile) return;
+
+    const heroPanel = mobile.querySelector<HTMLElement>('[data-hero-panel]');
+    const heroLines = heroPanel?.querySelectorAll<HTMLElement>('[data-hero-line]');
+    const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
+    const heroFig = mobile.querySelector<HTMLElement>('[data-mobile-hero-fig]');
+    const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');
+    const aboutElements = aboutPanel?.querySelectorAll<HTMLElement>(
+      '[data-about-label], [data-about-title], [data-about-p1], [data-about-p2], [data-about-icon-item]'
+    );
+    const aboutFig = mobile.querySelector<HTMLElement>('[data-mobile-about-fig]');
+
+    if (heroLines) gsap.set(heroLines, { opacity: 0, y: 42 });
+    if (heroCta) gsap.set(heroCta, { opacity: 0, y: 28 });
+    if (heroFig) gsap.set(heroFig, { opacity: 0 });
+    if (aboutElements) gsap.set(aboutElements, { opacity: 0, y: 28 });
+    if (aboutFig) gsap.set(aboutFig, { opacity: 0 });
+  }
+
+  function initMobileScene() {
+    if (prefersReducedMotion() || !isMobileViewport()) return;
+
+    const mobile = document.querySelector<HTMLElement>('[data-intro-mobile]');
+    if (!mobile) return;
+
+    const ctx = gsap.context(() => {
+      const heroTrack = mobile.querySelector<HTMLElement>('[data-mobile-hero-track]');
+      const heroPanel = mobile.querySelector<HTMLElement>('[data-hero-panel]');
+      const heroLines = heroPanel ? Array.from(heroPanel.querySelectorAll<HTMLElement>('[data-hero-line]')) : [];
+      const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
+      const heroFig = mobile.querySelector<HTMLElement>('[data-mobile-hero-fig]');
+
+      const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
+
+      const buildTl = gsap.timeline({ defaults: { ease: 'none' } });
+      if (mobileHint) buildTl.to(mobileHint, { opacity: 0, duration: 0.05, ease: 'power2.out' }, 0);
+      if (heroFig) buildTl.fromTo(heroFig, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.28, ease: 'power2.out' }, 0.02);
+      if (heroLines.length) buildTl.fromTo(heroLines, { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out' }, 0.24);
+      if (heroCta) buildTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, 0.62);
+
+      if (heroTrack) {
+        ScrollTrigger.create({
+          animation: buildTl,
+          trigger: heroTrack,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          invalidateOnRefresh: true,
+        });
+      }
+
+      const aboutTrack = mobile.querySelector<HTMLElement>('[data-mobile-about-track]');
+      const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');
+      const aboutFig = mobile.querySelector<HTMLElement>('[data-mobile-about-fig]');
+      const aboutLabel = aboutPanel?.querySelector<HTMLElement>('[data-about-label]');
+      const aboutTitle = aboutPanel?.querySelector<HTMLElement>('[data-about-title]');
+      const aboutParagraphs = aboutPanel ? Array.from(aboutPanel.querySelectorAll<HTMLElement>('[data-about-p1], [data-about-p2]')) : [];
+      const aboutIcons = aboutPanel ? Array.from(aboutPanel.querySelectorAll<HTMLElement>('[data-about-icon-item]')) : [];
+
+      if (aboutTrack) {
+        // El About se arma con el scroll (pin vía sticky + scrub), igual que el hero,
+        // para que la animación sea perceptible aunque el usuario haga flick rápido.
+        const aboutTl = gsap.timeline({ defaults: { ease: 'none' } });
+        // Solo opacity: la figura tiene transform:scaleX(-1) (espejo) y animar scale
+        // haría que GSAP reinterprete la matriz y la voltee boca abajo.
+        if (aboutFig) aboutTl.fromTo(aboutFig, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' }, 0.02);
+        if (aboutLabel) aboutTl.fromTo(aboutLabel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' }, 0.16);
+        if (aboutTitle) aboutTl.fromTo(aboutTitle, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, 0.24);
+        if (aboutParagraphs.length) aboutTl.fromTo(aboutParagraphs, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.1, ease: 'power2.out' }, 0.4);
+        if (aboutIcons.length) aboutTl.fromTo(aboutIcons, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.06, ease: 'power2.out' }, 0.66);
+
+        ScrollTrigger.create({
+          animation: aboutTl,
+          trigger: aboutTrack,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          invalidateOnRefresh: true,
+        });
+      }
+    }, mobile);
+
+    return () => ctx.revert();
+  }
+
   function startIntroScene() {
-    ScrollTrigger.refresh();
     initIntroScene();
+    initMobileScene();
+    // Refrescar DESPUÉS de crear los triggers (y de nuevo tras un breve lapso) para que
+    // las posiciones del About no queden obsoletas por imágenes/fuentes que cargan tarde.
+    ScrollTrigger.refresh();
+    setTimeout(() => ScrollTrigger.refresh(), 500);
+    setTimeout(() => ScrollTrigger.refresh(), 1500);
+    document.querySelectorAll<HTMLImageElement>('[data-mobile-hero-fig], [data-mobile-about-fig]').forEach((img) => {
+      if (!img.complete) img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+    });
   }
 
   prepareIntroScene();
+  prepareMobileScene();
+
+  // Las imágenes/fuentes que cargan tarde cambian la altura del layout y dejan
+  // posiciones de ScrollTrigger obsoletas (el About revelaba de golpe). Refrescamos
+  // al terminar de cargar y ante cambios de orientación/resize.
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+  window.addEventListener('orientationchange', () => setTimeout(() => ScrollTrigger.refresh(), 250));
 
   if (document.documentElement.dataset.preloaderDone === 'true') {
     startIntroScene();

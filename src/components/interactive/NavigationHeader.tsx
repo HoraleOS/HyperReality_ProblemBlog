@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { StaggeredMenu } from './StaggeredMenu';
 import type { StaggeredMenuItem } from './StaggeredMenu';
+import { socialLinks } from '@config/socials';
 
 function ThemeToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
   return (
@@ -126,6 +127,27 @@ export default function NavigationHeader({
     </div>
   );
 
+  const socialAria = locale === 'en' ? 'Social media' : 'Redes sociales';
+
+  const renderPanelExtras = () => (
+    <div className="sm-panel-extras-inner">
+      {renderControls()}
+      <nav className="sm-panel-socials" aria-label={socialAria}>
+        {socialLinks.map((s) => (
+          <a
+            key={s.label}
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={s.label}
+            className="sm-panel-social"
+            dangerouslySetInnerHTML={{ __html: s.icon }}
+          />
+        ))}
+      </nav>
+    </div>
+  );
+
   const logoLabel = (
     <>
       Hyper<strong>Reality</strong>
@@ -148,7 +170,7 @@ export default function NavigationHeader({
       isFixed={true}
       closeOnClickAway={true}
       rightExtras={renderControls()}
-      panelExtras={renderControls()}
+      panelExtras={renderPanelExtras()}
       openLabel="Menu"
       closeLabel="Close"
     />
