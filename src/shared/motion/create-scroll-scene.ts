@@ -1,10 +1,10 @@
-import { gsap, ScrollTrigger } from './gsap';
+import { ScrollTrigger } from './gsap';
 import { prefersReducedMotion } from './motion-preferences';
 import type { ScrollSceneConfig, SceneCleanup } from './types';
 
 export function createScrollScene(
   timeline: gsap.core.Timeline,
-  config: ScrollSceneConfig
+  config: ScrollSceneConfig,
 ): SceneCleanup {
   if (prefersReducedMotion()) {
     timeline.progress(1);

@@ -26,13 +26,18 @@ export const SceneProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     sceneStatus: 'loading',
   });
 
-  const setActiveSection = (activeSection: string) => setState(prev => ({ ...prev, activeSection }));
-  const set3DEnabled = (is3DEnabled: boolean) => setState(prev => ({ ...prev, is3DEnabled }));
-  const setSceneQuality = (sceneQuality: SceneQuality) => setState(prev => ({ ...prev, sceneQuality }));
-  const setSceneStatus = (sceneStatus: 'loading' | 'ready' | 'error') => setState(prev => ({ ...prev, sceneStatus }));
+  const setActiveSection = (activeSection: string) =>
+    setState((prev) => ({ ...prev, activeSection }));
+  const set3DEnabled = (is3DEnabled: boolean) => setState((prev) => ({ ...prev, is3DEnabled }));
+  const setSceneQuality = (sceneQuality: SceneQuality) =>
+    setState((prev) => ({ ...prev, sceneQuality }));
+  const setSceneStatus = (sceneStatus: 'loading' | 'ready' | 'error') =>
+    setState((prev) => ({ ...prev, sceneStatus }));
 
   return (
-    <SceneContext.Provider value={{ state, setActiveSection, set3DEnabled, setSceneQuality, setSceneStatus }}>
+    <SceneContext.Provider
+      value={{ state, setActiveSection, set3DEnabled, setSceneQuality, setSceneStatus }}
+    >
       {children}
     </SceneContext.Provider>
   );

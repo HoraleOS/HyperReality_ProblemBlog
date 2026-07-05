@@ -55,4 +55,4 @@ export interface TranslationSchema {
   };
 }
 
-export type Locale = "es" | "en";
+export type Locale = 'es' | 'en';

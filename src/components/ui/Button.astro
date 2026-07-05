@@ -7,13 +7,21 @@ interface Props {
   id?: string;
 }
 
-const { href, variant = 'primary', class: className = '', type = 'button', id, ...rest } = Astro.props;
+const {
+  href,
+  variant = 'primary',
+  class: className = '',
+  type = 'button',
+  id,
+  ...rest
+} = Astro.props;
 
-const baseStyles = "inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const baseStyles =
+  'inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/80 shadow-sm transition",
-  secondary: "border border-border bg-card text-foreground hover:bg-muted shadow-sm transition",
-  outline: "btn-curtain-glass text-foreground",
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/80 shadow-sm transition',
+  secondary: 'border border-border bg-card text-foreground hover:bg-muted shadow-sm transition',
+  outline: 'btn-curtain-glass text-foreground',
 };
 ---
 
@@ -29,7 +37,11 @@ const variants = {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.15),
       0 4px 16px rgba(15, 63, 255, 0.08);
-    transition: background-position 0.4s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
   }
   .btn-curtain-glass:hover {
     background-position: 0% 0;
@@ -39,7 +51,7 @@ const variants = {
       inset 0 1px 0 rgba(255, 255, 255, 0.2),
       0 4px 24px rgba(15, 63, 255, 0.28);
   }
-  [data-theme="light"] .btn-curtain-glass {
+  [data-theme='light'] .btn-curtain-glass {
     border-color: rgba(15, 63, 255, 0.2);
     background: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
     background-size: 200% 100%;
@@ -48,7 +60,7 @@ const variants = {
       inset 0 1px 0 rgba(255, 255, 255, 0.8),
       0 4px 16px rgba(15, 63, 255, 0.1);
   }
-  [data-theme="light"] .btn-curtain-glass:hover {
+  [data-theme='light'] .btn-curtain-glass:hover {
     background-position: 0% 0;
     color: #ffffff !important;
     border-color: #0f3fff;

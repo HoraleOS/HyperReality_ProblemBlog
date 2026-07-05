@@ -20,7 +20,7 @@
   --color-focus: #0f3fff;
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   color-scheme: light;
 
   --color-background: #ffffff;

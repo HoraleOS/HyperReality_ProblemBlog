@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
 
 type Phase = 'counting' | 'wiping' | 'welcome' | 'revealing' | 'done';
@@ -21,7 +21,9 @@ export default function Preloader() {
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, []);
 
   useEffect(() => {
@@ -37,7 +39,9 @@ export default function Preloader() {
     let current = 0;
     let loaded = document.readyState === 'complete';
 
-    const onLoad = () => { loaded = true; };
+    const onLoad = () => {
+      loaded = true;
+    };
     window.addEventListener('load', onLoad, { once: true });
 
     const interval = setInterval(() => {
@@ -94,9 +98,10 @@ export default function Preloader() {
 
   const loadingText = lang === 'en' ? 'LOADING' : 'CARGANDO';
   const welcomeText = lang === 'en' ? 'WELCOME' : 'BIENVENIDO';
-  const marqueeText = lang === 'en'
-    ? '3D and Augmented Reality Experiences for your Brand'
-    : 'Experiencias 3D y Realidad Aumentada para tu Marca';
+  const marqueeText =
+    lang === 'en'
+      ? '3D and Augmented Reality Experiences for your Brand'
+      : 'Experiencias 3D y Realidad Aumentada para tu Marca';
 
   const isWipingOrLater = phase === 'wiping' || phase === 'welcome';
 

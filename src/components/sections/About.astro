@@ -57,7 +57,9 @@ const tagItems = [
     width: 54px;
     height: 54px;
     color: rgba(255, 255, 255, 0.45);
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 0.2s ease;
   }
 
   [data-about-icon-label] {
@@ -74,7 +76,9 @@ const tagItems = [
     pointer-events: none;
     transform: translateX(-50%) rotateX(45deg);
     transform-origin: top center;
-    transition: opacity 0.25s ease, transform 0.32s ease;
+    transition:
+      opacity 0.25s ease,
+      transform 0.32s ease;
   }
 
   [data-about-icon-item].is-active [data-about-icon-svg] {
@@ -96,18 +100,18 @@ const tagItems = [
     }
   }
 
-  [data-theme="light"] [data-about-icon-svg] {
+  [data-theme='light'] [data-about-icon-svg] {
     color: rgba(0, 0, 0, 0.35);
   }
-  [data-theme="light"] [data-about-icon-item].is-active [data-about-icon-svg] {
+  [data-theme='light'] [data-about-icon-item].is-active [data-about-icon-svg] {
     color: rgba(0, 0, 0, 0.9);
   }
   @media (hover: hover) {
-    [data-theme="light"] [data-about-icon-item]:hover [data-about-icon-svg] {
+    [data-theme='light'] [data-about-icon-item]:hover [data-about-icon-svg] {
       color: rgba(0, 0, 0, 0.9);
     }
   }
-  [data-theme="light"] [data-about-icon-label] {
+  [data-theme='light'] [data-about-icon-label] {
     color: rgba(0, 0, 0, 0.85);
   }
 
@@ -208,26 +212,42 @@ const tagItems = [
   ]}
 >
   <div class="max-w-3xl">
-    <span data-about-label class="mb-5 block text-xs font-semibold uppercase tracking-[0.3em] text-primary">
+    <span
+      data-about-label
+      class="mb-5 block text-xs font-semibold uppercase tracking-[0.3em] text-primary"
+    >
       {t.about.label}
     </span>
 
-    <h2 data-about-title class="mb-8 !text-[clamp(1.5rem,7.2vw,3.1rem)] font-bold uppercase !leading-[0.92] tracking-tight text-foreground sm:!text-[clamp(2.2rem,5.6vw,3.8rem)] lg:text-5xl xl:text-6xl">
+    <h2
+      data-about-title
+      class="mb-8 !text-[clamp(1.5rem,7.2vw,3.1rem)] font-bold uppercase !leading-[0.92] tracking-tight text-foreground sm:!text-[clamp(2.2rem,5.6vw,3.8rem)] lg:text-5xl xl:text-6xl"
+    >
       {t.about.titleLine1}
       <br />
       <span style="color: var(--color-primary)">{t.about.titleLine2}</span>
     </h2>
 
-    <p data-about-p1 class="mb-6 text-base leading-relaxed text-foreground lg:text-lg" set:html={t.about.paragraph1} />
-    <p data-about-p2 class="mb-10 text-base leading-relaxed text-foreground lg:text-lg" set:html={t.about.paragraph2} />
+    <p
+      data-about-p1
+      class="mb-6 text-base leading-relaxed text-foreground lg:text-lg"
+      set:html={t.about.paragraph1}
+    />
+    <p
+      data-about-p2
+      class="mb-10 text-base leading-relaxed text-foreground lg:text-lg"
+      set:html={t.about.paragraph2}
+    />
 
     <div data-about-icon-bar>
-      {tagItems.map((item) => (
-        <button type="button" data-about-icon-item aria-label={item.label}>
-          <span data-about-icon-svg set:html={item.icon} />
-          <span data-about-icon-label>{item.label}</span>
-        </button>
-      ))}
+      {
+        tagItems.map((item) => (
+          <button type="button" data-about-icon-item aria-label={item.label}>
+            <span data-about-icon-svg set:html={item.icon} />
+            <span data-about-icon-label>{item.label}</span>
+          </button>
+        ))
+      }
     </div>
   </div>
 </div>

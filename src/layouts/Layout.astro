@@ -13,11 +13,11 @@ interface Props {
 }
 
 const {
-  title = "Hyper Reality",
-  description = "Creando realidades digitales interactivas premium y experiencias 3D a medida.",
+  title = 'Hyper Reality',
+  description = 'Creando realidades digitales interactivas premium y experiencias 3D a medida.',
   lang = defaultLocale,
   canonical,
-  theme = 'dark'
+  theme = 'dark',
 } = Astro.props;
 
 const siteUrl = Astro.site || Astro.url.origin;
@@ -61,12 +61,16 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
         if (!stored) localStorage.setItem('hr-lang', lang);
         const onEn = window.location.pathname.startsWith('/en');
         if (lang === 'en' && !onEn) {
-          window.location.replace('/en' + (window.location.pathname === '/' ? '' : window.location.pathname));
+          window.location.replace(
+            '/en' + (window.location.pathname === '/' ? '' : window.location.pathname),
+          );
         }
       })();
     </script>
   </head>
-  <body class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring">
+  <body
+    class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring"
+  >
     <Preloader client:load />
     <slot />
   </body>

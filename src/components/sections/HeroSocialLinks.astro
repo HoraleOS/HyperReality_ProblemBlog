@@ -23,7 +23,11 @@ const socialAriaLabel = locale === 'es' ? 'Redes sociales' : 'Social media';
     color: rgba(255, 255, 255, 0.62) !important;
     pointer-events: auto;
     transform-origin: center;
-    transition: color 0.2s, transform 0.2s, filter 0.2s, background-color 0.2s;
+    transition:
+      color 0.2s,
+      transform 0.2s,
+      filter 0.2s,
+      background-color 0.2s;
   }
 
   [data-hero-social] svg {
@@ -44,18 +48,18 @@ const socialAriaLabel = locale === 'es' ? 'Redes sociales' : 'Social media';
     transform: scale(1.12);
   }
 
-  [data-theme="light"] [data-hero-social] a {
+  [data-theme='light'] [data-hero-social] a {
     color: rgba(0, 0, 0, 0.45) !important;
   }
 
-  [data-theme="light"] [data-hero-social] a:hover,
-  [data-theme="light"] [data-hero-social] a:focus-visible {
+  [data-theme='light'] [data-hero-social] a:hover,
+  [data-theme='light'] [data-hero-social] a:focus-visible {
     background-color: rgba(0, 0, 0, 0.06);
     color: #000000 !important;
     filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.25));
   }
 
-  [data-theme="light"] [data-hero-social] div {
+  [data-theme='light'] [data-hero-social] div {
     background-color: rgba(0, 0, 0, 0.12);
   }
 </style>
@@ -65,10 +69,19 @@ const socialAriaLabel = locale === 'es' ? 'Redes sociales' : 'Social media';
   data-hero-social
   aria-label={socialAriaLabel}
 >
-  {socialLinks.map(({ label, href, icon }, idx) => (
-    <>
-      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} class="focus-ring" set:html={icon} />
-      {idx < socialLinks.length - 1 && <div class="h-5 w-px bg-white/10" aria-hidden="true"></div>}
-    </>
-  ))}
+  {
+    socialLinks.map(({ label, href, icon }, idx) => (
+      <>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          class="focus-ring"
+          set:html={icon}
+        />
+        {idx < socialLinks.length - 1 && <div class="h-5 w-px bg-white/10" aria-hidden="true" />}
+      </>
+    ))
+  }
 </nav>

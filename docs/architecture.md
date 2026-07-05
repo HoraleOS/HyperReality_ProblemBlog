@@ -1,12 +1,14 @@
 # Documentación Arquitectónica
 
 ## Tecnologías Principales
+
 - **Astro**: Generador de sitios web estático-primero de alto rendimiento.
 - **React**: Utilizado exclusivamente para elementos dinámicos en el lado del cliente ("islands" o islas) tales como el canvas 3D e interfaces interactivas complejas.
 - **Tailwind CSS (v4)**: Framework de estilos moderno utilitario configurado mediante archivos CSS nativos.
 - **TypeScript**: Configuración estricta para garantizar un tipado robusto.
 
 ## Organización de Directorios
+
 - `src/assets/`: Importaciones de recursos estáticos.
 - `src/components/ui/`: Componentes visuales puros y reutilizables (Botones, Inputs, Tarjetas).
 - `src/components/layout/`: Plantillas estructurales comunes (Header, Footer, Navbar).
@@ -20,13 +22,16 @@
 - `src/styles/`: Tipografía centralizada, propiedades personalizadas de CSS (variables) y hojas de estilo de utilidades.
 
 ## Sistema de Diseño y Tema
+
 Sistema de diseño centralizado utilizando variables de CSS en `src/styles/tokens.css` expuestas hacia el compilador de Tailwind CSS.
+
 - **Color Principal**: `#0F3FFF` (Hyper Blue)
 - **Tema Principal**: Dark Mode / Modo Oscuro (Por defecto)
 - **Tema Secundario**: Light Mode / Modo Claro
 - **Tipografía**: Clash Grotesk cargada centralizadamente desde Fontshare en los estilos globales. La escala global usa títulos en peso 700 hasta 160px, subtítulos en peso 400 hasta 64px, contenidos en peso 400 hasta 48px y destacados de contenido en peso 600.
 
 ## Soporte Multilingüe (i18n)
+
 - Idioma predeterminado es `es`. Inglés (`en`) soportado de forma nativa.
 - Todos los textos visibles se localizan dinámicamente mediante diccionarios clave-valor.
 - Detección automática de idioma del navegador via `navigator.language` en `<head>` (script `is:inline`).
@@ -105,6 +110,7 @@ La altura de cada escena la define su contenido. No usar valores arbitrarios de 
 ### Estrategia de assets
 
 Orden de preferencia por eficiencia:
+
 1. Imagen estática responsive
 2. Video corto optimizado
 3. Animación DOM controlada por scroll
@@ -155,12 +161,12 @@ La escena prepara sus estados invisibles antes de retirar el preloader y espera 
 
 Las seis estatuas están superpuestas dentro de `[data-statue-group]`. El grupo mantiene un único glow centrado detrás de todos los frames y recorre una trayectoria descendente de izquierda a derecha mediante `xPercent`, `yPercent` y `scale`.
 
-| Progreso | Estado principal |
-|---|---|
-| `0.00–0.14` | Hero y estatua inicial visibles |
-| `0.12–0.72` | Cinco transiciones de frame en cascada |
-| `0.14–0.32` | Salida del contenido Hero |
-| `0.52–0.80` | Entrada secuencial del contenido About |
+| Progreso    | Estado principal                                    |
+| ----------- | --------------------------------------------------- |
+| `0.00–0.14` | Hero y estatua inicial visibles                     |
+| `0.12–0.72` | Cinco transiciones de frame en cascada              |
+| `0.14–0.32` | Salida del contenido Hero                           |
+| `0.52–0.80` | Entrada secuencial del contenido About              |
 | `0.80–1.00` | Entrada individual de iconos y estabilización final |
 
 Cada transición mantiene brevemente dos frames visibles: el anterior sale hacia la derecha y el siguiente entra desde la izquierda. No se animan propiedades que provoquen layout recalculation.
@@ -190,7 +196,7 @@ if (!prefersReducedMotion()) {
 // 3. Inicializar SOLO después del preloader
 function initXxxAnimations() {
   if (prefersReducedMotion()) return;
-  const section = document.querySelector<HTMLElement>('#xxx');
+  const section = document.querySelector < HTMLElement > '#xxx';
   if (!section) return;
 
   const ctx = gsap.context(() => {
@@ -199,7 +205,7 @@ function initXxxAnimations() {
 
     ScrollTrigger.create({
       animation: tl,
-      trigger: section,       // referencia directa, no selector string
+      trigger: section, // referencia directa, no selector string
       start: 'top top',
       end: '+=900',
       pin: true,
@@ -211,8 +217,12 @@ function initXxxAnimations() {
   return () => ctx.revert();
 }
 
-window.addEventListener('hr:preloader-done', () => {
-  ScrollTrigger.refresh();
-  initXxxAnimations();
-}, { once: true });
+window.addEventListener(
+  'hr:preloader-done',
+  () => {
+    ScrollTrigger.refresh();
+    initXxxAnimations();
+  },
+  { once: true },
+);
 ```

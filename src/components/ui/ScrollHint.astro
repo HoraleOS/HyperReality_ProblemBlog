@@ -10,8 +10,18 @@ const t = useTranslations(locale);
   <span class="scroll-hint__mouse"></span>
   <span class="scroll-hint__chevrons">
     <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
-      <path d="M3 3.5 11 10l8-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M3 10.5 11 17l8-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <path
+        d="M3 3.5 11 10l8-6.5"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+      <path
+        d="M3 10.5 11 17l8-6.5"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
     </svg>
   </span>
 </div>
@@ -45,7 +55,7 @@ const t = useTranslations(locale);
   }
 
   .scroll-hint__mouse::after {
-    content: "";
+    content: '';
     position: absolute;
     top: 0.42rem;
     left: 50%;
@@ -68,15 +78,32 @@ const t = useTranslations(locale);
   }
 
   @keyframes scroll-hint-wheel {
-    0% { transform: translateY(0); opacity: 0; }
-    25% { opacity: 1; }
-    70% { opacity: 1; }
-    100% { transform: translateY(0.72rem); opacity: 0; }
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0.72rem);
+      opacity: 0;
+    }
   }
 
   @keyframes scroll-hint-bounce {
-    0%, 100% { transform: translateY(0); opacity: 0.5; }
-    50% { transform: translateY(0.28rem); opacity: 1; }
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    50% {
+      transform: translateY(0.28rem);
+      opacity: 1;
+    }
   }
 
   @media (min-width: 1280px) {

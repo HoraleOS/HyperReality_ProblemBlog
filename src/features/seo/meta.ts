@@ -1,4 +1,4 @@
-import { siteConfig } from "../../config/site";
+import { siteConfig } from '../../config/site';
 
 interface OpenGraphOptions {
   title: string;
@@ -15,13 +15,13 @@ export function buildMetaTags(options: OpenGraphOptions) {
     openGraph: {
       basic: {
         title: options.title,
-        type: "website",
+        type: 'website',
         image: options.ogImage || siteConfig.ogImage,
         url: options.url,
       },
     },
     twitter: {
-      card: "summary_large_image",
+      card: 'summary_large_image',
       title: options.title,
       description: options.description,
     },

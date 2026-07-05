@@ -27,7 +27,9 @@ export function StatueModel() {
     fitRef.current.scale.setScalar(scale);
     fitRef.current.position.set(-center.x * scale, -box.min.y * scale + FLOOR_Y, -center.z * scale);
 
-    document.querySelector<HTMLElement>('[data-statue-fallback]')?.style.setProperty('display', 'none');
+    document
+      .querySelector<HTMLElement>('[data-statue-fallback]')
+      ?.style.setProperty('display', 'none');
   }, [scene]);
 
   useFrame(() => {

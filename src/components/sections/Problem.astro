@@ -73,7 +73,7 @@ const t = useTranslations(locale);
   }
 
   [data-brain-visual]::before {
-    content: "";
+    content: '';
     position: absolute;
     z-index: -1;
     left: 50%;
@@ -81,7 +81,13 @@ const t = useTranslations(locale);
     width: min(92vw, clamp(25rem, 43vw, 47rem));
     height: min(74vw, clamp(21rem, 34vw, 38rem));
     transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse at center, rgba(15, 63, 255, 0.46), rgba(15, 63, 255, 0.2) 42%, rgba(15, 63, 255, 0.07) 64%, transparent 78%);
+    background: radial-gradient(
+      ellipse at center,
+      rgba(15, 63, 255, 0.46),
+      rgba(15, 63, 255, 0.2) 42%,
+      rgba(15, 63, 255, 0.07) 64%,
+      transparent 78%
+    );
     filter: blur(58px);
     pointer-events: none;
   }
@@ -151,7 +157,7 @@ const t = useTranslations(locale);
     filter: drop-shadow(0 0 16px rgba(15, 63, 255, 0.52));
   }
 
-  [data-theme="light"] .brain-2d {
+  [data-theme='light'] .brain-2d {
     --brain-line: rgba(0, 0, 0, 0.78);
     --brain-line-soft: rgba(0, 0, 0, 0.32);
     --brain-node: rgba(0, 0, 0, 0.82);
@@ -213,7 +219,8 @@ const t = useTranslations(locale);
     transform-box: fill-box;
     transform-origin: center;
     animation: neuronGlow 3.2s ease-in-out infinite;
-    filter: drop-shadow(0 0 8px rgba(255, 197, 77, 0.95)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
+    filter: drop-shadow(0 0 8px rgba(255, 197, 77, 0.95))
+      drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
   }
 
   .brain-electric-path {
@@ -224,12 +231,14 @@ const t = useTranslations(locale);
     stroke-linejoin: round;
     stroke-dasharray: 44 250;
     animation: neuronTravel 3.6s linear infinite;
-    filter: drop-shadow(0 0 8px rgba(255, 198, 76, 0.95)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.6));
+    filter: drop-shadow(0 0 8px rgba(255, 198, 76, 0.95))
+      drop-shadow(0 0 18px rgba(255, 148, 55, 0.6));
   }
 
   .brain-electric-dot {
     fill: rgba(255, 213, 124, 1);
-    filter: drop-shadow(0 0 8px rgba(255, 213, 124, 1)) drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
+    filter: drop-shadow(0 0 8px rgba(255, 213, 124, 1))
+      drop-shadow(0 0 18px rgba(255, 148, 55, 0.72));
   }
 
   @keyframes neuronTravel {
@@ -250,11 +259,13 @@ const t = useTranslations(locale);
   }
 
   @keyframes neuronGlow {
-    0%, 100% {
+    0%,
+    100% {
       opacity: 0.38;
       transform: scale(0.72);
     }
-    45%, 58% {
+    45%,
+    58% {
       opacity: 1;
       transform: scale(1.22);
     }
@@ -297,122 +308,178 @@ const t = useTranslations(locale);
 >
   <div class="problem-inner">
     <div class="brain-col">
-      <div data-brain-visual aria-label={locale === 'en' ? 'Animated neural brain visual' : 'Visual animado de cerebro neuronal'} role="img">
-        <svg class="brain-2d" viewBox="0 0 900 680" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div
+        data-brain-visual
+        aria-label={locale === 'en'
+          ? 'Animated neural brain visual'
+          : 'Visual animado de cerebro neuronal'}
+        role="img"
+      >
+        <svg
+          class="brain-2d"
+          viewBox="0 0 900 680"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
           <defs>
-            <path id="brainShape" d="M120 339 C86 303 86 247 112 205 C135 167 170 146 215 150 C225 109 263 80 312 85 C350 43 414 44 457 81 C508 50 583 61 625 111 C681 114 729 151 745 208 C789 236 811 292 791 344 C829 388 832 461 790 509 C754 548 697 558 649 535 C612 576 551 590 501 561 C474 592 424 604 383 578 C366 611 388 645 425 667 C374 674 337 644 330 605 C327 585 333 568 345 552 C310 559 275 545 252 516 C208 532 158 517 133 475 C111 437 118 395 148 368 C135 363 126 353 120 339 Z" />
+            <path
+              id="brainShape"
+              d="M120 339 C86 303 86 247 112 205 C135 167 170 146 215 150 C225 109 263 80 312 85 C350 43 414 44 457 81 C508 50 583 61 625 111 C681 114 729 151 745 208 C789 236 811 292 791 344 C829 388 832 461 790 509 C754 548 697 558 649 535 C612 576 551 590 501 561 C474 592 424 604 383 578 C366 611 388 645 425 667 C374 674 337 644 330 605 C327 585 333 568 345 552 C310 559 275 545 252 516 C208 532 158 517 133 475 C111 437 118 395 148 368 C135 363 126 353 120 339 Z"
+            ></path>
             <clipPath id="brainClip">
-              <use href="#brainShape" />
+              <use href="#brainShape"></use>
             </clipPath>
           </defs>
 
-          <use href="#brainShape" class="brain-core" />
-          <use href="#brainShape" class="brain-outline" />
+          <use href="#brainShape" class="brain-core"></use>
+          <use href="#brainShape" class="brain-outline"></use>
 
           <g clip-path="url(#brainClip)">
-            <path class="brain-fold" d="M151 334 C224 296 284 282 350 294 C426 307 487 273 548 225 C588 193 637 187 683 208" />
-            <path class="brain-fold" d="M159 433 C230 392 308 382 391 407 C476 432 573 414 715 354" />
-            <path class="brain-fold" d="M199 203 C255 234 300 275 309 332 C320 401 367 456 443 508" />
-            <path class="brain-fold" d="M352 101 C319 172 328 249 380 313 C426 371 439 445 417 530" />
-            <path class="brain-fold" d="M481 96 C444 167 462 250 528 309 C593 368 617 442 596 520" />
-            <path class="brain-fold" d="M641 147 C591 219 597 287 660 342 C705 382 722 439 703 492" />
-            <path class="brain-fold-soft" d="M201 247 C253 268 286 314 277 360 C268 408 298 443 366 466" />
-            <path class="brain-fold-soft" d="M263 151 C326 160 367 192 386 248 C405 303 459 337 526 351" />
-            <path class="brain-fold-soft" d="M420 162 C478 174 527 207 554 260 C583 318 634 339 704 330" />
-            <path class="brain-fold-soft" d="M196 492 C272 456 341 459 414 499 C481 535 545 540 620 506" />
-            <path class="brain-fold-soft" d="M249 536 C309 512 344 536 383 578" />
-            <path class="brain-fold-soft" d="M365 569 C361 604 376 632 412 650" />
-            <path class="brain-fold-soft" d="M130 292 C191 302 239 331 276 380" />
-            <path class="brain-fold-soft" d="M513 558 C520 526 545 504 592 492" />
-            <path class="brain-fold-soft" d="M704 235 C665 268 646 304 648 342" />
-            <line class="brain-link" x1="185" y1="254" x2="264" y2="184" />
-            <line class="brain-link" x1="185" y1="254" x2="318" y2="288" />
-            <line class="brain-link" x1="264" y1="184" x2="382" y2="226" />
-            <line class="brain-link" x1="318" y1="288" x2="382" y2="226" />
-            <line class="brain-link" x1="318" y1="288" x2="252" y2="400" />
-            <line class="brain-link" x1="252" y1="400" x2="372" y2="442" />
-            <line class="brain-link" x1="372" y1="442" x2="462" y2="356" />
-            <line class="brain-link" x1="382" y1="226" x2="462" y2="356" />
-            <line class="brain-link" x1="462" y1="356" x2="568" y2="238" />
-            <line class="brain-link" x1="474" y1="154" x2="568" y2="238" />
-            <line class="brain-link" x1="474" y1="154" x2="382" y2="226" />
-            <line class="brain-link" x1="568" y1="238" x2="674" y2="202" />
-            <line class="brain-link" x1="568" y1="238" x2="644" y2="338" />
-            <line class="brain-link" x1="644" y1="338" x2="714" y2="438" />
-            <line class="brain-link" x1="644" y1="338" x2="538" y2="438" />
-            <line class="brain-link" x1="538" y1="438" x2="462" y2="356" />
-            <line class="brain-link" x1="538" y1="438" x2="600" y2="522" />
-            <line class="brain-link" x1="600" y1="522" x2="714" y2="438" />
-            <line class="brain-link" x1="372" y1="442" x2="410" y2="548" />
-            <line class="brain-link" x1="410" y1="548" x2="538" y2="438" />
-            <line class="brain-link" x1="252" y1="400" x2="180" y2="454" />
-            <line class="brain-link" x1="180" y1="454" x2="372" y2="442" />
-            <line class="brain-link" x1="264" y1="184" x2="474" y2="154" />
-            <line class="brain-link" x1="674" y1="202" x2="644" y2="338" />
-            <line class="brain-link" x1="410" y1="548" x2="600" y2="522" />
-            <line class="brain-link" x1="185" y1="254" x2="180" y2="454" />
-            <line class="brain-link-strong" x1="151" y1="334" x2="318" y2="288" />
-            <line class="brain-link-strong" x1="318" y1="288" x2="462" y2="356" />
-            <line class="brain-link-strong" x1="462" y1="356" x2="644" y2="338" />
-            <line class="brain-link-strong" x1="264" y1="184" x2="382" y2="226" />
-            <line class="brain-link-strong" x1="382" y1="226" x2="568" y2="238" />
-            <line class="brain-link-strong" x1="252" y1="400" x2="372" y2="442" />
-            <line class="brain-link-strong" x1="372" y1="442" x2="538" y2="438" />
-            <line class="brain-link-strong" x1="538" y1="438" x2="714" y2="438" />
+            <path
+              class="brain-fold"
+              d="M151 334 C224 296 284 282 350 294 C426 307 487 273 548 225 C588 193 637 187 683 208"
+            ></path>
+            <path class="brain-fold" d="M159 433 C230 392 308 382 391 407 C476 432 573 414 715 354"
+            ></path>
+            <path class="brain-fold" d="M199 203 C255 234 300 275 309 332 C320 401 367 456 443 508"
+            ></path>
+            <path class="brain-fold" d="M352 101 C319 172 328 249 380 313 C426 371 439 445 417 530"
+            ></path>
+            <path class="brain-fold" d="M481 96 C444 167 462 250 528 309 C593 368 617 442 596 520"
+            ></path>
+            <path class="brain-fold" d="M641 147 C591 219 597 287 660 342 C705 382 722 439 703 492"
+            ></path>
+            <path
+              class="brain-fold-soft"
+              d="M201 247 C253 268 286 314 277 360 C268 408 298 443 366 466"></path>
+            <path
+              class="brain-fold-soft"
+              d="M263 151 C326 160 367 192 386 248 C405 303 459 337 526 351"></path>
+            <path
+              class="brain-fold-soft"
+              d="M420 162 C478 174 527 207 554 260 C583 318 634 339 704 330"></path>
+            <path
+              class="brain-fold-soft"
+              d="M196 492 C272 456 341 459 414 499 C481 535 545 540 620 506"></path>
+            <path class="brain-fold-soft" d="M249 536 C309 512 344 536 383 578"></path>
+            <path class="brain-fold-soft" d="M365 569 C361 604 376 632 412 650"></path>
+            <path class="brain-fold-soft" d="M130 292 C191 302 239 331 276 380"></path>
+            <path class="brain-fold-soft" d="M513 558 C520 526 545 504 592 492"></path>
+            <path class="brain-fold-soft" d="M704 235 C665 268 646 304 648 342"></path>
+            <line class="brain-link" x1="185" y1="254" x2="264" y2="184"></line>
+            <line class="brain-link" x1="185" y1="254" x2="318" y2="288"></line>
+            <line class="brain-link" x1="264" y1="184" x2="382" y2="226"></line>
+            <line class="brain-link" x1="318" y1="288" x2="382" y2="226"></line>
+            <line class="brain-link" x1="318" y1="288" x2="252" y2="400"></line>
+            <line class="brain-link" x1="252" y1="400" x2="372" y2="442"></line>
+            <line class="brain-link" x1="372" y1="442" x2="462" y2="356"></line>
+            <line class="brain-link" x1="382" y1="226" x2="462" y2="356"></line>
+            <line class="brain-link" x1="462" y1="356" x2="568" y2="238"></line>
+            <line class="brain-link" x1="474" y1="154" x2="568" y2="238"></line>
+            <line class="brain-link" x1="474" y1="154" x2="382" y2="226"></line>
+            <line class="brain-link" x1="568" y1="238" x2="674" y2="202"></line>
+            <line class="brain-link" x1="568" y1="238" x2="644" y2="338"></line>
+            <line class="brain-link" x1="644" y1="338" x2="714" y2="438"></line>
+            <line class="brain-link" x1="644" y1="338" x2="538" y2="438"></line>
+            <line class="brain-link" x1="538" y1="438" x2="462" y2="356"></line>
+            <line class="brain-link" x1="538" y1="438" x2="600" y2="522"></line>
+            <line class="brain-link" x1="600" y1="522" x2="714" y2="438"></line>
+            <line class="brain-link" x1="372" y1="442" x2="410" y2="548"></line>
+            <line class="brain-link" x1="410" y1="548" x2="538" y2="438"></line>
+            <line class="brain-link" x1="252" y1="400" x2="180" y2="454"></line>
+            <line class="brain-link" x1="180" y1="454" x2="372" y2="442"></line>
+            <line class="brain-link" x1="264" y1="184" x2="474" y2="154"></line>
+            <line class="brain-link" x1="674" y1="202" x2="644" y2="338"></line>
+            <line class="brain-link" x1="410" y1="548" x2="600" y2="522"></line>
+            <line class="brain-link" x1="185" y1="254" x2="180" y2="454"></line>
+            <line class="brain-link-strong" x1="151" y1="334" x2="318" y2="288"></line>
+            <line class="brain-link-strong" x1="318" y1="288" x2="462" y2="356"></line>
+            <line class="brain-link-strong" x1="462" y1="356" x2="644" y2="338"></line>
+            <line class="brain-link-strong" x1="264" y1="184" x2="382" y2="226"></line>
+            <line class="brain-link-strong" x1="382" y1="226" x2="568" y2="238"></line>
+            <line class="brain-link-strong" x1="252" y1="400" x2="372" y2="442"></line>
+            <line class="brain-link-strong" x1="372" y1="442" x2="538" y2="438"></line>
+            <line class="brain-link-strong" x1="538" y1="438" x2="714" y2="438"></line>
           </g>
 
-          <path id="pulsePathA" class="brain-electric-path" d="M151 334 C224 296 284 282 350 294 C426 307 487 273 548 225 C588 193 637 187 683 208" />
-          <path id="pulsePathB" class="brain-electric-path" style="animation-delay:0.8s" d="M159 433 C230 392 308 382 391 407 C476 432 573 414 715 354" />
-          <path id="pulsePathC" class="brain-electric-path" style="animation-delay:1.45s" d="M199 203 C255 234 300 275 309 332 C320 401 367 456 443 508" />
-          <path id="pulsePathD" class="brain-electric-path" style="animation-delay:2.05s" d="M481 96 C444 167 462 250 528 309 C593 368 617 442 596 520" />
-          <path id="pulsePathE" class="brain-electric-path" style="animation-delay:2.55s" d="M196 492 C272 456 341 459 414 499 C481 535 545 540 620 506" />
+          <path
+            id="pulsePathA"
+            class="brain-electric-path"
+            d="M151 334 C224 296 284 282 350 294 C426 307 487 273 548 225 C588 193 637 187 683 208"
+          ></path>
+          <path
+            id="pulsePathB"
+            class="brain-electric-path"
+            style="animation-delay:0.8s"
+            d="M159 433 C230 392 308 382 391 407 C476 432 573 414 715 354"></path>
+          <path
+            id="pulsePathC"
+            class="brain-electric-path"
+            style="animation-delay:1.45s"
+            d="M199 203 C255 234 300 275 309 332 C320 401 367 456 443 508"></path>
+          <path
+            id="pulsePathD"
+            class="brain-electric-path"
+            style="animation-delay:2.05s"
+            d="M481 96 C444 167 462 250 528 309 C593 368 617 442 596 520"></path>
+          <path
+            id="pulsePathE"
+            class="brain-electric-path"
+            style="animation-delay:2.55s"
+            d="M196 492 C272 456 341 459 414 499 C481 535 545 540 620 506"></path>
 
-          <circle class="brain-node-static" cx="185" cy="254" r="5" />
-          <circle class="brain-node-static" cx="264" cy="184" r="6" />
-          <circle class="brain-node-static" cx="318" cy="288" r="5" />
-          <circle class="brain-node-static" cx="382" cy="226" r="7" />
-          <circle class="brain-node-static" cx="474" cy="154" r="5" />
-          <circle class="brain-node-static" cx="568" cy="238" r="6" />
-          <circle class="brain-node-static" cx="674" cy="202" r="5" />
-          <circle class="brain-node-static" cx="252" cy="400" r="5" />
-          <circle class="brain-node-static" cx="372" cy="442" r="6" />
-          <circle class="brain-node-static" cx="462" cy="356" r="8" />
-          <circle class="brain-node-static" cx="538" cy="438" r="5" />
-          <circle class="brain-node-static" cx="644" cy="338" r="6" />
-          <circle class="brain-node-static" cx="714" cy="438" r="5" />
-          <circle class="brain-node-static" cx="410" cy="548" r="5" />
-          <circle class="brain-node-static" cx="600" cy="522" r="6" />
-          <circle class="brain-node-static" cx="180" cy="454" r="5" />
+          <circle class="brain-node-static" cx="185" cy="254" r="5"></circle>
+          <circle class="brain-node-static" cx="264" cy="184" r="6"></circle>
+          <circle class="brain-node-static" cx="318" cy="288" r="5"></circle>
+          <circle class="brain-node-static" cx="382" cy="226" r="7"></circle>
+          <circle class="brain-node-static" cx="474" cy="154" r="5"></circle>
+          <circle class="brain-node-static" cx="568" cy="238" r="6"></circle>
+          <circle class="brain-node-static" cx="674" cy="202" r="5"></circle>
+          <circle class="brain-node-static" cx="252" cy="400" r="5"></circle>
+          <circle class="brain-node-static" cx="372" cy="442" r="6"></circle>
+          <circle class="brain-node-static" cx="462" cy="356" r="8"></circle>
+          <circle class="brain-node-static" cx="538" cy="438" r="5"></circle>
+          <circle class="brain-node-static" cx="644" cy="338" r="6"></circle>
+          <circle class="brain-node-static" cx="714" cy="438" r="5"></circle>
+          <circle class="brain-node-static" cx="410" cy="548" r="5"></circle>
+          <circle class="brain-node-static" cx="600" cy="522" r="6"></circle>
+          <circle class="brain-node-static" cx="180" cy="454" r="5"></circle>
 
-          <circle class="brain-node-glow" cx="318" cy="288" r="9" style="animation-delay:0.2s" />
-          <circle class="brain-node-glow" cx="462" cy="356" r="13" style="animation-delay:1s" />
-          <circle class="brain-node-glow" cx="644" cy="338" r="10" style="animation-delay:1.75s" />
-          <circle class="brain-node-glow" cx="372" cy="442" r="9" style="animation-delay:2.35s" />
-          <circle class="brain-node-glow" cx="600" cy="522" r="10" style="animation-delay:2.85s" />
+          <circle class="brain-node-glow" cx="318" cy="288" r="9" style="animation-delay:0.2s"
+          ></circle>
+          <circle class="brain-node-glow" cx="462" cy="356" r="13" style="animation-delay:1s"
+          ></circle>
+          <circle class="brain-node-glow" cx="644" cy="338" r="10" style="animation-delay:1.75s"
+          ></circle>
+          <circle class="brain-node-glow" cx="372" cy="442" r="9" style="animation-delay:2.35s"
+          ></circle>
+          <circle class="brain-node-glow" cx="600" cy="522" r="10" style="animation-delay:2.85s"
+          ></circle>
 
           <circle class="brain-electric-dot" r="5">
             <animateMotion dur="3.6s" repeatCount="indefinite">
-              <mpath href="#pulsePathA" />
+              <mpath href="#pulsePathA"></mpath>
             </animateMotion>
           </circle>
           <circle class="brain-electric-dot" r="4.5">
             <animateMotion dur="3.6s" begin="0.8s" repeatCount="indefinite">
-              <mpath href="#pulsePathB" />
+              <mpath href="#pulsePathB"></mpath>
             </animateMotion>
           </circle>
           <circle class="brain-electric-dot" r="4.5">
             <animateMotion dur="3.6s" begin="1.45s" repeatCount="indefinite">
-              <mpath href="#pulsePathC" />
+              <mpath href="#pulsePathC"></mpath>
             </animateMotion>
           </circle>
           <circle class="brain-electric-dot" r="4.5">
             <animateMotion dur="3.6s" begin="2.05s" repeatCount="indefinite">
-              <mpath href="#pulsePathD" />
+              <mpath href="#pulsePathD"></mpath>
             </animateMotion>
           </circle>
           <circle class="brain-electric-dot" r="4.5">
             <animateMotion dur="3.6s" begin="2.55s" repeatCount="indefinite">
-              <mpath href="#pulsePathE" />
+              <mpath href="#pulsePathE"></mpath>
             </animateMotion>
           </circle>
         </svg>
