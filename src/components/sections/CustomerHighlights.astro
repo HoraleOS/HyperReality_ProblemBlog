@@ -24,6 +24,7 @@ const t = useTranslations(locale);
         {
           highlights.map((h, i) => (
             <li data-highlight-card style={`--accent:${h.accent}`}>
+              {i > 0 && <span data-highlight-divider aria-hidden="true" />}
               <div data-highlight-text>
                 <span data-highlight-index>{String(i + 1).padStart(2, '0')}</span>
                 <h3 data-highlight-name>{h.name}</h3>
@@ -95,18 +96,44 @@ const t = useTranslations(locale);
   }
 
   [data-highlights-track] {
+    --hl-gap: clamp(3rem, 12vw, 4.5rem);
     list-style: none;
     margin: 0;
     padding: 0 clamp(1.25rem, 6vw, 2rem);
     display: flex;
     flex-direction: column;
-    gap: clamp(3rem, 12vw, 4.5rem);
+    gap: var(--hl-gap);
   }
 
   [data-highlight-card] {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: clamp(1.1rem, 4vw, 1.6rem);
+  }
+
+  [data-highlight-divider] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * var(--hl-gap) / 2);
+    height: 1px;
+    background: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+    pointer-events: none;
+  }
+
+  [data-highlight-divider]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--hl-comet, 0) * 100%);
+    width: clamp(70px, 22vw, 110px);
+    height: 2px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-primary));
+    box-shadow: 0 0 14px 2px color-mix(in srgb, var(--color-primary) 70%, transparent);
+    opacity: var(--hl-comet-op, 0);
   }
 
   [data-highlight-text] {
@@ -120,7 +147,7 @@ const t = useTranslations(locale);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.02em;
-    color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+    color: var(--color-primary);
   }
 
   [data-highlight-name] {
@@ -221,12 +248,30 @@ const t = useTranslations(locale);
     }
 
     [data-highlights-track] {
+      --hl-gap: clamp(3rem, 5vw, 7rem);
       flex-direction: row;
       align-items: center;
-      gap: clamp(3rem, 5vw, 7rem);
+      gap: var(--hl-gap);
       padding: 0 clamp(2rem, 5vw, 6rem);
       height: 100%;
       will-change: transform;
+    }
+
+    [data-highlight-divider] {
+      top: clamp(2rem, 4vh, 4rem);
+      bottom: clamp(2rem, 4vh, 4rem);
+      left: calc(-1 * var(--hl-gap) / 2);
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+
+    [data-highlight-divider]::after {
+      left: 50%;
+      top: calc(var(--hl-comet, 0) * 100%);
+      width: 2px;
+      height: clamp(70px, 9vh, 110px);
+      background: linear-gradient(180deg, transparent, var(--color-primary));
     }
 
     [data-highlight-card] {
@@ -306,15 +351,36 @@ const t = useTranslations(locale);
     for (const video of videos) io.observe(video);
   }
 
+  function cometTimeline(divider: HTMLElement, trigger: ScrollTrigger.Vars) {
+    const tl = gsap.timeline({ scrollTrigger: trigger });
+    tl.fromTo(divider, { '--hl-comet': 0 }, { '--hl-comet': 1, ease: 'none', duration: 1 }, 0)
+      .fromTo(divider, { '--hl-comet-op': 0 }, { '--hl-comet-op': 1, duration: 0.18 }, 0)
+      .to(divider, { '--hl-comet-op': 0, duration: 0.18 }, 0.82);
+    return tl;
+  }
+
   function initHighlights() {
     const section = document.querySelector<HTMLElement>('[data-highlights-section]');
     if (!section) return;
 
     const viewport = section.querySelector<HTMLElement>('[data-highlights-viewport]');
     const track = section.querySelector<HTMLElement>('[data-highlights-track]');
+    const title = section.querySelector<HTMLElement>('[data-highlights-title]');
     if (!viewport || !track) return;
 
     setupVideoAutoplay(section);
+
+    const cards = gsap.utils.toArray<HTMLElement>('[data-highlight-card]');
+    const reduced = prefersReducedMotion();
+
+    if (title && !reduced) {
+      gsap.from(title, {
+        x: -80,
+        opacity: 0,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 45%', scrub: 1 },
+      });
+    }
 
     const mm = gsap.matchMedia();
 
@@ -325,47 +391,69 @@ const t = useTranslations(locale);
       }
 
       const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-      let distance = getDistance();
-      gsap.set(track, { x: 0 });
 
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1,
-        onUpdate(self) {
-          gsap.set(track, { x: -distance * self.progress });
+      const horizontal = gsap.to(track, {
+        x: () => -getDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          invalidateOnRefresh: true,
         },
       });
 
-      const onResize = () => {
-        distance = getDistance();
-        ScrollTrigger.refresh();
-      };
-      window.addEventListener('resize', onResize);
+      for (const card of cards) {
+        const targets = card.querySelectorAll('[data-highlight-text] > *, [data-highlight-media]');
+        gsap.from(targets, {
+          opacity: 0,
+          y: 48,
+          duration: 0.6,
+          ease: 'power3.out',
+          stagger: 0.08,
+          scrollTrigger: {
+            trigger: card,
+            containerAnimation: horizontal,
+            start: 'left 82%',
+            toggleActions: 'play none none reverse',
+          },
+        });
 
-      return () => {
-        window.removeEventListener('resize', onResize);
-        gsap.set(track, { x: 0 });
-      };
+        const divider = card.querySelector<HTMLElement>('[data-highlight-divider]');
+        if (divider) {
+          cometTimeline(divider, {
+            trigger: card,
+            containerAnimation: horizontal,
+            start: 'left right',
+            end: 'right left',
+            scrub: true,
+          });
+        }
+      }
     });
 
     mm.add('(max-width: 1279px)', () => {
       if (prefersReducedMotion()) return;
 
-      const cards = gsap.utils.toArray<HTMLElement>('[data-highlight-card]');
       for (const card of cards) {
-        gsap.fromTo(
-          card,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: card, start: 'top 85%' },
-          },
-        );
+        gsap.from(card, {
+          opacity: 0,
+          y: 40,
+          duration: 0.6,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 85%' },
+        });
+
+        const divider = card.querySelector<HTMLElement>('[data-highlight-divider]');
+        if (divider) {
+          cometTimeline(divider, {
+            trigger: divider,
+            start: 'top 92%',
+            end: 'top 38%',
+            scrub: true,
+          });
+        }
       }
     });
   }
