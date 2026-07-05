@@ -47,19 +47,56 @@ const items = highlights.map((h) => ({
 
               <div data-highlight-media>
                 {h.hasVideo ? (
-                  <video
-                    data-highlight-video
-                    poster={h.resolvedPoster}
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    aria-label={h.name}
-                  >
-                    <source src={h.video} type="video/mp4" />
-                  </video>
+                  <div data-highlight-frame>
+                    <video
+                      data-highlight-video
+                      poster={h.resolvedPoster}
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      aria-label={h.name}
+                    >
+                      <source src={h.video} type="video/mp4" />
+                    </video>
+                    <button
+                      type="button"
+                      data-highlight-sound
+                      aria-label="Activar o silenciar sonido"
+                      aria-pressed="false"
+                    >
+                      <svg
+                        data-sound-off
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <line x1="23" y1="9" x2="17" y2="15" />
+                        <line x1="17" y1="9" x2="23" y2="15" />
+                      </svg>
+                      <svg
+                        data-sound-on
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </svg>
+                    </button>
+                  </div>
                 ) : (
-                  <div data-highlight-placeholder aria-hidden="true">
+                  <div data-highlight-frame data-highlight-placeholder aria-hidden="true">
                     <span>{h.name}</span>
                   </div>
                 )}
@@ -210,6 +247,7 @@ const items = highlights.map((h) => ({
   }
 
   [data-highlight-media] > * {
+    position: relative;
     width: min(80vw, 340px);
     aspect-ratio: 9 / 16;
     height: auto;
@@ -224,10 +262,65 @@ const items = highlights.map((h) => ({
       box-shadow 0.4s ease;
   }
 
-  [data-highlight-media] video {
+  [data-highlight-frame] video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
     object-fit: cover;
     cursor: pointer;
+  }
+
+  [data-highlight-sound] {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition:
+      background 0.25s ease,
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  [data-highlight-sound]:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.08);
+  }
+
+  [data-highlight-sound][aria-pressed='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  [data-highlight-sound] svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  [data-highlight-sound] [data-sound-on] {
+    display: none;
+  }
+
+  [data-highlight-sound][aria-pressed='true'] [data-sound-on] {
+    display: block;
+  }
+
+  [data-highlight-sound][aria-pressed='true'] [data-sound-off] {
+    display: none;
   }
 
   @media (hover: hover) {
@@ -414,22 +507,41 @@ const items = highlights.map((h) => ({
     for (const video of videos) {
       io.observe(video);
 
-      const ensureSound = () => {
-        video.muted = false;
-        void video.play().catch(() => {});
+      const frame = video.closest('[data-highlight-frame]');
+      const soundBtn = frame?.querySelector<HTMLElement>('[data-highlight-sound]') ?? null;
+      let locked = false;
+
+      const setMuted = (muted: boolean) => {
+        video.muted = muted;
+        if (!muted) void video.play().catch(() => {});
       };
 
-      if (isTouch) {
-        video.addEventListener('click', () => {
-          video.muted = !video.muted;
-          if (!video.muted) void video.play().catch(() => {});
+      const syncIndicator = () => {
+        if (soundBtn) soundBtn.setAttribute('aria-pressed', String(!video.muted));
+      };
+      video.addEventListener('volumechange', syncIndicator);
+      syncIndicator();
+
+      const toggleLocked = () => {
+        locked = true;
+        setMuted(!video.muted);
+      };
+
+      if (soundBtn) {
+        soundBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          toggleLocked();
         });
-      } else {
-        video.addEventListener('mouseenter', ensureSound);
+      }
+      video.addEventListener('click', toggleLocked);
+
+      if (!isTouch) {
+        video.addEventListener('mouseenter', () => {
+          if (!locked) setMuted(false);
+        });
         video.addEventListener('mouseleave', () => {
-          video.muted = true;
+          if (!locked) setMuted(true);
         });
-        video.addEventListener('click', ensureSound);
       }
     }
   }
