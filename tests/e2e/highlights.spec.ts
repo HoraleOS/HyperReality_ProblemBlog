@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { gotoReady } from './helpers';
 
 test('customer highlights: titulo, 7 clientes y 7 divisores', async ({ page }) => {
-  await gotoReady(page, '/');
+  await gotoReady(page, '/en');
 
   await expect(page.locator('[data-highlights-section]')).toHaveCount(1);
 

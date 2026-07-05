@@ -131,14 +131,18 @@ const items = highlights.map((h) => ({
 
   [data-highlights-title] {
     margin: 0;
-    font-size: clamp(2.4rem, 12vw, 4rem);
+    max-width: 100%;
+    font-size: clamp(1.9rem, 9vw, 4rem);
     font-weight: 700;
     line-height: 0.98;
     letter-spacing: -0.03em;
     color: var(--color-foreground);
+    overflow-wrap: break-word;
+    hyphens: none;
   }
 
   [data-highlights-title] span {
+    display: block;
     color: var(--color-primary);
   }
 
@@ -380,6 +384,10 @@ const items = highlights.map((h) => ({
 
     [data-highlights-title] {
       font-size: clamp(3rem, 5vw, 5.5rem);
+    }
+
+    [data-highlights-title] span {
+      display: inline;
     }
 
     [data-highlights-viewport] {
