@@ -341,7 +341,86 @@ const allCards = [...products, ...products, ...products];
     will-change: transform, opacity;
   }
 
+  [data-products-carousel] {
+    display: contents;
+  }
+
+  .products-arrow,
+  [data-products-dots] {
+    display: none;
+  }
+
   @media (hover: none), (max-width: 1279px) {
+    [data-products-carousel] {
+      display: block;
+      position: relative;
+    }
+
+    .products-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .products-arrow:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .products-arrow--prev {
+      left: clamp(6px, 2vw, 18px);
+    }
+
+    .products-arrow--next {
+      right: clamp(6px, 2vw, 18px);
+    }
+
+    .products-arrow svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    [data-products-dots] {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: clamp(1.1rem, 4.5vw, 1.8rem);
+    }
+
+    [data-products-dot] {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--color-foreground) 28%, transparent);
+      cursor: pointer;
+      transition:
+        width 0.3s ease,
+        background 0.3s ease;
+    }
+
+    [data-products-dot][aria-current='true'] {
+      width: 24px;
+      background: var(--color-primary);
+    }
+
     [data-products-section] {
       min-height: auto;
       padding: clamp(4.5rem, 10vw, 7rem) 0 clamp(4rem, 9vw, 6rem);
@@ -501,34 +580,84 @@ const allCards = [...products, ...products, ...products];
       </div>
     </div>
 
-    <div data-products-viewport>
-      <div data-products-tilt>
-        <div data-products-track>
-          {
-            allCards.map((product, i) => (
-              <article
-                class="product-card"
-                data-product-card
-                data-href={product.href}
-                data-product-index={i % 7}
-                data-product-name={product.name}
-                data-product-tech={product.technology}
-                aria-label={product.name}
-              >
-                <div
-                  class="product-card__visual"
-                  style={`background: ${product.gradient};`}
-                  aria-hidden="true"
-                />
-                <div class="product-card__info">
-                  <span class="product-card__tech">{product.technology}</span>
-                  <h3 class="product-card__name">{product.name}</h3>
-                </div>
-              </article>
-            ))
-          }
+    <div data-products-carousel>
+      <div data-products-viewport>
+        <div data-products-tilt>
+          <div data-products-track>
+            {
+              allCards.map((product, i) => (
+                <article
+                  class="product-card"
+                  data-product-card
+                  data-href={product.href}
+                  data-product-index={i % 7}
+                  data-product-name={product.name}
+                  data-product-tech={product.technology}
+                  aria-label={product.name}
+                >
+                  <div
+                    class="product-card__visual"
+                    style={`background: ${product.gradient};`}
+                    aria-hidden="true"
+                  />
+                  <div class="product-card__info">
+                    <span class="product-card__tech">{product.technology}</span>
+                    <h3 class="product-card__name">{product.name}</h3>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
         </div>
       </div>
+      <button
+        type="button"
+        data-products-prev
+        class="products-arrow products-arrow--prev"
+        aria-label="Anterior"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-products-next
+        class="products-arrow products-arrow--next"
+        aria-label="Siguiente"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+    <div data-products-dots>
+      {
+        products.map((p, i) => (
+          <button
+            type="button"
+            data-products-dot
+            data-dot-index={i}
+            aria-label={`Ir a ${p.name}`}
+          />
+        ))
+      }
     </div>
   </div>
 </section>
@@ -601,6 +730,11 @@ const allCards = [...products, ...products, ...products];
       const getSet = () =>
         cards.slice(0, UNIQUE).reduce((acc, c) => acc + c.offsetWidth, 0) + g * UNIQUE;
       let sw = getSet();
+
+      const prevBtn = section.querySelector<HTMLElement>('[data-products-prev]');
+      const nextBtn = section.querySelector<HTMLElement>('[data-products-next]');
+      const dots = Array.from(section.querySelectorAll<HTMLElement>('[data-products-dot]'));
+
       const recenter = () => {
         if (sw > 0) viewport.scrollLeft = sw;
       };
@@ -624,6 +758,10 @@ const allCards = [...products, ...products, ...products];
           }
         }
         for (const c of cards) c.classList.toggle('is-centered', c === best);
+        if (best && dots.length > 0) {
+          const activeIdx = ((cards.indexOf(best) % UNIQUE) + UNIQUE) % UNIQUE;
+          dots.forEach((d, k) => d.setAttribute('aria-current', String(k === activeIdx)));
+        }
       };
 
       let rafId = 0;
@@ -655,6 +793,48 @@ const allCards = [...products, ...products, ...products];
         sw = getSet();
         recenter();
         markCentered();
+      });
+
+      if (window.matchMedia('(hover: hover)').matches) {
+        let dragging = false;
+        let dragStartX = 0;
+        let dragStartLeft = 0;
+        viewport.style.cursor = 'grab';
+        viewport.addEventListener('pointerdown', (e: PointerEvent) => {
+          dragging = true;
+          dragStartX = e.clientX;
+          dragStartLeft = viewport.scrollLeft;
+          viewport.setPointerCapture(e.pointerId);
+          viewport.style.cursor = 'grabbing';
+        });
+        viewport.addEventListener('pointermove', (e: PointerEvent) => {
+          if (!dragging) return;
+          viewport.scrollLeft = dragStartLeft - (e.clientX - dragStartX);
+        });
+        const endDrag = () => {
+          dragging = false;
+          viewport.style.cursor = 'grab';
+        };
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+      }
+
+      const stepSize = () => cards[0].offsetWidth + g;
+      prevBtn?.addEventListener('click', () =>
+        viewport.scrollBy({ left: -stepSize(), behavior: 'smooth' }),
+      );
+      nextBtn?.addEventListener('click', () =>
+        viewport.scrollBy({ left: stepSize(), behavior: 'smooth' }),
+      );
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          const target = cards[UNIQUE + i];
+          if (!target) return;
+          viewport.scrollTo({
+            left: target.offsetLeft + target.offsetWidth / 2 - viewport.clientWidth / 2,
+            behavior: 'smooth',
+          });
+        });
       });
       return;
     }

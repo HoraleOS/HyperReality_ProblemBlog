@@ -554,7 +554,22 @@ const items = highlights.map((h) => ({
     }
 
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
+      const preloadIO = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const video = entry.target as HTMLVideoElement;
+            if (video.preload === 'none') {
+              video.preload = 'metadata';
+              video.load();
+            }
+            preloadIO.unobserve(video);
+          }
+        },
+        { rootMargin: '400px 0px', threshold: 0 },
+      );
+
+      const lifecycleIO = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (!entry.isIntersecting) deactivate(entry.target as HTMLVideoElement);
@@ -562,7 +577,11 @@ const items = highlights.map((h) => ({
         },
         { threshold: 0.15 },
       );
-      for (const video of videos) io.observe(video);
+
+      for (const video of videos) {
+        preloadIO.observe(video);
+        lifecycleIO.observe(video);
+      }
     }
   }
 
