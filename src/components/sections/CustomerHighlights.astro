@@ -1,9 +1,20 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { highlights } from '../../config/highlights';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+
+const publicDir = path.resolve(process.cwd(), 'public');
+const fileExists = (p: string) => fs.existsSync(path.join(publicDir, p));
+
+const items = highlights.map((h) => ({
+  ...h,
+  hasVideo: fileExists(h.video),
+  resolvedPoster: fileExists(h.poster) ? h.poster : undefined,
+}));
 ---
 
 <section
@@ -22,7 +33,7 @@ const t = useTranslations(locale);
     <div data-highlights-viewport>
       <ul data-highlights-track role="list">
         {
-          highlights.map((h, i) => (
+          items.map((h, i) => (
             <li data-highlight-card style={`--accent:${h.accent}`}>
               {i > 0 && <span data-highlight-divider aria-hidden="true" />}
               <div data-highlight-text>
@@ -32,10 +43,10 @@ const t = useTranslations(locale);
               </div>
 
               <div data-highlight-media>
-                {h.video ? (
+                {h.hasVideo ? (
                   <video
                     data-highlight-video
-                    poster={h.poster ?? undefined}
+                    poster={h.resolvedPoster}
                     muted
                     loop
                     playsinline

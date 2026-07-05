@@ -29,6 +29,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['**/*.{js,mjs,cjs}'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['**/*.tsx'],
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
