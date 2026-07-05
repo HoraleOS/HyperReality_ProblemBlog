@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/layout/Header.astro';
 import HomeIntroScene from '../../components/sections/HomeIntroScene.astro';
 import Products from '../../components/sections/Products.astro';
+import CustomerHighlights from '../../components/sections/CustomerHighlights.astro';
 import { useTranslations } from '../../i18n/utils';
 
 const t = useTranslations('en');
@@ -13,5 +14,6 @@ const t = useTranslations('en');
   <main>
     <HomeIntroScene />
     <Products />
+    <CustomerHighlights />
   </main>
 </Layout>

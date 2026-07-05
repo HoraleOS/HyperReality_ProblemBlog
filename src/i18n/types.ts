@@ -49,6 +49,19 @@ export interface TranslationSchema {
     title2: string;
     dragHint: string;
   };
+  highlights: {
+    titleLead: string;
+    titleAccent: string;
+    items: {
+      cantonesa: string;
+      cayala: string;
+      distefano: string;
+      dominos: string;
+      parqueLasAmericas: string;
+      oaklandPlace: string;
+      portales: string;
+    };
+  };
   errors: {
     generic: string;
     notFound: string;
@@ -56,3 +69,5 @@ export interface TranslationSchema {
 }
 
 export type Locale = 'es' | 'en';
+
+export type HighlightSlug = keyof TranslationSchema['highlights']['items'];

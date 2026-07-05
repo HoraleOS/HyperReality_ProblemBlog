@@ -53,6 +53,26 @@ export const en: TranslationSchema = {
     title2: 'SOLUTIONS.',
     dragHint: 'Drag or click',
   },
+  highlights: {
+    titleLead: 'Customer',
+    titleAccent: 'Highlights',
+    items: {
+      cantonesa:
+        'We elevated cravings with a dynamic, delicious FOOH that highlights the essence of Cantonesa through texture, color and flavor.',
+      cayala:
+        'We created an interactive installation blending 3D, motion and ambiance to turn a physical space into a memorable experience.',
+      distefano:
+        'We produced a FOOH that brought an epic Evangelion battle to the city, delivering an unforgettable urban moment.',
+      dominos:
+        'We developed a monumental FOOH for “Cinco Quesos”, combining 3D and motion tracking for delivery on a grand scale.',
+      parqueLasAmericas:
+        'We recreated the shopping center in Minecraft, bringing its space to life with creative ambiance and a unique visual composition.',
+      oaklandPlace:
+        'We transformed Oakland Place with a FOOH of giant oranges on the rooftop, driving impact and virality.',
+      portales:
+        'We unleashed a Jurassic invasion with an immersive FOOH: a T-Rex and raptors roamed the mall for a one-of-a-kind experience.',
+    },
+  },
   errors: {
     generic: 'An unexpected error occurred.',
     notFound: 'Page not found.',

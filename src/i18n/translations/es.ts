@@ -53,6 +53,26 @@ export const es: TranslationSchema = {
     title2: 'SOLUCIONES.',
     dragHint: 'Arrastra o clic',
   },
+  highlights: {
+    titleLead: 'Customer',
+    titleAccent: 'Highlights',
+    items: {
+      cantonesa:
+        'Elevamos el antojo con un FOOH dinámico y delicioso que resalta la esencia de Cantonesa con textura, color y sabor.',
+      cayala:
+        'Creamos una instalación interactiva que combina 3D, motion y ambientación para transformar el espacio físico en una experiencia memorable.',
+      distefano:
+        'Creamos un FOOH que llevó una épica batalla de Evangelion a la ciudad, integrando un FOOH para un momento urbano inolvidable.',
+      dominos:
+        'Desarrollamos un FOOH monumental para “Cinco Quesos”, integrando 3D y motion tracking para un delivery a lo grande.',
+      parqueLasAmericas:
+        'Recreamos el centro comercial en Minecraft, dando vida a su espacio con ambientación creativa y una composición visual única.',
+      oaklandPlace:
+        'Transformamos Oakland Place con un FOOH de naranjas gigantes en el rooftop, realizando un FOOH para generar impacto y viralidad.',
+      portales:
+        'Desatamos una invasión jurásica con un FOOH inmersivo: un T-Rex y rapaces recorrieron el centro comercial para una experiencia única.',
+    },
+  },
   errors: {
     generic: 'Ha ocurrido un error inesperado.',
     notFound: 'Página no encontrada.',

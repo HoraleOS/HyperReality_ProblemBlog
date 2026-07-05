@@ -1,0 +1,378 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+import { highlights } from '../../config/highlights';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<section
+  data-highlights-section
+  id="casos"
+  aria-label={`${t.highlights.titleLead} ${t.highlights.titleAccent}`}
+>
+  <div data-highlights-stage>
+    <header data-highlights-header>
+      <h2 data-highlights-title>
+        {t.highlights.titleLead}
+        <span>{t.highlights.titleAccent}</span>
+      </h2>
+    </header>
+
+    <div data-highlights-viewport>
+      <ul data-highlights-track role="list">
+        {
+          highlights.map((h, i) => (
+            <li data-highlight-card style={`--accent:${h.accent}`}>
+              <div data-highlight-text>
+                <span data-highlight-index>{String(i + 1).padStart(2, '0')}</span>
+                <h3 data-highlight-name>{h.name}</h3>
+                <p data-highlight-desc>{t.highlights.items[h.slug]}</p>
+              </div>
+
+              <div data-highlight-media>
+                {h.video ? (
+                  <video
+                    data-highlight-video
+                    poster={h.poster ?? undefined}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-label={h.name}
+                  >
+                    <source src={h.video} type="video/mp4" />
+                  </video>
+                ) : (
+                  <div data-highlight-placeholder aria-hidden="true">
+                    <span>{h.name}</span>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  [data-highlights-section] {
+    position: relative;
+    z-index: 0;
+    background: var(--color-background);
+    overflow: clip;
+    scroll-margin-top: clamp(5rem, 8vw, 7rem);
+    padding: clamp(3.5rem, 9vw, 5rem) 0 clamp(3rem, 8vw, 4.5rem);
+  }
+
+  [data-highlights-stage] {
+    position: static;
+    height: auto;
+  }
+
+  [data-highlights-header] {
+    padding: 0 clamp(1.25rem, 6vw, 2rem);
+    margin-bottom: clamp(2rem, 7vw, 3rem);
+  }
+
+  [data-highlights-title] {
+    margin: 0;
+    font-size: clamp(2.4rem, 12vw, 4rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: var(--color-foreground);
+  }
+
+  [data-highlights-title] span {
+    color: var(--color-primary);
+  }
+
+  [data-highlights-viewport] {
+    width: 100%;
+  }
+
+  [data-highlights-track] {
+    list-style: none;
+    margin: 0;
+    padding: 0 clamp(1.25rem, 6vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 12vw, 4.5rem);
+  }
+
+  [data-highlight-card] {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.1rem, 4vw, 1.6rem);
+  }
+
+  [data-highlight-text] {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem, 2vw, 0.9rem);
+  }
+
+  [data-highlight-index] {
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+  }
+
+  [data-highlight-name] {
+    margin: 0;
+    font-size: clamp(1.5rem, 6.5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+  }
+
+  [data-highlight-desc] {
+    margin: 0;
+    max-width: 42ch;
+    font-size: clamp(0.98rem, 3.6vw, 1.12rem);
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
+  }
+
+  [data-highlight-media] {
+    display: flex;
+    justify-content: center;
+  }
+
+  [data-highlight-media] > * {
+    width: min(80vw, 340px);
+    aspect-ratio: 9 / 16;
+    height: auto;
+    border-radius: clamp(16px, 5vw, 28px);
+    overflow: hidden;
+    background: #05050a;
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.35),
+      0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  [data-highlight-media] video {
+    object-fit: cover;
+    display: block;
+  }
+
+  [data-highlight-placeholder] {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1.25rem;
+    background:
+      radial-gradient(
+        120% 80% at 50% 0%,
+        color-mix(in srgb, var(--accent) 55%, transparent),
+        transparent 60%
+      ),
+      linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, #0a0a12), #05050a);
+  }
+
+  [data-highlight-placeholder] span {
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (min-width: 1280px) {
+    [data-highlights-section] {
+      min-height: 460vh;
+      padding: 0;
+    }
+
+    [data-highlights-stage] {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: clamp(5.5rem, 8vh, 7.5rem);
+    }
+
+    [data-highlights-header] {
+      margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+      padding: 0 clamp(2rem, 5vw, 6rem);
+    }
+
+    [data-highlights-title] {
+      font-size: clamp(3rem, 5vw, 5.5rem);
+    }
+
+    [data-highlights-viewport] {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    [data-highlights-track] {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(3rem, 5vw, 7rem);
+      padding: 0 clamp(2rem, 5vw, 6rem);
+      height: 100%;
+      will-change: transform;
+    }
+
+    [data-highlight-card] {
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      width: max-content;
+      height: 100%;
+      padding: clamp(2rem, 4vh, 4rem) 0;
+    }
+
+    [data-highlight-text] {
+      width: clamp(18rem, 22vw, 26rem);
+      gap: clamp(0.8rem, 1.2vw, 1.3rem);
+    }
+
+    [data-highlight-index] {
+      font-size: clamp(2.5rem, 3.5vw, 4rem);
+    }
+
+    [data-highlight-name] {
+      font-size: clamp(1.8rem, 2.4vw, 3rem);
+    }
+
+    [data-highlight-desc] {
+      font-size: clamp(1rem, 1.05vw, 1.25rem);
+    }
+
+    [data-highlight-media] > * {
+      width: auto;
+      height: min(64vh, 620px);
+    }
+  }
+
+  [data-highlights-section].is-static {
+    min-height: auto !important;
+  }
+
+  [data-highlights-section].is-static [data-highlights-stage] {
+    position: static;
+    height: auto;
+  }
+
+  [data-highlights-section].is-static [data-highlights-viewport] {
+    overflow-x: auto;
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function setupVideoAutoplay(root: HTMLElement) {
+    const videos = Array.from(
+      root.querySelectorAll<HTMLVideoElement>('video[data-highlight-video]'),
+    );
+    if (videos.length === 0 || !('IntersectionObserver' in window)) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            if (video.preload === 'none') video.preload = 'auto';
+            void video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+
+    for (const video of videos) io.observe(video);
+  }
+
+  function initHighlights() {
+    const section = document.querySelector<HTMLElement>('[data-highlights-section]');
+    if (!section) return;
+
+    const viewport = section.querySelector<HTMLElement>('[data-highlights-viewport]');
+    const track = section.querySelector<HTMLElement>('[data-highlights-track]');
+    if (!viewport || !track) return;
+
+    setupVideoAutoplay(section);
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1280px)', () => {
+      if (prefersReducedMotion()) {
+        section.classList.add('is-static');
+        return;
+      }
+
+      const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+      let distance = getDistance();
+      gsap.set(track, { x: 0 });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 1,
+        onUpdate(self) {
+          gsap.set(track, { x: -distance * self.progress });
+        },
+      });
+
+      const onResize = () => {
+        distance = getDistance();
+        ScrollTrigger.refresh();
+      };
+      window.addEventListener('resize', onResize);
+
+      return () => {
+        window.removeEventListener('resize', onResize);
+        gsap.set(track, { x: 0 });
+      };
+    });
+
+    mm.add('(max-width: 1279px)', () => {
+      if (prefersReducedMotion()) return;
+
+      const cards = gsap.utils.toArray<HTMLElement>('[data-highlight-card]');
+      for (const card of cards) {
+        gsap.fromTo(
+          card,
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: card, start: 'top 85%' },
+          },
+        );
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHighlights);
+  } else {
+    initHighlights();
+  }
+</script>
