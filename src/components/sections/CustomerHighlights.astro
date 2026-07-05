@@ -130,29 +130,46 @@ const items = highlights.map((h) => ({
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(-1 * var(--hl-gap) / 2);
+    bottom: calc(-1 * var(--hl-gap) / 2);
+    top: auto;
     height: 1px;
-    background: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+    background: color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    pointer-events: none;
+  }
+
+  [data-highlight-divider]::before,
+  [data-highlight-divider]::after {
+    content: '';
+    position: absolute;
     pointer-events: none;
   }
 
   [data-highlight-divider]::after {
-    content: '';
-    position: absolute;
     top: 50%;
     left: calc(var(--hl-comet, 0) * 100%);
-    width: clamp(80px, 26vw, 150px);
-    height: 3px;
     transform: translate(-100%, -50%);
+    width: clamp(70px, 22vw, 130px);
+    height: 2px;
     border-radius: 999px;
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in srgb, var(--color-primary) 45%, transparent) 60%,
-      var(--color-primary)
+      color-mix(in srgb, var(--color-primary) 65%, transparent)
     );
-    box-shadow: 0 0 16px 3px color-mix(in srgb, var(--color-primary) 75%, transparent);
-    opacity: 0.95;
+    opacity: 0.9;
+  }
+
+  [data-highlight-divider]::before {
+    top: 50%;
+    left: calc(var(--hl-comet, 0) * 100%);
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow:
+      0 0 10px 3px color-mix(in srgb, var(--color-primary) 80%, transparent),
+      0 0 22px 7px color-mix(in srgb, var(--color-primary) 40%, transparent);
   }
 
   [data-highlight-text] {
@@ -209,8 +226,6 @@ const items = highlights.map((h) => ({
 
   [data-highlight-media] video {
     display: block;
-    width: 100%;
-    height: 100%;
     object-fit: cover;
     cursor: pointer;
   }
@@ -294,8 +309,8 @@ const items = highlights.map((h) => ({
     [data-highlight-divider] {
       top: clamp(2rem, 4vh, 4rem);
       bottom: clamp(2rem, 4vh, 4rem);
-      left: calc(-1 * var(--hl-gap) / 2);
-      right: auto;
+      right: calc(-1 * var(--hl-gap) / 2);
+      left: auto;
       width: 1px;
       height: auto;
     }
@@ -304,14 +319,20 @@ const items = highlights.map((h) => ({
       left: 50%;
       top: calc(var(--hl-comet, 0) * 100%);
       transform: translate(-50%, -100%);
-      width: 3px;
-      height: clamp(110px, 17vh, 190px);
+      width: 2px;
+      height: clamp(80px, 13vh, 150px);
+      border-radius: 999px;
       background: linear-gradient(
         180deg,
         transparent,
-        color-mix(in srgb, var(--color-primary) 45%, transparent) 60%,
-        var(--color-primary)
+        color-mix(in srgb, var(--color-primary) 65%, transparent)
       );
+    }
+
+    [data-highlight-divider]::before {
+      left: 50%;
+      top: calc(var(--hl-comet, 0) * 100%);
+      transform: translate(-50%, -50%);
     }
 
     [data-highlight-card] {
