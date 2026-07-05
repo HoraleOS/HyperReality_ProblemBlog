@@ -481,68 +481,80 @@ const items = highlights.map((h) => ({
 
   gsap.registerPlugin(ScrollTrigger);
 
-  function setupVideoAutoplay(root: HTMLElement) {
+  function setupVideos(root: HTMLElement) {
     const videos = Array.from(
       root.querySelectorAll<HTMLVideoElement>('video[data-highlight-video]'),
     );
-    if (videos.length === 0 || !('IntersectionObserver' in window)) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-            if (video.preload === 'none') video.preload = 'auto';
-            void video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        }
-      },
-      { threshold: [0, 0.5, 1] },
-    );
+    if (videos.length === 0) return;
 
     const isTouch = window.matchMedia('(hover: none)').matches;
+    let active: HTMLVideoElement | null = null;
+
+    const deactivate = (video: HTMLVideoElement) => {
+      video.pause();
+      video.muted = true;
+      try {
+        video.currentTime = 0;
+      } catch {
+        /* currentTime no seteable si aun no hay datos */
+      }
+      if (active === video) active = null;
+    };
+
+    const activate = (video: HTMLVideoElement) => {
+      if (active && active !== video) deactivate(active);
+      active = video;
+      if (video.preload === 'none') video.preload = 'auto';
+      video.muted = false;
+      void video.play().catch(() => {});
+    };
 
     for (const video of videos) {
-      io.observe(video);
-
       const frame = video.closest('[data-highlight-frame]');
       const soundBtn = frame?.querySelector<HTMLElement>('[data-highlight-sound]') ?? null;
-      let locked = false;
-
-      const setMuted = (muted: boolean) => {
-        video.muted = muted;
-        if (!muted) void video.play().catch(() => {});
-      };
 
       const syncIndicator = () => {
-        if (soundBtn) soundBtn.setAttribute('aria-pressed', String(!video.muted));
+        if (soundBtn) {
+          soundBtn.setAttribute('aria-pressed', String(!video.muted && !video.paused));
+        }
       };
       video.addEventListener('volumechange', syncIndicator);
+      video.addEventListener('play', syncIndicator);
+      video.addEventListener('pause', syncIndicator);
       syncIndicator();
 
-      const toggleLocked = () => {
-        locked = true;
-        setMuted(!video.muted);
+      const toggle = () => {
+        if (active === video && !video.paused) {
+          deactivate(video);
+        } else {
+          activate(video);
+        }
       };
 
       if (soundBtn) {
         soundBtn.addEventListener('click', (event) => {
           event.stopPropagation();
-          toggleLocked();
+          toggle();
         });
       }
-      video.addEventListener('click', toggleLocked);
+      video.addEventListener('click', toggle);
 
       if (!isTouch) {
-        video.addEventListener('mouseenter', () => {
-          if (!locked) setMuted(false);
-        });
-        video.addEventListener('mouseleave', () => {
-          if (!locked) setMuted(true);
-        });
+        video.addEventListener('mouseenter', () => activate(video));
+        video.addEventListener('mouseleave', () => deactivate(video));
       }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) deactivate(entry.target as HTMLVideoElement);
+          }
+        },
+        { threshold: 0.15 },
+      );
+      for (const video of videos) io.observe(video);
     }
   }
 
@@ -563,7 +575,7 @@ const items = highlights.map((h) => ({
     const title = section.querySelector<HTMLElement>('[data-highlights-title]');
     if (!viewport || !track) return;
 
-    setupVideoAutoplay(section);
+    setupVideos(section);
 
     const cards = gsap.utils.toArray<HTMLElement>('[data-highlight-card]');
     const reduced = prefersReducedMotion();
