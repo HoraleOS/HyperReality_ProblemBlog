@@ -12,6 +12,7 @@ export const en: TranslationSchema = {
     about: 'About',
     problem: 'The Problem',
     products: 'Products',
+    portfolio: 'Portfolio',
     contact: 'Contact',
   },
   hero: {

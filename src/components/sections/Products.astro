@@ -341,7 +341,7 @@ const allCards = [...products, ...products, ...products];
     will-change: transform, opacity;
   }
 
-  @media (hover: none) {
+  @media (hover: none), (max-width: 1279px) {
     [data-products-section] {
       min-height: auto;
       padding: clamp(4.5rem, 10vw, 7rem) 0 clamp(4rem, 9vw, 6rem);
@@ -594,7 +594,7 @@ const allCards = [...products, ...products, ...products];
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     if (cards.length === 0) return;
 
-    if (window.matchMedia('(hover: none)').matches) {
+    if (window.matchMedia('(hover: none), (max-width: 1279px)').matches) {
       gsap.set(track, { clearProps: 'transform' });
       const UNIQUE = 7;
       const g = parseFloat(getComputedStyle(track).gap) || 18;

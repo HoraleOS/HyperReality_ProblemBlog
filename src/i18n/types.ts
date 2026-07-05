@@ -10,6 +10,7 @@ export interface TranslationSchema {
     about: string;
     problem: string;
     products: string;
+    portfolio: string;
     contact: string;
   };
   hero: {

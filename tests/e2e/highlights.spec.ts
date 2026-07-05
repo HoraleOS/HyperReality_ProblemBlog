@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { gotoReady } from './helpers';
 
-test('customer highlights: titulo, 7 clientes y 6 divisores', async ({ page }) => {
+test('customer highlights: titulo, 7 clientes y 7 divisores', async ({ page }) => {
   await gotoReady(page, '/');
 
   await expect(page.locator('[data-highlights-section]')).toHaveCount(1);
@@ -11,7 +11,7 @@ test('customer highlights: titulo, 7 clientes y 6 divisores', async ({ page }) =
   await expect(title).toContainText('Highlights');
 
   await expect(page.locator('[data-highlight-card]')).toHaveCount(7);
-  await expect(page.locator('[data-highlight-divider]')).toHaveCount(6);
+  await expect(page.locator('[data-highlight-divider]')).toHaveCount(7);
 });
 
 test('customer highlights: sin overflow horizontal', async ({ page }) => {
