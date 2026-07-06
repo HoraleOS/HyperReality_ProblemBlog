@@ -257,6 +257,24 @@ const t = useTranslations(locale);
         .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.08 }, 0.67)
         .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.75)
         .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.4)
+        .to(
+          statueController,
+          { camDistance: 4.7, camElevation: 0, targetY: 0.18, duration: 0.26, ease: 'none' },
+          0.4,
+        )
+        .to(statueController, { camAzimuth: 0.26, duration: 0.22, ease: 'none' }, 0.4)
+        .to(
+          statueController,
+          {
+            camAzimuth: -0.14,
+            camDistance: 5.5145,
+            camElevation: 0.0726,
+            targetY: 0,
+            duration: 0.28,
+            ease: 'none',
+          },
+          0.62,
+        )
         .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.1 }, 0.42)
         .to(socialBar, { opacity: 0, duration: 0.1 }, 0.42)
         .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.05 }, 0.6)
