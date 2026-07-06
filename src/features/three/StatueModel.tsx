@@ -34,6 +34,7 @@ export function StatueModel() {
 
   useFrame(() => {
     if (!groupRef.current) return;
+    groupRef.current.rotation.x = statueController.rotationX;
     groupRef.current.rotation.y = BASE_ROTATION_Y + statueController.rotationY;
   });
 
