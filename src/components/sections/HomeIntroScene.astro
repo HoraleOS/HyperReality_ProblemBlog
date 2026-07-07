@@ -31,7 +31,7 @@ const t = useTranslations(locale);
     data-nav-aria-label={t.navigation.about}
     aria-hidden="true"></span>
 
-  <div data-intro-track class="relative hidden min-h-[260vh] xl:block">
+  <div data-intro-track class="relative hidden min-h-[220vh] xl:block">
     <div class="sticky top-0 h-screen overflow-hidden bg-background">
       <div
         data-statue-group
@@ -286,7 +286,7 @@ const t = useTranslations(locale);
             rotationX: -0.5,
             rotationY: 0.85,
             camAzimuth: 0.42,
-            camDistance: 3.25,
+            camDistance: 2.85,
             camElevation: 0.32,
             targetY: 0.05,
             duration: 0.1,
@@ -298,15 +298,15 @@ const t = useTranslations(locale);
         .to(statueGroup, { xPercent: 0, duration: 0.1, ease: 'power1.inOut' }, 0.14);
 
       timeline
-        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 1, duration: 0.09 }, 0.5)
-        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.99, duration: 0.09 }, 0.59)
-        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.98, duration: 0.09 }, 0.68)
-        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.99, duration: 0.08 }, 0.77)
+        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 1.04, duration: 0.09 }, 0.5)
+        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 1.03, duration: 0.09 }, 0.59)
+        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 1.02, duration: 0.09 }, 0.68)
+        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 1.03, duration: 0.08 }, 0.77)
         .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.85)
         .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.5)
         .to(
           statueController,
-          { camDistance: 3.3, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
+          { camDistance: 2.95, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
           0.5,
         )
         .to(statueController, { camAzimuth: 0.66, duration: 0.22, ease: 'none' }, 0.5)
@@ -314,7 +314,7 @@ const t = useTranslations(locale);
           statueController,
           {
             camAzimuth: -0.45,
-            camDistance: 3.6,
+            camDistance: 3.05,
             camElevation: 0.24,
             targetY: 0.02,
             duration: 0.28,

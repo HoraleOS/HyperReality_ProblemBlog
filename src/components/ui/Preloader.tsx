@@ -103,7 +103,9 @@ export default function Preloader() {
       ? '3D and Augmented Reality Experiences for your Brand'
       : 'Experiencias 3D y Realidad Aumentada para tu Marca';
 
-  const isWipingOrLater = phase === 'wiping' || phase === 'welcome';
+  const showLoading = phase === 'counting' && count < 100;
+  const showWelcome =
+    count >= 100 || phase === 'wiping' || phase === 'welcome' || phase === 'revealing';
 
   return (
     <div
@@ -116,10 +118,10 @@ export default function Preloader() {
     >
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
         <div className="preloader-marquee">
-          <span className="text-[34vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
+          <span className="text-[28vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
-          <span className="text-[34vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
+          <span className="text-[28vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
             {marqueeText}&nbsp;&nbsp;·&nbsp;&nbsp;
           </span>
         </div>
@@ -131,36 +133,36 @@ export default function Preloader() {
           background: 'linear-gradient(90deg, #0F3FFF 0%, #0F3FFF 55%, transparent 100%)',
         }}
       >
-        <div className="rounded-full min-w-[min(86vw,600px)] px-16 py-7 bg-card md:px-20">
-          <div className="relative h-10 overflow-hidden">
-            <div
-              className="absolute inset-0 flex items-center justify-center"
-              style={{ clipPath: `inset(0 ${100 - clipProgress}% 0 0)` }}
-            >
-              <span className="text-xl font-semibold tracking-[0.25em] uppercase text-card-foreground md:text-2xl">
-                {welcomeText}
-              </span>
-            </div>
-
-            <div
-              className="absolute inset-0 flex items-center justify-between"
-              style={{
-                clipPath: isWipingOrLater ? `inset(0 0 0 ${clipProgress}%)` : 'none',
-              }}
-            >
-              <span className="text-xl font-semibold tracking-[0.15em] uppercase text-card-foreground md:text-2xl">
-                {loadingText}
-              </span>
-              <span className="text-xl font-semibold tabular-nums text-card-foreground md:text-2xl">
-                {isWipingOrLater ? '100%' : `${count}%`}
-              </span>
-            </div>
-
-            {phase === 'wiping' && clipProgress < 99 && (
+        <div className="rounded-full min-w-[min(82vw,520px)] px-12 py-5 bg-card md:px-16">
+          <div className="relative h-8 overflow-hidden">
+            {showWelcome && (
               <div
-                className="absolute top-0 bottom-0 w-[2px] bg-foreground/40"
-                style={{ left: `${clipProgress}%`, transform: 'translateX(-50%)' }}
-              />
+                className="absolute inset-0 flex items-center justify-center"
+                style={{
+                  clipPath:
+                    phase === 'wiping' && count < 100
+                      ? `inset(0 ${100 - clipProgress}% 0 0)`
+                      : 'none',
+                }}
+              >
+                <span className="text-lg font-semibold tracking-[0.25em] uppercase text-card-foreground md:text-xl">
+                  {welcomeText}
+                </span>
+              </div>
+            )}
+
+            {showLoading && (
+              <div
+                className="absolute inset-0 flex items-center justify-between"
+                style={{ clipPath: 'none' }}
+              >
+                <span className="text-lg font-semibold tracking-[0.15em] uppercase text-card-foreground md:text-xl">
+                  {loadingText}
+                </span>
+                <span className="text-lg font-semibold tabular-nums text-card-foreground md:text-xl">
+                  {`${count}%`}
+                </span>
+              </div>
             )}
           </div>
         </div>
