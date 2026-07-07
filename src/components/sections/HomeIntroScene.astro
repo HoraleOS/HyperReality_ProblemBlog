@@ -31,7 +31,7 @@ const t = useTranslations(locale);
     data-nav-aria-label={t.navigation.about}
     aria-hidden="true"></span>
 
-  <div data-intro-track class="relative hidden min-h-[360vh] xl:block">
+  <div data-intro-track class="relative hidden min-h-[260vh] xl:block">
     <div class="sticky top-0 h-screen overflow-hidden bg-background">
       <div
         data-statue-group
@@ -173,11 +173,12 @@ const t = useTranslations(locale);
     if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
     gsap.set(statueController, {
-      rotationX: -0.2,
-      rotationY: -0.2,
-      camDistance: 1,
-      camElevation: -0.05,
-      targetY: 0.47,
+      rotationX: -0.24,
+      rotationY: -0.18,
+      camAzimuth: -0.04,
+      camDistance: 1.45,
+      camElevation: -0.02,
+      targetY: 0.45,
     });
   }
 
@@ -226,11 +227,12 @@ const t = useTranslations(locale);
       if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
       gsap.set(statueController, {
-        rotationX: -0.2,
-        rotationY: -0.2,
-        camDistance: 1,
-        camElevation: -0.05,
-        targetY: 0.47,
+        rotationX: -0.24,
+        rotationY: -0.18,
+        camAzimuth: -0.04,
+        camDistance: 1.45,
+        camElevation: -0.02,
+        targetY: 0.45,
       });
       gsap.set(statueGroup, { xPercent: 58 });
 
@@ -248,83 +250,99 @@ const t = useTranslations(locale);
           socialItems,
           { opacity: 0, y: -30 },
           { opacity: 1, y: 0, duration: 0.015, stagger: 0.006, ease: 'power2.out' },
-          0.07,
+          0.26,
         )
         .fromTo(
           heroLines,
           { opacity: 0, y: -48 },
           { opacity: 1, y: 0, duration: 0.025, stagger: 0.025, ease: 'power2.out' },
-          0.15,
+          0.3,
         )
         .fromTo(
           heroCta,
           { opacity: 0, y: -24 },
           { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' },
-          0.25,
+          0.4,
         );
 
       timeline
         .to(
           statueController,
           {
-            rotationX: 0,
-            camDistance: 5.5145,
-            camElevation: 0.0726,
-            targetY: 0,
-            duration: 0.34,
+            rotationX: -0.34,
+            rotationY: 0.3,
+            camAzimuth: 0.12,
+            camDistance: 2.65,
+            camElevation: 0.1,
+            targetY: 0.32,
+            duration: 0.11,
             ease: 'power1.inOut',
           },
           0.03,
         )
-        .to(statueController, { rotationY: 0.7, duration: 0.34, ease: 'power1.inOut' }, 0.03)
-        .to(statueGroup, { xPercent: 0, duration: 0.34, ease: 'power1.inOut' }, 0.03);
-
-      timeline
-        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.09 }, 0.4)
-        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.09 }, 0.49)
-        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.92, duration: 0.09 }, 0.58)
-        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.08 }, 0.67)
-        .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.75)
-        .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.4)
         .to(
           statueController,
-          { camDistance: 4.0, camElevation: -0.06, targetY: 0.32, duration: 0.26, ease: 'none' },
-          0.4,
+          {
+            rotationX: -0.5,
+            rotationY: 0.85,
+            camAzimuth: 0.42,
+            camDistance: 4.7,
+            camElevation: 0.32,
+            targetY: 0.05,
+            duration: 0.1,
+            ease: 'power1.inOut',
+          },
+          0.14,
         )
-        .to(statueController, { camAzimuth: 0.7, duration: 0.22, ease: 'none' }, 0.4)
+        .to(statueGroup, { xPercent: 30, duration: 0.11, ease: 'power1.inOut' }, 0.03)
+        .to(statueGroup, { xPercent: 0, duration: 0.1, ease: 'power1.inOut' }, 0.14);
+
+      timeline
+        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.09 }, 0.5)
+        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.09 }, 0.59)
+        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.92, duration: 0.09 }, 0.68)
+        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.08 }, 0.77)
+        .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.85)
+        .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.5)
+        .to(
+          statueController,
+          { camDistance: 4.25, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
+          0.5,
+        )
+        .to(statueController, { camAzimuth: 0.66, duration: 0.22, ease: 'none' }, 0.5)
         .to(
           statueController,
           {
             camAzimuth: -0.45,
-            camDistance: 5.5145,
-            camElevation: 0.16,
-            targetY: 0,
+            camDistance: 5.35,
+            camElevation: 0.24,
+            targetY: 0.02,
             duration: 0.28,
             ease: 'none',
           },
-          0.62,
+          0.72,
         )
-        .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.1 }, 0.42)
-        .to(socialBar, { opacity: 0, duration: 0.1 }, 0.42)
-        .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.05 }, 0.6)
-        .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.07 }, 0.64)
+        .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.1 }, 0.52)
+        .to(socialBar, { opacity: 0, duration: 0.1 }, 0.52)
+        .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.05 }, 0.7)
+        .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.07 }, 0.74)
         .fromTo(
           aboutParagraphs[0],
           { opacity: 0, y: 34 },
           { opacity: 1, y: 0, duration: 0.06 },
-          0.7,
+          0.8,
         )
         .fromTo(
           aboutParagraphs[1],
           { opacity: 0, y: 34 },
           { opacity: 1, y: 0, duration: 0.06 },
-          0.75,
+          0.85,
         )
         .fromTo(
           aboutIcons,
           { opacity: 0, x: -36, y: 14 },
           { opacity: 1, x: 0, y: 0, duration: 0.04, stagger: 0.03 },
-          0.82,
+          0.92,
         );
 
       ScrollTrigger.create({
