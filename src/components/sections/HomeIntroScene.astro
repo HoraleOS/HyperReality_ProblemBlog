@@ -69,7 +69,7 @@ const t = useTranslations(locale);
       <About variant="desktop" />
 
       <div
-        class="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2"
+        class="pointer-events-none absolute bottom-[clamp(2rem,6vh,4rem)] left-1/2 z-30 origin-bottom -translate-x-1/2 scale-[1.12]"
       >
         <ScrollHint />
       </div>
@@ -173,7 +173,7 @@ const t = useTranslations(locale);
     if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
     gsap.set(statueController, {
-      rotationX: -0.17,
+      rotationX: -0.14,
       rotationY: -0.245,
       camAzimuth: -0.04,
       camDistance: 1.08,
@@ -227,7 +227,7 @@ const t = useTranslations(locale);
       if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
       gsap.set(statueController, {
-        rotationX: -0.17,
+        rotationX: -0.14,
         rotationY: -0.245,
         camAzimuth: -0.04,
         camDistance: 1.08,
@@ -272,7 +272,7 @@ const t = useTranslations(locale);
             rotationX: -0.34,
             rotationY: 0.3,
             camAzimuth: 0.12,
-            camDistance: 2.65,
+            camDistance: 2.3,
             camElevation: 0.1,
             targetY: 0.32,
             duration: 0.11,
@@ -286,7 +286,7 @@ const t = useTranslations(locale);
             rotationX: -0.5,
             rotationY: 0.85,
             camAzimuth: 0.42,
-            camDistance: 4.7,
+            camDistance: 3.25,
             camElevation: 0.32,
             targetY: 0.05,
             duration: 0.1,
@@ -298,15 +298,15 @@ const t = useTranslations(locale);
         .to(statueGroup, { xPercent: 0, duration: 0.1, ease: 'power1.inOut' }, 0.14);
 
       timeline
-        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 0.97, duration: 0.09 }, 0.5)
-        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.94, duration: 0.09 }, 0.59)
-        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.92, duration: 0.09 }, 0.68)
-        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.94, duration: 0.08 }, 0.77)
+        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 1, duration: 0.09 }, 0.5)
+        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 0.99, duration: 0.09 }, 0.59)
+        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 0.98, duration: 0.09 }, 0.68)
+        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 0.99, duration: 0.08 }, 0.77)
         .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.85)
         .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.5)
         .to(
           statueController,
-          { camDistance: 4.25, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
+          { camDistance: 3.3, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
           0.5,
         )
         .to(statueController, { camAzimuth: 0.66, duration: 0.22, ease: 'none' }, 0.5)
@@ -314,7 +314,7 @@ const t = useTranslations(locale);
           statueController,
           {
             camAzimuth: -0.45,
-            camDistance: 5.35,
+            camDistance: 3.6,
             camElevation: 0.24,
             targetY: 0.02,
             duration: 0.28,

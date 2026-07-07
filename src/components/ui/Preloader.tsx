@@ -131,13 +131,13 @@ export default function Preloader() {
           background: 'linear-gradient(90deg, #0F3FFF 0%, #0F3FFF 55%, transparent 100%)',
         }}
       >
-        <div className="rounded-full px-10 py-[14px] min-w-[300px] bg-card">
-          <div className="relative h-5 overflow-hidden">
+        <div className="rounded-full min-w-[min(86vw,600px)] px-16 py-7 bg-card md:px-20">
+          <div className="relative h-10 overflow-hidden">
             <div
               className="absolute inset-0 flex items-center justify-center"
               style={{ clipPath: `inset(0 ${100 - clipProgress}% 0 0)` }}
             >
-              <span className="text-sm font-semibold tracking-[0.25em] uppercase text-card-foreground">
+              <span className="text-xl font-semibold tracking-[0.25em] uppercase text-card-foreground md:text-2xl">
                 {welcomeText}
               </span>
             </div>
@@ -148,10 +148,10 @@ export default function Preloader() {
                 clipPath: isWipingOrLater ? `inset(0 0 0 ${clipProgress}%)` : 'none',
               }}
             >
-              <span className="text-sm font-semibold tracking-[0.15em] uppercase text-card-foreground">
+              <span className="text-xl font-semibold tracking-[0.15em] uppercase text-card-foreground md:text-2xl">
                 {loadingText}
               </span>
-              <span className="text-sm font-semibold tabular-nums text-card-foreground">
+              <span className="text-xl font-semibold tabular-nums text-card-foreground md:text-2xl">
                 {isWipingOrLater ? '100%' : `${count}%`}
               </span>
             </div>
