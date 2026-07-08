@@ -2,46 +2,51 @@ import { statueController, type StatueControllerState } from './statueController
 import { gsap, ScrollTrigger } from '@motion/gsap';
 
 type ControllerKey = keyof StatueControllerState;
-type GroupKey = 'xPercent' | 'yPercent' | 'scale';
+type OffsetKey = 'x' | 'y' | 'scale';
 
 interface SliderField {
-  key: string;
   label: string;
   min: number;
   max: number;
   step: number;
 }
 
-type Snapshot = Record<ControllerKey | GroupKey, number> & { figureX: number };
+type Snapshot = Record<ControllerKey, number> & {
+  figureX: number;
+  figureY: number;
+  figureScale: number;
+  glowX: number;
+  glowY: number;
+  glowScale: number;
+};
 
 const SLOT_COUNT = 13;
 const STORAGE_KEY = 'hr-statue-tuner-slots';
+const POS_KEY = 'hr-statue-tuner-pos';
 
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  { key: 'rotationX', label: 'rotationX', min: -1.5, max: 1.5, step: 0.005 },
-  { key: 'rotationY', label: 'rotationY', min: -3.2, max: 3.2, step: 0.005 },
-  { key: 'camAzimuth', label: 'camAzimuth', min: -1.6, max: 1.6, step: 0.005 },
-  { key: 'camElevation', label: 'camElevation', min: -1, max: 1, step: 0.005 },
-  { key: 'camDistance', label: 'camDistance', min: 0.6, max: 6, step: 0.01 },
-  { key: 'targetY', label: 'targetY', min: -1, max: 1.5, step: 0.005 },
+  { key: 'rotationX', label: 'Inclinación (arriba/abajo)', min: -1.5, max: 1.5, step: 0.005 },
+  { key: 'rotationY', label: 'Giro (izq/der)', min: -3.2, max: 3.2, step: 0.005 },
+  { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', min: -1.6, max: 1.6, step: 0.005 },
+  { key: 'camElevation', label: 'Altura cámara', min: -1, max: 1, step: 0.005 },
+  { key: 'camDistance', label: 'Zoom (distancia)', min: 0.6, max: 6, step: 0.01 },
+  { key: 'targetY', label: 'Encuadre vertical', min: -1, max: 1.5, step: 0.005 },
 ];
 
-const GROUP_FIELDS: Array<SliderField & { key: GroupKey }> = [
-  { key: 'xPercent', label: 'xPercent', min: -100, max: 120, step: 1 },
-  { key: 'yPercent', label: 'yPercent', min: -40, max: 40, step: 1 },
-  { key: 'scale', label: 'scale', min: 0.6, max: 1.6, step: 0.01 },
+const FIGURE_FIELDS: Array<SliderField & { key: OffsetKey }> = [
+  { key: 'x', label: 'GLB · X', min: -120, max: 120, step: 0.5 },
+  { key: 'y', label: 'GLB · Y', min: -80, max: 80, step: 0.5 },
+  { key: 'scale', label: 'GLB · Tamaño', min: 0.4, max: 2, step: 0.01 },
 ];
 
-const FIGURE_FIELD: SliderField = {
-  key: 'figureX',
-  label: 'figX (glb)',
-  min: -60,
-  max: 60,
-  step: 0.5,
-};
+const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
+  { key: 'x', label: 'Glow · X', min: -120, max: 120, step: 1 },
+  { key: 'y', label: 'Glow · Y', min: -120, max: 120, step: 1 },
+  { key: 'scale', label: 'Glow · Tamaño', min: 0.3, max: 2.5, step: 0.01 },
+];
 
-const groupState: Record<GroupKey, number> = { xPercent: 0, yPercent: 0, scale: 1 };
-const figureState = { xPercent: 0 };
+const figureState: Record<OffsetKey, number> = { x: 0, y: 0, scale: 1 };
+const glowState: Record<OffsetKey, number> = { x: 0, y: 0, scale: 1 };
 
 export function mountStatueTuner(): void {
   if (typeof window === 'undefined') return;
@@ -49,6 +54,7 @@ export function mountStatueTuner(): void {
 
   const group = document.querySelector<HTMLElement>('[data-statue-group]');
   const figure = document.querySelector<HTMLElement>('[data-statue-figure]');
+  const glow = document.querySelector<HTMLElement>('[data-statue-glow]');
   const slots: Array<Snapshot | null> = loadSlots();
   let activeSlot = firstEmptySlot(slots);
   let frozen = false;
@@ -60,7 +66,7 @@ export function mountStatueTuner(): void {
     'top:88px',
     'left:12px',
     'z-index:99999',
-    'width:256px',
+    'width:312px',
     'max-height:calc(100vh - 108px)',
     'overflow:auto',
     'padding:12px',
@@ -75,15 +81,49 @@ export function mountStatueTuner(): void {
 
   const header = document.createElement('div');
   header.style.cssText =
-    'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px';
+    'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;cursor:move;touch-action:none;user-select:none';
   const title = document.createElement('strong');
-  title.textContent = 'Statue Tuner (dev)';
+  title.textContent = '⠿ Ajuste de estatua (dev)';
   title.style.cssText = 'font-size:11px;letter-spacing:0.04em';
   const freezeBtn = document.createElement('button');
   freezeBtn.type = 'button';
   styleButton(freezeBtn);
+  freezeBtn.style.flex = '0 0 auto';
+  freezeBtn.style.maxWidth = '120px';
   header.append(title, freezeBtn);
   panel.append(header);
+
+  const savedPos = loadPos();
+  if (savedPos) {
+    panel.style.left = `${savedPos.x}px`;
+    panel.style.top = `${savedPos.y}px`;
+  }
+
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+  header.addEventListener('pointerdown', (event) => {
+    if (event.target === freezeBtn) return;
+    dragging = true;
+    const rect = panel.getBoundingClientRect();
+    offsetX = event.clientX - rect.left;
+    offsetY = event.clientY - rect.top;
+    header.setPointerCapture(event.pointerId);
+  });
+  header.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const x = clamp(event.clientX - offsetX, 0, window.innerWidth - panel.offsetWidth);
+    const y = clamp(event.clientY - offsetY, 0, window.innerHeight - 32);
+    panel.style.left = `${x}px`;
+    panel.style.top = `${y}px`;
+    panel.style.right = 'auto';
+  });
+  header.addEventListener('pointerup', (event) => {
+    if (!dragging) return;
+    dragging = false;
+    header.releasePointerCapture(event.pointerId);
+    persistPos(panel.offsetLeft, panel.offsetTop);
+  });
 
   const slotsRow = document.createElement('div');
   slotsRow.style.cssText =
@@ -96,15 +136,23 @@ export function mountStatueTuner(): void {
 
   const rows: Array<() => void> = [];
 
+  const addSection = (text: string) => {
+    const sep = document.createElement('div');
+    sep.style.cssText =
+      'margin:10px 0 2px;color:#8f9bd8;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:10px';
+    sep.textContent = text;
+    panel.append(sep);
+  };
+
   const addRow = (field: SliderField, read: () => number, write: (value: number) => void) => {
     const wrap = document.createElement('label');
     wrap.style.cssText = 'display:block;margin:6px 0';
     const top = document.createElement('div');
-    top.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:2px';
+    top.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:2px;gap:8px';
     const name = document.createElement('span');
     name.textContent = field.label;
     const value = document.createElement('span');
-    value.style.color = '#9fb0ff';
+    value.style.cssText = 'color:#9fb0ff;flex-shrink:0';
     top.append(name, value);
 
     const slider = document.createElement('input');
@@ -130,25 +178,27 @@ export function mountStatueTuner(): void {
     rows.push(sync);
   };
 
-  const applyGroup = () => {
-    if (group) gsap.set(group, { ...groupState });
+  const applyGroupIdentity = () => {
+    if (group) gsap.set(group, { xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1, rotation: 0 });
   };
-
   const applyFigure = () => {
-    if (figure) gsap.set(figure, { xPercent: figureState.xPercent });
+    if (figure)
+      gsap.set(figure, {
+        xPercent: figureState.x,
+        yPercent: figureState.y,
+        scale: figureState.scale,
+      });
+  };
+  const applyGlow = () => {
+    if (glow)
+      gsap.set(glow, {
+        xPercent: -50 + glowState.x,
+        yPercent: -50 + glowState.y,
+        scale: glowState.scale,
+      });
   };
 
-  const readGroupFromDom = () => {
-    if (group) {
-      groupState.xPercent = (gsap.getProperty(group, 'xPercent') as number) ?? 0;
-      groupState.yPercent = (gsap.getProperty(group, 'yPercent') as number) ?? 0;
-      groupState.scale = (gsap.getProperty(group, 'scale') as number) ?? 1;
-    }
-    if (figure) {
-      figureState.xPercent = (gsap.getProperty(figure, 'xPercent') as number) ?? 0;
-    }
-  };
-
+  addSection('Cámara y rotación');
   CONTROLLER_FIELDS.forEach((field) => {
     addRow(
       field,
@@ -159,40 +209,34 @@ export function mountStatueTuner(): void {
     );
   });
 
-  const sep = document.createElement('div');
-  sep.style.cssText = 'margin:8px 0 2px;color:#6f7bb5';
-  sep.textContent = '— statue-group —';
-  panel.append(sep);
-
-  GROUP_FIELDS.forEach((field) => {
+  addSection('GLB (estatua) — independiente');
+  FIGURE_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => groupState[field.key],
+      () => figureState[field.key],
       (val) => {
-        groupState[field.key] = val;
-        applyGroup();
+        figureState[field.key] = val;
+        applyFigure();
       },
     );
   });
 
-  const figureSep = document.createElement('div');
-  figureSep.style.cssText = 'margin:8px 0 2px;color:#6f7bb5';
-  figureSep.textContent = '— glb (independiente) —';
-  panel.append(figureSep);
-
-  addRow(
-    FIGURE_FIELD,
-    () => figureState.xPercent,
-    (val) => {
-      figureState.xPercent = val;
-      applyFigure();
-    },
-  );
+  addSection('Glow (resplandor) — independiente');
+  GLOW_FIELDS.forEach((field) => {
+    addRow(
+      field,
+      () => glowState[field.key],
+      (val) => {
+        glowState[field.key] = val;
+        applyGlow();
+      },
+    );
+  });
 
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
   styleButton(saveBtn);
-  saveBtn.style.marginTop = '10px';
+  saveBtn.style.marginTop = '12px';
   saveBtn.style.width = '100%';
   saveBtn.style.background = 'rgba(79,107,255,0.35)';
   panel.append(saveBtn);
@@ -205,14 +249,13 @@ export function mountStatueTuner(): void {
   styleButton(copyAllBtn);
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
-  clearBtn.textContent = 'Borrar #';
   styleButton(clearBtn);
   footer.append(copyAllBtn, clearBtn);
   panel.append(footer);
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
-  resetBtn.textContent = 'Reset todo';
+  resetBtn.textContent = 'Borrar todo';
   styleButton(resetBtn);
   resetBtn.style.marginTop = '6px';
   resetBtn.style.width = '100%';
@@ -225,10 +268,12 @@ export function mountStatueTuner(): void {
     camElevation: round(statueController.camElevation),
     camDistance: round(statueController.camDistance),
     targetY: round(statueController.targetY),
-    xPercent: round(groupState.xPercent),
-    yPercent: round(groupState.yPercent),
-    scale: round(groupState.scale),
-    figureX: round(figureState.xPercent),
+    figureX: round(figureState.x),
+    figureY: round(figureState.y),
+    figureScale: round(figureState.scale),
+    glowX: round(glowState.x),
+    glowY: round(glowState.y),
+    glowScale: round(glowState.scale),
   });
 
   const applySnapshot = (snap: Snapshot) => {
@@ -238,27 +283,23 @@ export function mountStatueTuner(): void {
     statueController.camElevation = snap.camElevation;
     statueController.camDistance = snap.camDistance;
     statueController.targetY = snap.targetY;
-    groupState.xPercent = snap.xPercent;
-    groupState.yPercent = snap.yPercent;
-    groupState.scale = snap.scale;
-    figureState.xPercent = snap.figureX ?? 0;
-    applyGroup();
+    figureState.x = snap.figureX ?? 0;
+    figureState.y = snap.figureY ?? 0;
+    figureState.scale = snap.figureScale ?? 1;
+    glowState.x = snap.glowX ?? 0;
+    glowState.y = snap.glowY ?? 0;
+    glowState.scale = snap.glowScale ?? 1;
     applyFigure();
-    rows.forEach((sync) => sync());
-  };
-
-  const syncAll = () => {
-    readGroupFromDom();
+    applyGlow();
     rows.forEach((sync) => sync());
   };
 
   const setFrozen = (value: boolean) => {
     frozen = value;
-    freezeBtn.textContent = `Freeze: ${frozen ? 'ON' : 'OFF'}`;
+    freezeBtn.textContent = `Congelar: ${frozen ? 'SÍ' : 'NO'}`;
     freezeBtn.style.background = frozen ? 'rgba(79,107,255,0.4)' : 'rgba(255,255,255,0.08)';
     if (frozen) {
       gsap.killTweensOf(statueController);
-      if (group) gsap.killTweensOf(group);
       ScrollTrigger.getAll().forEach((trigger) => trigger.disable(false));
     } else {
       ScrollTrigger.getAll().forEach((trigger) => trigger.enable());
@@ -341,17 +382,16 @@ export function mountStatueTuner(): void {
   });
 
   document.body.append(panel);
-  readGroupFromDom();
   setFrozen(false);
+  applyFigure();
+  applyGlow();
   updateChrome();
 
   gsap.ticker.add(() => {
-    if (frozen) {
-      applyGroup();
-      applyFigure();
-      return;
-    }
-    syncAll();
+    applyGroupIdentity();
+    if (!frozen) rows.forEach((sync) => sync());
+    applyFigure();
+    applyGlow();
   });
 }
 
@@ -382,6 +422,37 @@ function persist(slots: Array<Snapshot | null>): void {
   } catch {
     /* ignore */
   }
+}
+
+function loadPos(): { x: number; y: number } | null {
+  try {
+    const raw = window.localStorage.getItem(POS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      typeof (parsed as { x: unknown }).x === 'number' &&
+      typeof (parsed as { y: unknown }).y === 'number'
+    ) {
+      return parsed as { x: number; y: number };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function persistPos(x: number, y: number): void {
+  try {
+    window.localStorage.setItem(POS_KEY, JSON.stringify({ x, y }));
+  } catch {
+    /* ignore */
+  }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
 }
 
 function flash(button: HTMLButtonElement, text: string): void {
