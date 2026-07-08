@@ -35,7 +35,14 @@ export default function StatueScene() {
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       camera={{ fov: 32, position: [0, 0.4, 5.5] }}
-      style={{ position: 'absolute', inset: 0 }}
+      style={{
+        position: 'absolute',
+        top: '-30%',
+        left: '-50%',
+        width: '200%',
+        height: '160%',
+        pointerEvents: 'none',
+      }}
     >
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 4]} intensity={1.8} />
