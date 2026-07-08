@@ -148,6 +148,111 @@ const t = useTranslations(locale);
   import { prefersReducedMotion } from '@motion/motion-preferences';
   import { statueController } from '@features/three/statueController';
 
+  const STATUE_KEYFRAMES = [
+    {
+      rotationX: -0.785,
+      rotationY: -0.155,
+      camAzimuth: -0.17,
+      camElevation: 0.07,
+      camDistance: 0.97,
+      targetY: 0.58,
+    },
+    {
+      rotationX: -0.585,
+      rotationY: 0.495,
+      camAzimuth: 0.14,
+      camElevation: 0.062,
+      camDistance: 1.47,
+      targetY: 0.31,
+    },
+    {
+      rotationX: -0.755,
+      rotationY: 0.65,
+      camAzimuth: 0.2,
+      camElevation: 0.245,
+      camDistance: 1.62,
+      targetY: 0.625,
+    },
+    {
+      rotationX: -0.5,
+      rotationY: 1.085,
+      camAzimuth: 0.42,
+      camElevation: 0.32,
+      camDistance: 2.85,
+      targetY: 0.05,
+    },
+    {
+      rotationX: -0.19,
+      rotationY: 2.145,
+      camAzimuth: 0.503,
+      camElevation: 0.291,
+      camDistance: 2.879,
+      targetY: 0.088,
+    },
+    {
+      rotationX: -0.115,
+      rotationY: 2.705,
+      camAzimuth: 0.608,
+      camElevation: 0.254,
+      camDistance: 6,
+      targetY: 0.08,
+    },
+    {
+      rotationX: -0.115,
+      rotationY: 4.168,
+      camAzimuth: 0.608,
+      camElevation: 0.254,
+      camDistance: 6,
+      targetY: 0.105,
+    },
+    {
+      rotationX: -0.085,
+      rotationY: 4.138,
+      camAzimuth: 0.468,
+      camElevation: 0.236,
+      camDistance: 5.27,
+      targetY: 0.136,
+    },
+    {
+      rotationX: -0.085,
+      rotationY: 3.923,
+      camAzimuth: 0.087,
+      camElevation: 0.237,
+      camDistance: 3.46,
+      targetY: 0.088,
+    },
+    {
+      rotationX: -0.085,
+      rotationY: 3.858,
+      camAzimuth: -0.294,
+      camElevation: 0.239,
+      camDistance: 4.64,
+      targetY: 0.04,
+    },
+    {
+      rotationX: -0.145,
+      rotationY: 4.698,
+      camAzimuth: -0.45,
+      camElevation: -0.07,
+      camDistance: 3.51,
+      targetY: 0.02,
+    },
+  ];
+
+  const GROUP_KEYFRAMES = [
+    { xPercent: 54, yPercent: 3, scale: 1.6 },
+    { xPercent: 24, yPercent: 29, scale: 1.6 },
+    { xPercent: -9, yPercent: -3, scale: 1.6 },
+    { xPercent: -5, yPercent: 29, scale: 1.6 },
+    { xPercent: 15.279, yPercent: 1, scale: 1.034 },
+    { xPercent: 62, yPercent: -1, scale: 1.6 },
+    { xPercent: 68, yPercent: -7, scale: 1.6 },
+    { xPercent: 102, yPercent: -5, scale: 1.43 },
+    { xPercent: 100, yPercent: 4.439, scale: 1.12 },
+    { xPercent: 87.322, yPercent: 0.744, scale: 1.21 },
+    { xPercent: 100, yPercent: 0, scale: 1.27 },
+  ];
+
   function prepareIntroScene() {
     if (prefersReducedMotion() || window.matchMedia('(max-width: 1279px)').matches) return;
 
@@ -172,14 +277,7 @@ const t = useTranslations(locale);
     if (statueFigure) gsap.set(statueFigure, { opacity: 1, scale: 1 });
     if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
-    gsap.set(statueController, {
-      rotationX: -0.14,
-      rotationY: -0.245,
-      camAzimuth: -0.04,
-      camDistance: 1.08,
-      camElevation: -0.02,
-      targetY: 0.48,
-    });
+    gsap.set(statueController, STATUE_KEYFRAMES[0]);
   }
 
   function initIntroScene() {
@@ -226,15 +324,8 @@ const t = useTranslations(locale);
       const statueGlow = statueGroup.querySelector<HTMLElement>('[data-statue-glow]');
       if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
 
-      gsap.set(statueController, {
-        rotationX: -0.14,
-        rotationY: -0.245,
-        camAzimuth: -0.04,
-        camDistance: 1.08,
-        camElevation: -0.02,
-        targetY: 0.48,
-      });
-      gsap.set(statueGroup, { xPercent: 58 });
+      gsap.set(statueController, STATUE_KEYFRAMES[0]);
+      gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
 
       const scrollHint = track.querySelector<HTMLElement>('[data-scroll-hint]');
 
@@ -249,100 +340,52 @@ const t = useTranslations(locale);
         .fromTo(
           socialItems,
           { opacity: 0, y: -30 },
-          { opacity: 1, y: 0, duration: 0.015, stagger: 0.006, ease: 'power2.out' },
-          0.26,
+          { opacity: 1, y: 0, duration: 0.02, stagger: 0.008, ease: 'power2.out' },
+          0.08,
         )
         .fromTo(
           heroLines,
           { opacity: 0, y: -48 },
-          { opacity: 1, y: 0, duration: 0.025, stagger: 0.025, ease: 'power2.out' },
-          0.3,
+          { opacity: 1, y: 0, duration: 0.03, stagger: 0.02, ease: 'power2.out' },
+          0.1,
         )
         .fromTo(
           heroCta,
           { opacity: 0, y: -24 },
           { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' },
-          0.4,
+          0.2,
         );
 
-      timeline
-        .to(
-          statueController,
-          {
-            rotationX: -0.34,
-            rotationY: 0.3,
-            camAzimuth: 0.12,
-            camDistance: 2.3,
-            camElevation: 0.1,
-            targetY: 0.32,
-            duration: 0.11,
-            ease: 'power1.inOut',
-          },
-          0.03,
-        )
-        .to(
-          statueController,
-          {
-            rotationX: -0.5,
-            rotationY: 0.85,
-            camAzimuth: 0.42,
-            camDistance: 2.85,
-            camElevation: 0.32,
-            targetY: 0.05,
-            duration: 0.1,
-            ease: 'power1.inOut',
-          },
-          0.14,
-        )
-        .to(statueGroup, { xPercent: 30, duration: 0.11, ease: 'power1.inOut' }, 0.03)
-        .to(statueGroup, { xPercent: 0, duration: 0.1, ease: 'power1.inOut' }, 0.14);
+      const segment = 1 / (STATUE_KEYFRAMES.length - 1);
+      for (let i = 1; i < STATUE_KEYFRAMES.length; i++) {
+        const at = (i - 1) * segment;
+        timeline
+          .to(statueController, { ...STATUE_KEYFRAMES[i], duration: segment }, at)
+          .to(statueGroup, { ...GROUP_KEYFRAMES[i], duration: segment }, at);
+      }
 
       timeline
-        .to(statueGroup, { xPercent: 18, yPercent: 3, scale: 1.04, duration: 0.09 }, 0.5)
-        .to(statueGroup, { xPercent: 38, yPercent: 6, scale: 1.03, duration: 0.09 }, 0.59)
-        .to(statueGroup, { xPercent: 58, yPercent: 9, scale: 1.02, duration: 0.09 }, 0.68)
-        .to(statueGroup, { xPercent: 72, yPercent: 5, scale: 1.03, duration: 0.08 }, 0.77)
-        .to(statueGroup, { xPercent: 90, yPercent: 0, scale: 1, duration: 0.13 }, 0.85)
-        .to(statueController, { rotationY: -0.7, duration: 0.48, ease: 'none' }, 0.5)
-        .to(
-          statueController,
-          { camDistance: 2.95, camElevation: 0.22, targetY: 0.18, duration: 0.26, ease: 'none' },
-          0.5,
-        )
-        .to(statueController, { camAzimuth: 0.66, duration: 0.22, ease: 'none' }, 0.5)
-        .to(
-          statueController,
-          {
-            camAzimuth: -0.45,
-            camDistance: 3.05,
-            camElevation: 0.24,
-            targetY: 0.02,
-            duration: 0.28,
-            ease: 'none',
-          },
-          0.72,
-        )
-        .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.1 }, 0.52)
-        .to(socialBar, { opacity: 0, duration: 0.1 }, 0.52)
-        .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.05 }, 0.7)
-        .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.07 }, 0.74)
+        .to(heroPanel, { opacity: 0, yPercent: -10, duration: 0.08 }, 0.34)
+        .to(socialBar, { opacity: 0, duration: 0.08 }, 0.34)
+        .fromTo(aboutLabel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.05 }, 0.56)
+        .fromTo(aboutTitle, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.06 }, 0.6)
         .fromTo(
           aboutParagraphs[0],
           { opacity: 0, y: 34 },
           { opacity: 1, y: 0, duration: 0.06 },
-          0.8,
+          0.66,
         )
         .fromTo(
           aboutParagraphs[1],
           { opacity: 0, y: 34 },
           { opacity: 1, y: 0, duration: 0.06 },
-          0.85,
+          0.72,
         )
         .fromTo(
           aboutIcons,
           { opacity: 0, x: -36, y: 14 },
-          { opacity: 1, x: 0, y: 0, duration: 0.04, stagger: 0.03 },
-          0.92,
+          { opacity: 1, x: 0, y: 0, duration: 0.05, stagger: 0.03 },
+          0.8,
         );
 
       ScrollTrigger.create({
@@ -525,5 +568,9 @@ const t = useTranslations(locale);
     startIntroScene();
   } else {
     window.addEventListener('hr:preloader-done', startIntroScene, { once: true });
+  }
+
+  if (import.meta.env.DEV && !window.matchMedia('(max-width: 1279px)').matches) {
+    void import('@features/three/devTuner').then(({ mountStatueTuner }) => mountStatueTuner());
   }
 </script>
