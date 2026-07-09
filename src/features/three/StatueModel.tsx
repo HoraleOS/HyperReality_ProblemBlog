@@ -4,7 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import { Box3, Vector3, type Group } from 'three';
 import { statueController } from './statueController';
 
-const MODEL_URL = '/models/statue-cybersuit.glb';
+const MODEL_URL = '/models/statue-humanoid.glb';
 const TARGET_HEIGHT = 2.35;
 const FLOOR_Y = -1.15;
 const BASE_ROTATION_Y = Math.PI;
