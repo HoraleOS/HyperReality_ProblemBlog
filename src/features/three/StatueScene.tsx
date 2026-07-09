@@ -38,8 +38,8 @@ export default function StatueScene() {
       style={{
         position: 'absolute',
         top: '-30%',
-        left: '-50%',
-        width: '200%',
+        left: '-100%',
+        width: '300%',
         height: '160%',
         pointerEvents: 'none',
       }}
