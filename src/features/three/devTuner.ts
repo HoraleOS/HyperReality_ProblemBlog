@@ -1,5 +1,5 @@
 import { statueController, type StatueControllerState } from './statueController';
-import { gsap, ScrollTrigger } from '@motion/gsap';
+import { gsap } from '@motion/gsap';
 
 type ControllerKey = keyof StatueControllerState;
 type OffsetKey = 'x' | 'y' | 'scale';
@@ -340,11 +340,8 @@ export function mountStatueTuner(): void {
     if (frozen) {
       held = capture();
       gsap.killTweensOf(statueController);
-      ScrollTrigger.getAll().forEach((trigger) => trigger.disable(false));
     } else {
       held = null;
-      ScrollTrigger.getAll().forEach((trigger) => trigger.enable());
-      ScrollTrigger.refresh();
     }
     commitSession();
   };
@@ -436,7 +433,7 @@ export function mountStatueTuner(): void {
   });
 
   document.body.append(panel);
-  setFrozen(session?.frozen ?? true);
+  setFrozen(session?.frozen ?? false);
 
   const restored = session?.working ?? slots[activeSlot] ?? BASE_SNAPSHOT;
   applySnapshot(restored);
