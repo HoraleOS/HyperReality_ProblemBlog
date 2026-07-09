@@ -36,6 +36,9 @@ export function StatueModel() {
     if (!groupRef.current) return;
     groupRef.current.rotation.x = statueController.rotationX;
     groupRef.current.rotation.y = BASE_ROTATION_Y + statueController.rotationY;
+    groupRef.current.position.set(statueController.offsetX, statueController.offsetY, 0);
+    const scale = statueController.modelScale;
+    groupRef.current.scale.setScalar(scale > 0 ? scale : 1);
   });
 
   return (

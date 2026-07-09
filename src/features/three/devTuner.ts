@@ -12,9 +12,6 @@ interface SliderField {
 }
 
 type Snapshot = Record<ControllerKey, number> & {
-  figureX: number;
-  figureY: number;
-  figureScale: number;
   glowX: number;
   glowY: number;
   glowScale: number;
@@ -36,15 +33,17 @@ const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
   { key: 'rotationY', label: 'Giro (izq/der)', min: -3.2, max: 3.2, step: 0.005 },
   { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', min: -1.6, max: 1.6, step: 0.005 },
   { key: 'camElevation', label: 'Altura cámara', min: -1, max: 1, step: 0.005 },
-  { key: 'camDistance', label: 'Zoom (distancia)', min: 0.6, max: 6, step: 0.01 },
+  { key: 'camDistance', label: 'Zoom (distancia)', min: 0.6, max: 9, step: 0.01 },
   { key: 'targetY', label: 'Encuadre vertical', min: -1, max: 1.5, step: 0.005 },
 ];
 
-const FIGURE_FIELDS: Array<SliderField & { key: OffsetKey }> = [
-  { key: 'x', label: 'GLB · X', min: -120, max: 120, step: 0.5 },
-  { key: 'y', label: 'GLB · Y', min: -80, max: 80, step: 0.5 },
-  { key: 'scale', label: 'GLB · Tamaño', min: 0.4, max: 2, step: 0.01 },
+const FIGURE_FIELDS: Array<SliderField & { key: ControllerKey }> = [
+  { key: 'offsetX', label: 'GLB · X', min: -4, max: 4, step: 0.01 },
+  { key: 'offsetY', label: 'GLB · Y', min: -4, max: 4, step: 0.01 },
+  { key: 'modelScale', label: 'GLB · Tamaño', min: 0.2, max: 3, step: 0.01 },
 ];
+
+const ALL_CONTROLLER_FIELDS = [...CONTROLLER_FIELDS, ...FIGURE_FIELDS];
 
 const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
   { key: 'x', label: 'Glow · X', min: -120, max: 120, step: 1 },
@@ -52,7 +51,21 @@ const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
   { key: 'scale', label: 'Glow · Tamaño', min: 0.3, max: 2.5, step: 0.01 },
 ];
 
-const figureState: Record<OffsetKey, number> = { x: 0, y: 0, scale: 1 };
+const BASE_SNAPSHOT: Snapshot = {
+  rotationX: 0,
+  rotationY: 0,
+  camAzimuth: 0,
+  camElevation: 0,
+  camDistance: 7.2,
+  targetY: 0.025,
+  offsetX: 0,
+  offsetY: 0,
+  modelScale: 1,
+  glowX: 0,
+  glowY: 0,
+  glowScale: 1,
+};
+
 const glowState: Record<OffsetKey, number> = { x: 0, y: 0, scale: 1 };
 
 export function mountStatueTuner(): void {
@@ -196,12 +209,7 @@ export function mountStatueTuner(): void {
     if (group) gsap.set(group, { xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1, rotation: 0 });
   };
   const applyFigure = () => {
-    if (figure)
-      gsap.set(figure, {
-        xPercent: figureState.x,
-        yPercent: figureState.y,
-        scale: figureState.scale,
-      });
+    if (figure) gsap.set(figure, { xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1 });
   };
   const applyGlow = () => {
     if (glow)
@@ -227,10 +235,9 @@ export function mountStatueTuner(): void {
   FIGURE_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => figureState[field.key],
+      () => statueController[field.key],
       (val) => {
-        figureState[field.key] = val;
-        applyFigure();
+        statueController[field.key] = val;
       },
     );
   });
@@ -267,6 +274,14 @@ export function mountStatueTuner(): void {
   footer.append(copyAllBtn, clearBtn);
   panel.append(footer);
 
+  const centerBtn = document.createElement('button');
+  centerBtn.type = 'button';
+  centerBtn.textContent = 'Centrar (base)';
+  styleButton(centerBtn);
+  centerBtn.style.marginTop = '6px';
+  centerBtn.style.width = '100%';
+  panel.append(centerBtn);
+
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.textContent = 'Borrar todo';
@@ -275,38 +290,29 @@ export function mountStatueTuner(): void {
   resetBtn.style.width = '100%';
   panel.append(resetBtn);
 
-  const capture = (): Snapshot => ({
-    rotationX: round(statueController.rotationX),
-    rotationY: round(statueController.rotationY),
-    camAzimuth: round(statueController.camAzimuth),
-    camElevation: round(statueController.camElevation),
-    camDistance: round(statueController.camDistance),
-    targetY: round(statueController.targetY),
-    figureX: round(figureState.x),
-    figureY: round(figureState.y),
-    figureScale: round(figureState.scale),
-    glowX: round(glowState.x),
-    glowY: round(glowState.y),
-    glowScale: round(glowState.scale),
-  });
+  const capture = (): Snapshot => {
+    const snap = {
+      glowX: round(glowState.x),
+      glowY: round(glowState.y),
+      glowScale: round(glowState.scale),
+    } as Snapshot;
+    ALL_CONTROLLER_FIELDS.forEach((field) => {
+      snap[field.key] = round(statueController[field.key]);
+    });
+    return snap;
+  };
 
   const applyController = (snap: Snapshot) => {
-    statueController.rotationX = snap.rotationX;
-    statueController.rotationY = snap.rotationY;
-    statueController.camAzimuth = snap.camAzimuth;
-    statueController.camElevation = snap.camElevation;
-    statueController.camDistance = snap.camDistance;
-    statueController.targetY = snap.targetY;
+    ALL_CONTROLLER_FIELDS.forEach((field) => {
+      statueController[field.key] = snap[field.key];
+    });
   };
 
   const applySnapshot = (snap: Snapshot) => {
     applyController(snap);
-    figureState.x = snap.figureX ?? 0;
-    figureState.y = snap.figureY ?? 0;
-    figureState.scale = snap.figureScale ?? 1;
-    glowState.x = snap.glowX ?? 0;
-    glowState.y = snap.glowY ?? 0;
-    glowState.scale = snap.glowScale ?? 1;
+    glowState.x = snap.glowX;
+    glowState.y = snap.glowY;
+    glowState.scale = snap.glowScale;
     applyFigure();
     applyGlow();
     rows.forEach((sync) => sync());
@@ -413,6 +419,14 @@ export function mountStatueTuner(): void {
     commitSession();
   });
 
+  centerBtn.addEventListener('click', () => {
+    if (!frozen) setFrozen(true);
+    applySnapshot(BASE_SNAPSHOT);
+    updateChrome();
+    commitSession();
+    flash(centerBtn, 'Centrado ✓');
+  });
+
   copyAllBtn.addEventListener('click', () => {
     const ordered = slots.filter((s): s is Snapshot => s !== null);
     const text = JSON.stringify(ordered, null, 2);
@@ -422,10 +436,10 @@ export function mountStatueTuner(): void {
   });
 
   document.body.append(panel);
-  setFrozen(session?.frozen ?? false);
+  setFrozen(session?.frozen ?? true);
 
-  const restored = session?.working ?? slots[activeSlot] ?? null;
-  if (restored) applySnapshot(restored);
+  const restored = session?.working ?? slots[activeSlot] ?? BASE_SNAPSHOT;
+  applySnapshot(restored);
 
   applyFigure();
   applyGlow();
@@ -477,9 +491,9 @@ const SNAPSHOT_KEYS: readonly (keyof Snapshot)[] = [
   'camElevation',
   'camDistance',
   'targetY',
-  'figureX',
-  'figureY',
-  'figureScale',
+  'offsetX',
+  'offsetY',
+  'modelScale',
   'glowX',
   'glowY',
   'glowScale',

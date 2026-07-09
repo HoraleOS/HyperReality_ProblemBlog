@@ -5,6 +5,9 @@ export interface StatueControllerState {
   camElevation: number;
   camDistance: number;
   targetY: number;
+  offsetX: number;
+  offsetY: number;
+  modelScale: number;
 }
 
 export const statueController: StatueControllerState = {
@@ -14,4 +17,7 @@ export const statueController: StatueControllerState = {
   camElevation: 0.0726,
   camDistance: 5.5145,
   targetY: 0,
+  offsetX: 0,
+  offsetY: 0,
+  modelScale: 1,
 };
