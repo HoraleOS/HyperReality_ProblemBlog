@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 export async function gotoReady(page: Page, path = '/en') {
   await page.goto(path, { waitUntil: 'networkidle' });
+  const enterButton = page.getByRole('button', { name: /welcome|bienvenido/i }).first();
+  await enterButton.click({ timeout: 12_000 }).catch(() => {});
   await page
     .waitForFunction(() => document.documentElement.dataset.preloaderDone === 'true', {
       timeout: 15_000,

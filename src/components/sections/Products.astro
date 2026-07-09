@@ -264,7 +264,8 @@ const allCards = [...products, ...products, ...products];
     text-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
   }
 
-  .product-card:hover {
+  .product-card:hover,
+  .product-card.is-hovered {
     transform: scale(1.2) translateZ(0);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
@@ -273,7 +274,8 @@ const allCards = [...products, ...products, ...products];
       inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
-  [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover) {
+  [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover),
+  [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
     transform: scale(0.9) translateZ(0);
     opacity: 0.55;
@@ -536,7 +538,8 @@ const allCards = [...products, ...products, ...products];
       transform: translateZ(0);
     }
 
-    .product-card:hover {
+    .product-card:hover,
+    .product-card.is-hovered {
       transform: scale(1.08) translateZ(0);
     }
   }
@@ -550,6 +553,7 @@ const allCards = [...products, ...products, ...products];
   }
 
   [data-theme='light'] .product-card:hover,
+  [data-theme='light'] .product-card.is-hovered,
   [data-theme='light'] .product-card.is-centered {
     border-color: rgba(15, 63, 255, 0.45);
     box-shadow:
@@ -882,18 +886,6 @@ const allCards = [...products, ...products, ...products];
       },
     });
 
-    function clampCursorX(x: number): number {
-      const min = 160;
-      const max = window.innerWidth - 220;
-      return Math.min(max, Math.max(min, x));
-    }
-
-    function clampCursorY(y: number): number {
-      const min = 132;
-      const max = window.innerHeight - 180;
-      return Math.min(max, Math.max(min, y));
-    }
-
     gsap.set(track, { x: wrapX(scrollState.x) });
 
     let startX = 0;
@@ -932,37 +924,63 @@ const allCards = [...products, ...products, ...products];
 
     let hoveredCard: HTMLElement | null = null;
 
-    function updateHoveredCard(clientX: number, clientY: number) {
-      const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
-      const card = el?.closest<HTMLElement>('[data-product-card]') ?? null;
-      if (card === hoveredCard) return;
-      hoveredCard = card;
+    function hideProductsCursor() {
+      if (hoveredCard) hoveredCard.classList.remove('is-hovered');
+      hoveredCard = null;
+      gsap.to(badge, { opacity: 0, scale: 0.85, duration: 0.16, ease: 'power2.in' });
+      if (cursorLabel) gsap.to(cursorLabel, { opacity: 0, duration: 0.12, ease: 'power2.in' });
+    }
 
-      if (card) {
-        if (cursorTech) cursorTech.textContent = card.dataset.productTech ?? '';
-        if (cursorName) cursorName.textContent = card.dataset.productName ?? '';
-        gsap.to(badge, { opacity: 1, scale: 1, duration: 0.25, ease: 'power2.out' });
-        if (cursorLabel)
-          gsap.to(cursorLabel, { opacity: 1, duration: 0.2, delay: 0.1, ease: 'power2.out' });
-      } else {
-        gsap.to(badge, { opacity: 0, scale: 0.85, duration: 0.2, ease: 'power2.in' });
-        if (cursorLabel) gsap.to(cursorLabel, { opacity: 0, duration: 0.15, ease: 'power2.in' });
+    function findCardAtPoint(clientX: number, clientY: number): HTMLElement | null {
+      const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+      const pointedCard = el?.closest<HTMLElement>('[data-product-card]') ?? null;
+      if (pointedCard) return pointedCard;
+
+      return (
+        cards.find((card) => {
+          const rect = card.getBoundingClientRect();
+          return (
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom
+          );
+        }) ?? null
+      );
+    }
+
+    function updateHoveredCard(clientX: number, clientY: number) {
+      const card = findCardAtPoint(clientX, clientY);
+
+      if (!card) {
+        hideProductsCursor();
+        return;
       }
+
+      gsap.set(badge, { x: clientX, y: clientY });
+
+      if (card === hoveredCard) return;
+      if (hoveredCard) hoveredCard.classList.remove('is-hovered');
+      hoveredCard = card;
+      hoveredCard.classList.add('is-hovered');
+
+      if (cursorTech) cursorTech.textContent = card.dataset.productTech ?? '';
+      if (cursorName) cursorName.textContent = card.dataset.productName ?? '';
+      gsap.to(badge, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' });
+      if (cursorLabel)
+        gsap.to(cursorLabel, { opacity: 1, duration: 0.16, delay: 0.06, ease: 'power2.out' });
     }
 
     viewport.addEventListener('pointermove', (e: PointerEvent) => {
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
-      gsap.set(badge, { x: clampCursorX(e.clientX), y: clampCursorY(e.clientY) });
       updateHoveredCard(e.clientX, e.clientY);
     });
 
     viewport.addEventListener('pointerleave', () => {
       lastPointerX = -1;
       lastPointerY = -1;
-      hoveredCard = null;
-      gsap.to(badge, { opacity: 0, scale: 0.85, duration: 0.2, ease: 'power2.in' });
-      if (cursorLabel) gsap.to(cursorLabel, { opacity: 0, duration: 0.15, ease: 'power2.in' });
+      hideProductsCursor();
     });
 
     window.addEventListener('resize', () => {

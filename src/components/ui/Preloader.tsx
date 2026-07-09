@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
 
-type Phase = 'counting' | 'wiping' | 'welcome' | 'revealing' | 'done';
+type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 
 function dispatchPreloaderDone() {
   document.documentElement.dataset.preloaderDone = 'true';
@@ -11,7 +11,6 @@ function dispatchPreloaderDone() {
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
-  const [clipProgress, setClipProgress] = useState(0);
   const [lang, setLang] = useState<'es' | 'en'>('es');
 
   useEffect(() => {
@@ -36,52 +35,52 @@ export default function Preloader() {
   useEffect(() => {
     if (phase !== 'counting') return;
 
-    let current = 0;
     let loaded = document.readyState === 'complete';
+    let statueReady =
+      !window.matchMedia('(min-width: 1280px)').matches ||
+      document.documentElement.dataset.statueReady === 'true';
+    let frame = 0;
+    const startedAt = performance.now();
+    const minimumDuration = 3800;
 
     const onLoad = () => {
       loaded = true;
     };
+    const onStatueReady = () => {
+      statueReady = true;
+    };
+    const fallbackReady = window.setTimeout(() => {
+      statueReady = true;
+    }, 6500);
     window.addEventListener('load', onLoad, { once: true });
+    window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
 
-    const interval = setInterval(() => {
-      const maxAllowed = loaded ? 100 : 90;
-      const speed = loaded ? 5 : current < 70 ? 1.8 : 0.6;
-      current = Math.min(current + speed, maxAllowed);
-      setCount(Math.floor(current));
+    const tick = (now: number) => {
+      const elapsed = now - startedAt;
+      const baseProgress = Math.min(elapsed / minimumDuration, 1);
+      const easedProgress = 1 - Math.pow(1 - baseProgress, 2.2);
+      const canComplete = loaded && statueReady;
+      const maxAllowed = canComplete ? 100 : 88;
+      const nextCount = Math.min(Math.floor(easedProgress * 100), maxAllowed);
 
-      if (current >= 100) {
-        clearInterval(interval);
-        setTimeout(() => setPhase('wiping'), 400);
+      setCount(nextCount);
+
+      if (nextCount >= 100 && canComplete) {
+        setTimeout(() => setPhase('welcome'), 450);
+        return;
       }
-    }, 30);
+
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
 
     return () => {
-      clearInterval(interval);
+      window.clearTimeout(fallbackReady);
+      window.cancelAnimationFrame(frame);
       window.removeEventListener('load', onLoad);
+      window.removeEventListener('hr:statue-ready', onStatueReady);
     };
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== 'wiping') return;
-
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress = Math.min(progress + 3.5, 100);
-      setClipProgress(progress);
-      if (progress >= 100) {
-        clearInterval(interval);
-        setTimeout(() => setPhase('welcome'), 100);
-      }
-    }, 16);
-
-    return () => clearInterval(interval);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== 'welcome') return;
-    const t = setTimeout(() => setPhase('revealing'), 850);
-    return () => clearTimeout(t);
   }, [phase]);
 
   useEffect(() => {
@@ -98,18 +97,17 @@ export default function Preloader() {
 
   const loadingText = lang === 'en' ? 'LOADING' : 'CARGANDO';
   const welcomeText = lang === 'en' ? 'WELCOME' : 'BIENVENIDO';
+  const enterText = lang === 'en' ? 'Enter' : 'Entrar';
   const marqueeText =
     lang === 'en'
       ? '3D and Augmented Reality Experiences for your Brand'
       : 'Experiencias 3D y Realidad Aumentada para tu Marca';
 
-  const showLoading = phase === 'counting' && count < 100;
-  const showWelcome =
-    count >= 100 || phase === 'wiping' || phase === 'welcome' || phase === 'revealing';
+  const showLoading = phase === 'counting';
+  const showWelcome = phase === 'welcome' || phase === 'revealing';
 
   return (
     <div
-      aria-hidden="true"
       className={[
         'fixed inset-0 z-[9999] flex items-center justify-center bg-background text-foreground',
         'transition-transform duration-700 ease-in-out',
@@ -127,42 +125,36 @@ export default function Preloader() {
         </div>
       </div>
 
-      <div
-        className="relative z-10 rounded-full p-[2px]"
-        style={{
-          background: 'linear-gradient(90deg, #0F3FFF 0%, #0F3FFF 55%, transparent 100%)',
-        }}
-      >
-        <div className="rounded-full min-w-[min(82vw,520px)] px-12 py-5 bg-card md:px-16">
-          <div className="relative h-8 overflow-hidden">
-            {showWelcome && (
-              <div
-                className="absolute inset-0 flex items-center justify-center"
-                style={{
-                  clipPath:
-                    phase === 'wiping' && count < 100
-                      ? `inset(0 ${100 - clipProgress}% 0 0)`
-                      : 'none',
-                }}
-              >
-                <span className="text-lg font-semibold tracking-[0.25em] uppercase text-card-foreground md:text-xl">
-                  {welcomeText}
+      <div className="relative z-10 w-[min(84vw,540px)]">
+        <div className="relative overflow-hidden rounded-full border border-primary/85 bg-card shadow-[0_0_40px_rgba(15,63,255,0.22)]">
+          <div
+            className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-300 ease-out"
+            style={{ width: `${showWelcome ? 100 : count}%` }}
+          />
+
+          <div className="relative min-h-[78px] px-10 py-5 md:px-14">
+            {showLoading && (
+              <div className="flex h-full items-center justify-center gap-8 text-card-foreground md:gap-10">
+                <span className="text-base font-semibold uppercase tracking-[0.22em] md:text-lg">
+                  {loadingText}
+                </span>
+                <span className="text-base font-semibold tabular-nums md:text-lg">
+                  {`${count}%`}
                 </span>
               </div>
             )}
 
-            {showLoading && (
-              <div
-                className="absolute inset-0 flex items-center justify-between"
-                style={{ clipPath: 'none' }}
+            {showWelcome && (
+              <button
+                type="button"
+                onClick={() => setPhase('revealing')}
+                className="flex h-full w-full items-center justify-center gap-4 text-card-foreground outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                aria-label={`${welcomeText}. ${enterText}`}
               >
-                <span className="text-lg font-semibold tracking-[0.15em] uppercase text-card-foreground md:text-xl">
-                  {loadingText}
+                <span className="text-base font-semibold uppercase tracking-[0.26em] md:text-xl">
+                  {welcomeText}
                 </span>
-                <span className="text-lg font-semibold tabular-nums text-card-foreground md:text-xl">
-                  {`${count}%`}
-                </span>
-              </div>
+              </button>
             )}
           </div>
         </div>

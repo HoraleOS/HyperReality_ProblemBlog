@@ -30,6 +30,9 @@ export function StatueModel() {
     document
       .querySelector<HTMLElement>('[data-statue-fallback]')
       ?.style.setProperty('display', 'none');
+
+    document.documentElement.dataset.statueReady = 'true';
+    window.dispatchEvent(new CustomEvent('hr:statue-ready'));
   }, [scene]);
 
   useFrame(() => {
