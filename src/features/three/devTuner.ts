@@ -20,9 +20,16 @@ type Snapshot = Record<ControllerKey, number> & {
   glowScale: number;
 };
 
+interface Session {
+  activeSlot: number;
+  frozen: boolean;
+  working: Snapshot | null;
+}
+
 const SLOT_COUNT = 13;
 const STORAGE_KEY = 'hr-statue-tuner-slots';
 const POS_KEY = 'hr-statue-tuner-pos';
+const SESSION_KEY = 'hr-statue-tuner-session';
 
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
   { key: 'rotationX', label: 'Inclinación (arriba/abajo)', min: -1.5, max: 1.5, step: 0.005 },
@@ -56,8 +63,13 @@ export function mountStatueTuner(): void {
   const figure = document.querySelector<HTMLElement>('[data-statue-figure]');
   const glow = document.querySelector<HTMLElement>('[data-statue-glow]');
   const slots: Array<Snapshot | null> = loadSlots();
-  let activeSlot = firstEmptySlot(slots);
+  const session = loadSession();
+  let activeSlot = session
+    ? clamp(Math.trunc(session.activeSlot), 0, SLOT_COUNT - 1)
+    : firstEmptySlot(slots);
   let frozen = false;
+  let held: Snapshot | null = null;
+  let ready = false;
 
   const panel = document.createElement('div');
   panel.setAttribute('data-statue-tuner', '');
@@ -135,6 +147,7 @@ export function mountStatueTuner(): void {
   panel.append(counter);
 
   const rows: Array<() => void> = [];
+  let commitSession: () => void = () => {};
 
   const addSection = (text: string) => {
     const sep = document.createElement('div');
@@ -171,6 +184,7 @@ export function mountStatueTuner(): void {
       const next = parseFloat(slider.value);
       write(next);
       value.textContent = next.toFixed(3);
+      commitSession();
     });
 
     wrap.append(top, slider);
@@ -276,13 +290,17 @@ export function mountStatueTuner(): void {
     glowScale: round(glowState.scale),
   });
 
-  const applySnapshot = (snap: Snapshot) => {
+  const applyController = (snap: Snapshot) => {
     statueController.rotationX = snap.rotationX;
     statueController.rotationY = snap.rotationY;
     statueController.camAzimuth = snap.camAzimuth;
     statueController.camElevation = snap.camElevation;
     statueController.camDistance = snap.camDistance;
     statueController.targetY = snap.targetY;
+  };
+
+  const applySnapshot = (snap: Snapshot) => {
+    applyController(snap);
     figureState.x = snap.figureX ?? 0;
     figureState.y = snap.figureY ?? 0;
     figureState.scale = snap.figureScale ?? 1;
@@ -292,6 +310,21 @@ export function mountStatueTuner(): void {
     applyFigure();
     applyGlow();
     rows.forEach((sync) => sync());
+    if (frozen) held = capture();
+  };
+
+  commitSession = () => {
+    if (!ready) return;
+    if (frozen) held = capture();
+    persistSession({ activeSlot, frozen, working: capture() });
+  };
+
+  const seedFrom = (index: number): Snapshot | null => {
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const previous = slots[i];
+      if (previous) return previous;
+    }
+    return null;
   };
 
   const setFrozen = (value: boolean) => {
@@ -299,12 +332,15 @@ export function mountStatueTuner(): void {
     freezeBtn.textContent = `Congelar: ${frozen ? 'SÍ' : 'NO'}`;
     freezeBtn.style.background = frozen ? 'rgba(79,107,255,0.4)' : 'rgba(255,255,255,0.08)';
     if (frozen) {
+      held = capture();
       gsap.killTweensOf(statueController);
       ScrollTrigger.getAll().forEach((trigger) => trigger.disable(false));
     } else {
+      held = null;
       ScrollTrigger.getAll().forEach((trigger) => trigger.enable());
       ScrollTrigger.refresh();
     }
+    commitSession();
   };
 
   const renderSlots = () => {
@@ -328,12 +364,13 @@ export function mountStatueTuner(): void {
       ].join(';');
       chip.addEventListener('click', () => {
         activeSlot = index;
-        const saved = slots[index];
-        if (saved) {
+        const target = slots[index] ?? seedFrom(index);
+        if (target) {
           if (!frozen) setFrozen(true);
-          applySnapshot(saved);
+          applySnapshot(target);
         }
         updateChrome();
+        commitSession();
       });
       slotsRow.append(chip);
     });
@@ -353,9 +390,10 @@ export function mountStatueTuner(): void {
   saveBtn.addEventListener('click', () => {
     slots[activeSlot] = capture();
     persist(slots);
-    const nextEmpty = firstEmptySlot(slots);
-    if (nextEmpty !== activeSlot) activeSlot = nextEmpty;
+    if (!frozen) setFrozen(true);
+    if (activeSlot < SLOT_COUNT - 1) activeSlot += 1;
     updateChrome();
+    commitSession();
     flash(saveBtn, 'Guardado ✓');
   });
 
@@ -363,6 +401,7 @@ export function mountStatueTuner(): void {
     slots[activeSlot] = null;
     persist(slots);
     updateChrome();
+    commitSession();
   });
 
   resetBtn.addEventListener('click', () => {
@@ -371,6 +410,7 @@ export function mountStatueTuner(): void {
     persist(slots);
     activeSlot = 0;
     updateChrome();
+    commitSession();
   });
 
   copyAllBtn.addEventListener('click', () => {
@@ -382,14 +422,20 @@ export function mountStatueTuner(): void {
   });
 
   document.body.append(panel);
-  setFrozen(false);
+  setFrozen(session?.frozen ?? false);
+
+  const restored = session?.working ?? slots[activeSlot] ?? null;
+  if (restored) applySnapshot(restored);
+
   applyFigure();
   applyGlow();
   updateChrome();
+  ready = true;
 
   gsap.ticker.add(() => {
     applyGroupIdentity();
-    if (!frozen) rows.forEach((sync) => sync());
+    if (frozen && held) applyController(held);
+    else rows.forEach((sync) => sync());
     applyFigure();
     applyGlow();
   });
@@ -408,7 +454,7 @@ function loadSlots(): Array<Snapshot | null> {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return empty;
     parsed.slice(0, SLOT_COUNT).forEach((item, index) => {
-      if (item && typeof item === 'object') empty[index] = item as Snapshot;
+      if (isSnapshot(item)) empty[index] = item;
     });
   } catch {
     return empty;
@@ -419,6 +465,53 @@ function loadSlots(): Array<Snapshot | null> {
 function persist(slots: Array<Snapshot | null>): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+  } catch {
+    /* ignore */
+  }
+}
+
+const SNAPSHOT_KEYS: readonly (keyof Snapshot)[] = [
+  'rotationX',
+  'rotationY',
+  'camAzimuth',
+  'camElevation',
+  'camDistance',
+  'targetY',
+  'figureX',
+  'figureY',
+  'figureScale',
+  'glowX',
+  'glowY',
+  'glowScale',
+];
+
+function isSnapshot(value: unknown): value is Snapshot {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  return SNAPSHOT_KEYS.every((key) => Number.isFinite(record[key]));
+}
+
+function loadSession(): Session | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const record = parsed as Record<string, unknown>;
+    if (!Number.isFinite(record.activeSlot) || typeof record.frozen !== 'boolean') return null;
+    return {
+      activeSlot: record.activeSlot as number,
+      frozen: record.frozen,
+      working: isSnapshot(record.working) ? record.working : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function persistSession(session: Session): void {
+  try {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
     /* ignore */
   }
