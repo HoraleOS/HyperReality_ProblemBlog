@@ -702,8 +702,4 @@ const t = useTranslations(locale);
   } else {
     window.addEventListener('hr:preloader-done', startIntroScene, { once: true });
   }
-
-  if (import.meta.env.DEV && !window.matchMedia('(max-width: 1279px)').matches) {
-    void import('@features/three/devTuner').then(({ mountStatueTuner }) => mountStatueTuner());
-  }
 </script>
