@@ -23,7 +23,7 @@ interface Session {
   working: Snapshot | null;
 }
 
-const SLOT_COUNT = 13;
+const SLOT_COUNT = 12;
 const STORAGE_KEY = 'hr-statue-tuner-slots';
 const POS_KEY = 'hr-statue-tuner-pos';
 const SESSION_KEY = 'hr-statue-tuner-session';
@@ -46,7 +46,7 @@ const FIGURE_FIELDS: Array<SliderField & { key: ControllerKey }> = [
 const ALL_CONTROLLER_FIELDS = [...CONTROLLER_FIELDS, ...FIGURE_FIELDS];
 
 const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
-  { key: 'x', label: 'Glow · X', min: -120, max: 120, step: 1 },
+  { key: 'x', label: 'Glow · X pantalla', min: 0, max: 100, step: 1 },
   { key: 'y', label: 'Glow · Y', min: -120, max: 120, step: 1 },
   { key: 'scale', label: 'Glow · Tamaño', min: 0.3, max: 2.5, step: 0.01 },
 ];
@@ -61,12 +61,12 @@ const BASE_SNAPSHOT: Snapshot = {
   offsetX: 0,
   offsetY: 0,
   modelScale: 1,
-  glowX: 0,
+  glowX: 25,
   glowY: 0,
   glowScale: 1,
 };
 
-const glowState: Record<OffsetKey, number> = { x: 0, y: 0, scale: 1 };
+const glowState: Record<OffsetKey, number> = { x: 25, y: 0, scale: 1 };
 
 export function mountStatueTuner(): void {
   if (typeof window === 'undefined') return;
@@ -212,12 +212,18 @@ export function mountStatueTuner(): void {
     if (figure) gsap.set(figure, { xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1 });
   };
   const applyGlow = () => {
-    if (glow)
+    if (glow) {
+      const groupRect = group?.getBoundingClientRect();
+      const baseCenter = groupRect ? groupRect.left + groupRect.width / 2 : window.innerWidth / 2;
+      const targetCenter = window.innerWidth * (glowState.x / 100);
+
       gsap.set(glow, {
-        xPercent: -50 + glowState.x,
+        xPercent: -50,
+        x: targetCenter - baseCenter,
         yPercent: -50 + glowState.y,
         scale: glowState.scale,
       });
+    }
   };
 
   addSection('Cámara y rotación');
@@ -310,7 +316,7 @@ export function mountStatueTuner(): void {
 
   const applySnapshot = (snap: Snapshot) => {
     applyController(snap);
-    glowState.x = snap.glowX;
+    glowState.x = normalizeGlowX(snap.glowX);
     glowState.y = snap.glowY;
     glowState.scale = snap.glowScale;
     applyFigure();
@@ -408,7 +414,7 @@ export function mountStatueTuner(): void {
   });
 
   resetBtn.addEventListener('click', () => {
-    if (!window.confirm('¿Borrar los 13 slots?')) return;
+    if (!window.confirm('¿Borrar los 12 slots?')) return;
     slots.fill(null);
     persist(slots);
     activeSlot = 0;
@@ -557,6 +563,11 @@ function persistPos(x: number, y: number): void {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
+}
+
+function normalizeGlowX(value: number): number {
+  if (value >= 0 && value <= 100) return value;
+  return clamp(25 + value * 0.25, 0, 100);
 }
 
 function flash(button: HTMLButtonElement, text: string): void {

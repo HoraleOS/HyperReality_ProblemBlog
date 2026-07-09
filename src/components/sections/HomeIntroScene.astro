@@ -148,110 +148,215 @@ const t = useTranslations(locale);
   import { prefersReducedMotion } from '@motion/motion-preferences';
   import { statueController } from '@features/three/statueController';
 
-  const STATUE_KEYFRAMES = [
+  const SCROLL_FRAMES = [
     {
-      rotationX: -0.785,
-      rotationY: -0.155,
-      camAzimuth: -0.17,
-      camElevation: 0.07,
-      camDistance: 0.97,
-      targetY: 0.58,
+      glowX: 48,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.7,
+      rotationY: 1.115,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 1.29,
+      targetY: 0.765,
+      offsetX: 0.2,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.585,
-      rotationY: 0.495,
-      camAzimuth: 0.14,
-      camElevation: 0.062,
-      camDistance: 1.47,
-      targetY: 0.31,
+      glowX: 43,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.58,
+      rotationY: 1.24,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 1.49,
+      targetY: 0.725,
+      offsetX: 0.11,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.755,
-      rotationY: 0.65,
-      camAzimuth: 0.2,
-      camElevation: 0.245,
-      camDistance: 1.62,
-      targetY: 0.625,
+      glowX: 36,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: 1.62,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 2.74,
+      targetY: 0.53,
+      offsetX: 0.02,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.5,
-      rotationY: 1.085,
-      camAzimuth: 0.42,
-      camElevation: 0.32,
-      camDistance: 2.85,
-      targetY: 0.05,
+      glowX: 36,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: 1.945,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 3.37,
+      targetY: 0.46,
+      offsetX: 0.02,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.19,
-      rotationY: 2.145,
-      camAzimuth: 0.503,
-      camElevation: 0.291,
-      camDistance: 2.879,
-      targetY: 0.088,
+      glowX: 36,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: 2.8,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 3.99,
+      targetY: 0.46,
+      offsetX: 0.17,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.115,
-      rotationY: 2.705,
-      camAzimuth: 0.608,
-      camElevation: 0.254,
-      camDistance: 6,
-      targetY: 0.08,
+      glowX: 47,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: 3.1,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 5.31,
+      targetY: 0.315,
+      offsetX: 0.93,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.115,
-      rotationY: 4.168,
-      camAzimuth: 0.608,
-      camElevation: 0.254,
-      camDistance: 6,
-      targetY: 0.105,
+      glowX: 55,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -2.6,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 6.1,
+      targetY: 0.135,
+      offsetX: 1.46,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.085,
-      rotationY: 4.138,
-      camAzimuth: 0.468,
-      camElevation: 0.236,
-      camDistance: 5.27,
-      targetY: 0.136,
+      glowX: 57,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -1.545,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 6.92,
+      targetY: 0.135,
+      offsetX: 1.87,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.085,
-      rotationY: 3.923,
-      camAzimuth: 0.087,
-      camElevation: 0.237,
-      camDistance: 3.46,
-      targetY: 0.088,
+      glowX: 65,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -1.295,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 6.92,
+      targetY: 0.135,
+      offsetX: 2.09,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.085,
-      rotationY: 3.858,
-      camAzimuth: -0.294,
-      camElevation: 0.239,
-      camDistance: 4.64,
-      targetY: 0.04,
+      glowX: 74,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -0.965,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 5.48,
+      targetY: 0.135,
+      offsetX: 2.15,
+      offsetY: 0,
+      modelScale: 1,
     },
     {
-      rotationX: -0.145,
-      rotationY: 4.698,
-      camAzimuth: -0.45,
-      camElevation: -0.07,
-      camDistance: 3.51,
-      targetY: 0.02,
+      glowX: 74,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -0.665,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 4.59,
+      targetY: 0.135,
+      offsetX: 1.87,
+      offsetY: 0,
+      modelScale: 1,
+    },
+    {
+      glowX: 78,
+      glowY: 0,
+      glowScale: 1.73,
+      rotationX: -0.405,
+      rotationY: -0.415,
+      camAzimuth: 0,
+      camElevation: 0.155,
+      camDistance: 3.1,
+      targetY: 0.235,
+      offsetX: 1.33,
+      offsetY: 0,
+      modelScale: 1,
     },
   ];
 
-  const GROUP_KEYFRAMES = [
-    { xPercent: 54, yPercent: 3, scale: 1.6 },
-    { xPercent: 24, yPercent: 29, scale: 1.6 },
-    { xPercent: -9, yPercent: -3, scale: 1.6 },
-    { xPercent: -5, yPercent: 29, scale: 1.6 },
-    { xPercent: 15.279, yPercent: 1, scale: 1.034 },
-    { xPercent: 62, yPercent: -1, scale: 1.6 },
-    { xPercent: 68, yPercent: -7, scale: 1.6 },
-    { xPercent: 102, yPercent: -5, scale: 1.43 },
-    { xPercent: 100, yPercent: 4.439, scale: 1.12 },
-    { xPercent: 87.322, yPercent: 0.744, scale: 1.21 },
-    { xPercent: 100, yPercent: 0, scale: 1.27 },
-  ];
+  const STATUE_KEYFRAMES = SCROLL_FRAMES.map(
+    ({
+      rotationX,
+      rotationY,
+      camAzimuth,
+      camElevation,
+      camDistance,
+      targetY,
+      offsetX,
+      offsetY,
+      modelScale,
+    }) => ({
+      rotationX,
+      rotationY,
+      camAzimuth,
+      camElevation,
+      camDistance,
+      targetY,
+      offsetX,
+      offsetY,
+      modelScale,
+    }),
+  );
+
+  const GLOW_KEYFRAMES = SCROLL_FRAMES.map(({ glowX, glowY, glowScale }) => ({
+    glowX,
+    glowY,
+    glowScale,
+  }));
+
+  const GROUP_KEYFRAMES = SCROLL_FRAMES.map(() => ({ xPercent: 0, yPercent: 0, scale: 1 }));
+
+  function getGlowXOffset(group: HTMLElement, glowX: number) {
+    const rect = group.getBoundingClientRect();
+    const baseCenter = rect.left + rect.width / 2;
+    const targetCenter = window.innerWidth * (glowX / 100);
+    return targetCenter - baseCenter;
+  }
 
   function prepareIntroScene() {
     if (prefersReducedMotion() || window.matchMedia('(max-width: 1279px)').matches) return;
@@ -268,14 +373,22 @@ const t = useTranslations(locale);
     const heroLines = track.querySelectorAll<HTMLElement>('[data-hero-line]');
     const heroCta = track.querySelector<HTMLElement>('[data-hero-cta]');
     const statueFigure = track.querySelector<HTMLElement>('[data-statue-figure]');
+    const statueGroup = track.querySelector<HTMLElement>('[data-statue-group]');
     const statueGlow = track.querySelector<HTMLElement>('[data-statue-glow]');
+    const firstGlow = GLOW_KEYFRAMES[0];
 
     gsap.set(aboutElements, { opacity: 0 });
     gsap.set(socialItems, { opacity: 0, y: -30 });
     gsap.set(heroLines, { opacity: 0, y: -48 });
     if (heroCta) gsap.set(heroCta, { opacity: 0, y: -24 });
     if (statueFigure) gsap.set(statueFigure, { opacity: 1, scale: 1 });
-    if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
+    if (statueGroup && statueGlow)
+      gsap.set(statueGlow, {
+        xPercent: -50,
+        x: getGlowXOffset(statueGroup, firstGlow.glowX),
+        yPercent: -50 + firstGlow.glowY,
+        scale: firstGlow.glowScale,
+      });
 
     gsap.set(statueController, STATUE_KEYFRAMES[0]);
   }
@@ -322,7 +435,14 @@ const t = useTranslations(locale);
       gsap.set(aboutPanel, { visibility: 'visible' });
 
       const statueGlow = statueGroup.querySelector<HTMLElement>('[data-statue-glow]');
-      if (statueGlow) gsap.set(statueGlow, { xPercent: -50, yPercent: -50 });
+      const firstGlow = GLOW_KEYFRAMES[0];
+      if (statueGlow)
+        gsap.set(statueGlow, {
+          xPercent: -50,
+          x: getGlowXOffset(statueGroup, firstGlow.glowX),
+          yPercent: -50 + firstGlow.glowY,
+          scale: firstGlow.glowScale,
+        });
 
       gsap.set(statueController, STATUE_KEYFRAMES[0]);
       gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
@@ -359,9 +479,22 @@ const t = useTranslations(locale);
       const segment = 1 / (STATUE_KEYFRAMES.length - 1);
       for (let i = 1; i < STATUE_KEYFRAMES.length; i++) {
         const at = (i - 1) * segment;
+        const glowFrame = GLOW_KEYFRAMES[i];
         timeline
           .to(statueController, { ...STATUE_KEYFRAMES[i], duration: segment }, at)
           .to(statueGroup, { ...GROUP_KEYFRAMES[i], duration: segment }, at);
+        if (statueGlow) {
+          timeline.to(
+            statueGlow,
+            {
+              x: () => getGlowXOffset(statueGroup, glowFrame.glowX),
+              yPercent: -50 + glowFrame.glowY,
+              scale: glowFrame.glowScale,
+              duration: segment,
+            },
+            at,
+          );
+        }
       }
 
       timeline
