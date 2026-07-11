@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
 import FuzzyText from './FuzzyText';
 
@@ -13,6 +13,8 @@ export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
   const [lang, setLang] = useState<'es' | 'en'>('es');
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [wipeOrigin, setWipeOrigin] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
     const stored = localStorage.getItem('hr-lang');
@@ -86,12 +88,19 @@ export default function Preloader() {
 
   useEffect(() => {
     if (phase !== 'revealing') return;
-    const t = setTimeout(() => {
+
+    const startHero = setTimeout(() => {
       document.body.style.overflow = '';
-      setPhase('done');
       dispatchPreloaderDone();
-    }, 700);
-    return () => clearTimeout(t);
+    }, 520);
+    const completeReveal = setTimeout(() => {
+      setPhase('done');
+    }, 980);
+
+    return () => {
+      clearTimeout(startHero);
+      clearTimeout(completeReveal);
+    };
   }, [phase]);
 
   if (phase === 'done') return null;
@@ -109,15 +118,37 @@ export default function Preloader() {
   const showLoading = phase === 'counting';
   const showWelcome = phase === 'welcome' || phase === 'revealing';
 
+  const startReveal = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (rect) {
+      setWipeOrigin({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      });
+    }
+    setPhase('revealing');
+  };
+
   return (
     <div
       className={[
         'fixed inset-0 z-[9999] flex items-center justify-center bg-background text-foreground font-sans',
-        'transition-transform duration-700 ease-in-out',
-        phase === 'revealing' ? '-translate-y-full' : 'translate-y-0',
+        'overflow-hidden',
       ].join(' ')}
       style={{ fontFamily: 'var(--font-family-project)' }}
     >
+      <div
+        className={[
+          'pointer-events-none fixed z-[1] h-[160vmax] w-[160vmax] rounded-full bg-background',
+          'transition-transform duration-[980ms] ease-[cubic-bezier(0.76,0,0.24,1)]',
+          phase === 'revealing' ? 'scale-100' : 'scale-0',
+        ].join(' ')}
+        style={{
+          left: wipeOrigin.x,
+          top: wipeOrigin.y,
+          transform: `translate(-50%, -50%) ${phase === 'revealing' ? 'scale(1)' : 'scale(0)'}`,
+        }}
+      />
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
         <div className="preloader-marquee">
           <span className="text-[28vw] font-bold uppercase tracking-tight opacity-[0.05] whitespace-nowrap pr-[8vw] text-foreground leading-none">
@@ -130,7 +161,13 @@ export default function Preloader() {
       </div>
 
       <div className="relative z-10 w-[min(88vw,620px)]">
-        <div className="relative overflow-hidden rounded-full border border-primary/85 bg-card shadow-[0_0_40px_rgba(15,63,255,0.22)]">
+        <div
+          className={[
+            'relative overflow-hidden rounded-full border border-primary/85 bg-card shadow-[0_0_40px_rgba(15,63,255,0.22)]',
+            'transition-opacity duration-300 ease-out',
+            phase === 'revealing' ? 'opacity-0' : 'opacity-100',
+          ].join(' ')}
+        >
           <div
             className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-300 ease-out"
             style={{ width: `${showWelcome ? 100 : count}%` }}
@@ -150,8 +187,9 @@ export default function Preloader() {
 
             {showWelcome && (
               <button
+                ref={buttonRef}
                 type="button"
-                onClick={() => setPhase('revealing')}
+                onClick={startReveal}
                 className="grid h-full min-h-[46px] w-full place-items-center text-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 aria-label={`${welcomeText}. ${enterText}`}
               >
