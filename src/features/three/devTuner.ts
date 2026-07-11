@@ -6,7 +6,6 @@ type OffsetKey = 'x' | 'y' | 'scale';
 
 interface SliderField {
   label: string;
-  base: number;
   range: number;
 }
 
@@ -26,6 +25,7 @@ const SLOT_COUNT = 12;
 const STORAGE_KEY = 'hr-statue-tuner-slots';
 const POS_KEY = 'hr-statue-tuner-pos';
 const SESSION_KEY = 'hr-statue-tuner-session';
+const BASE_KEY = 'hr-statue-tuner-base';
 const FULL_ROTATION = Math.PI * 2;
 const PREVIEW_DURATION = 6;
 
@@ -34,31 +34,39 @@ const DISPLAY_MAX = 10;
 const DISPLAY_STEP = 0.01;
 
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  { key: 'rotationX', label: 'Inclinación (arriba/abajo)', base: 0, range: FULL_ROTATION },
-  { key: 'rotationY', label: 'Giro (izq/der)', base: 0, range: FULL_ROTATION },
-  { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', base: 0, range: FULL_ROTATION },
-  { key: 'camElevation', label: 'Altura cámara', base: 0, range: Math.PI / 2 },
-  { key: 'camDistance', label: 'Zoom (distancia)', base: 7.2, range: 6.6 },
-  { key: 'targetY', label: 'Encuadre vertical', base: 0.025, range: 1.2 },
+  { key: 'rotationX', label: 'Inclinación (arriba/abajo)', range: FULL_ROTATION },
+  { key: 'rotationY', label: 'Giro (izq/der)', range: FULL_ROTATION },
+  { key: 'rotationZ', label: 'Giro plano (rueda)', range: FULL_ROTATION },
+  { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', range: FULL_ROTATION },
+  { key: 'camElevation', label: 'Altura cámara', range: Math.PI / 2 },
+  { key: 'camDistance', label: 'Zoom (distancia)', range: 6.6 },
+  { key: 'targetY', label: 'Encuadre vertical', range: 1.2 },
 ];
 
 const FIGURE_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  { key: 'offsetX', label: 'GLB · X', base: 0, range: 5 },
-  { key: 'offsetY', label: 'GLB · Y', base: 0, range: 5 },
-  { key: 'modelScale', label: 'GLB · Tamaño', base: 1, range: 0.8 },
+  { key: 'offsetX', label: 'GLB · X', range: 5 },
+  { key: 'offsetY', label: 'GLB · Y', range: 5 },
+  { key: 'modelScale', label: 'GLB · Tamaño', range: 0.8 },
 ];
 
 const ALL_CONTROLLER_FIELDS = [...CONTROLLER_FIELDS, ...FIGURE_FIELDS];
 
 const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
-  { key: 'x', label: 'Glow · X pantalla', base: 50, range: 50 },
-  { key: 'y', label: 'Glow · Y', base: 0, range: 120 },
-  { key: 'scale', label: 'Glow · Tamaño', base: 1, range: 0.7 },
+  { key: 'x', label: 'Glow · X pantalla', range: 50 },
+  { key: 'y', label: 'Glow · Y', range: 120 },
+  { key: 'scale', label: 'Glow · Tamaño', range: 0.7 },
 ];
 
-const BASE_SNAPSHOT: Snapshot = {
+const GLOW_BASE_KEY: Record<OffsetKey, 'glowX' | 'glowY' | 'glowScale'> = {
+  x: 'glowX',
+  y: 'glowY',
+  scale: 'glowScale',
+};
+
+const DEFAULT_BASE: Snapshot = {
   rotationX: 0,
   rotationY: 0,
+  rotationZ: 0,
   camAzimuth: 0,
   camElevation: 0,
   camDistance: 7.2,
@@ -82,6 +90,7 @@ export function mountStatueTuner(): void {
   const glow = document.querySelector<HTMLElement>('[data-statue-glow]');
   const slots: Array<Snapshot | null> = loadSlots();
   const session = loadSession();
+  let base: Snapshot = loadBase() ?? { ...DEFAULT_BASE };
   let activeSlot = session
     ? clamp(Math.trunc(session.activeSlot), 0, SLOT_COUNT - 1)
     : firstEmptySlot(slots);
@@ -269,9 +278,9 @@ export function mountStatueTuner(): void {
   CONTROLLER_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => toDisplay(statueController[field.key], field.base, field.range),
+      () => toDisplay(statueController[field.key], base[field.key], field.range),
       (val) => {
-        statueController[field.key] = toReal(val, field.base, field.range);
+        statueController[field.key] = toReal(val, base[field.key], field.range);
       },
     );
   });
@@ -280,9 +289,9 @@ export function mountStatueTuner(): void {
   FIGURE_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => toDisplay(statueController[field.key], field.base, field.range),
+      () => toDisplay(statueController[field.key], base[field.key], field.range),
       (val) => {
-        statueController[field.key] = toReal(val, field.base, field.range);
+        statueController[field.key] = toReal(val, base[field.key], field.range);
       },
     );
   });
@@ -291,47 +300,51 @@ export function mountStatueTuner(): void {
   GLOW_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => toDisplay(glowState[field.key], field.base, field.range),
+      () => toDisplay(glowState[field.key], base[GLOW_BASE_KEY[field.key]], field.range),
       (val) => {
-        glowState[field.key] = toReal(val, field.base, field.range);
+        glowState[field.key] = toReal(val, base[GLOW_BASE_KEY[field.key]], field.range);
         applyGlow();
       },
     );
   });
 
+  const rowSaveClear = document.createElement('div');
+  rowSaveClear.style.cssText = 'display:flex;gap:6px;margin-top:12px';
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
   styleButton(saveBtn);
-  saveBtn.style.marginTop = '12px';
-  saveBtn.style.width = '100%';
   saveBtn.style.background = 'rgba(79,107,255,0.35)';
-  body.append(saveBtn);
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  styleButton(clearBtn);
+  rowSaveClear.append(saveBtn, clearBtn);
+  body.append(rowSaveClear);
 
-  const footer = document.createElement('div');
-  footer.style.cssText = 'display:flex;gap:6px;margin-top:6px';
+  const rowCopyCenter = document.createElement('div');
+  rowCopyCenter.style.cssText = 'display:flex;gap:6px;margin-top:6px';
   const copyAllBtn = document.createElement('button');
   copyAllBtn.type = 'button';
   copyAllBtn.textContent = 'Copiar todo';
   styleButton(copyAllBtn);
-  const clearBtn = document.createElement('button');
-  clearBtn.type = 'button';
-  styleButton(clearBtn);
-  footer.append(copyAllBtn, clearBtn);
-  body.append(footer);
-
-  const lowerControls = document.createElement('div');
-  lowerControls.style.cssText = 'display:flex;gap:6px;margin-top:6px';
-  const freezeBtn = document.createElement('button');
-  freezeBtn.type = 'button';
-  styleButton(freezeBtn);
-  lowerControls.append(freezeBtn);
-
   const centerBtn = document.createElement('button');
   centerBtn.type = 'button';
   centerBtn.textContent = 'Centrar (base)';
   styleButton(centerBtn);
-  lowerControls.append(centerBtn);
-  body.append(lowerControls);
+  rowCopyCenter.append(copyAllBtn, centerBtn);
+  body.append(rowCopyCenter);
+
+  const rowFreezeFix = document.createElement('div');
+  rowFreezeFix.style.cssText = 'display:flex;gap:6px;margin-top:6px';
+  const freezeBtn = document.createElement('button');
+  freezeBtn.type = 'button';
+  styleButton(freezeBtn);
+  const fixBaseBtn = document.createElement('button');
+  fixBaseBtn.type = 'button';
+  fixBaseBtn.textContent = 'Fijar base';
+  styleButton(fixBaseBtn);
+  fixBaseBtn.style.background = 'rgba(15,63,255,0.2)';
+  rowFreezeFix.append(freezeBtn, fixBaseBtn);
+  body.append(rowFreezeFix);
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
@@ -551,10 +564,18 @@ export function mountStatueTuner(): void {
 
   centerBtn.addEventListener('click', () => {
     if (!frozen) setFrozen(true);
-    applySnapshot(BASE_SNAPSHOT);
+    applySnapshot(base);
     updateChrome();
     commitSession();
     flash(centerBtn, 'Centrado ✓');
+  });
+
+  fixBaseBtn.addEventListener('click', () => {
+    base = capture();
+    persistBase(base);
+    rows.forEach((sync) => sync());
+    commitSession();
+    flash(fixBaseBtn, 'Base fijada ✓');
   });
 
   copyAllBtn.addEventListener('click', () => {
@@ -570,7 +591,7 @@ export function mountStatueTuner(): void {
   window.addEventListener('resize', refreshPanelBounds);
   setFrozen(session?.frozen ?? false);
 
-  const restored = session?.working ?? slots[activeSlot] ?? BASE_SNAPSHOT;
+  const restored = session?.working ?? slots[activeSlot] ?? base;
   applySnapshot(restored);
 
   applyFigure();
@@ -592,6 +613,7 @@ function pickControllerFrame(frame: Snapshot): StatueControllerState {
   return {
     rotationX: frame.rotationX,
     rotationY: frame.rotationY,
+    rotationZ: frame.rotationZ,
     camAzimuth: frame.camAzimuth,
     camElevation: frame.camElevation,
     camDistance: frame.camDistance,
@@ -615,7 +637,7 @@ function loadSlots(): Array<Snapshot | null> {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return empty;
     parsed.slice(0, SLOT_COUNT).forEach((item, index) => {
-      if (isSnapshot(item)) empty[index] = item;
+      if (isSnapshot(item)) empty[index] = withDefaults(item);
     });
   } catch {
     return empty;
@@ -652,6 +674,10 @@ function isSnapshot(value: unknown): value is Snapshot {
   return SNAPSHOT_KEYS.every((key) => Number.isFinite(record[key]));
 }
 
+function withDefaults(snapshot: Snapshot): Snapshot {
+  return Number.isFinite(snapshot.rotationZ) ? snapshot : { ...snapshot, rotationZ: 0 };
+}
+
 function loadSession(): Session | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
@@ -663,7 +689,7 @@ function loadSession(): Session | null {
     return {
       activeSlot: record.activeSlot as number,
       frozen: record.frozen,
-      working: isSnapshot(record.working) ? record.working : null,
+      working: isSnapshot(record.working) ? withDefaults(record.working) : null,
     };
   } catch {
     return null;
@@ -673,6 +699,25 @@ function loadSession(): Session | null {
 function persistSession(session: Session): void {
   try {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadBase(): Snapshot | null {
+  try {
+    const raw = window.localStorage.getItem(BASE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return isSnapshot(parsed) ? withDefaults(parsed) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistBase(snapshot: Snapshot): void {
+  try {
+    window.localStorage.setItem(BASE_KEY, JSON.stringify(snapshot));
   } catch {
     /* ignore */
   }

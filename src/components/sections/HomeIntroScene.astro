@@ -319,31 +319,20 @@ const t = useTranslations(locale);
     },
   ];
 
-  const RAW_STATUE_KEYFRAMES = SCROLL_FRAMES.map(
-    ({
-      rotationX,
-      rotationY,
-      camAzimuth,
-      camElevation,
-      camDistance,
-      targetY,
-      offsetX,
-      offsetY,
-      modelScale,
-    }) => ({
-      rotationX,
-      rotationY,
-      camAzimuth,
-      camElevation,
-      camDistance,
-      targetY,
-      offsetX,
-      offsetY,
-      modelScale,
-    }),
-  );
+  const RAW_STATUE_KEYFRAMES = SCROLL_FRAMES.map((frame) => ({
+    rotationX: frame.rotationX,
+    rotationY: frame.rotationY,
+    rotationZ: (frame as { rotationZ?: number }).rotationZ ?? 0,
+    camAzimuth: frame.camAzimuth,
+    camElevation: frame.camElevation,
+    camDistance: frame.camDistance,
+    targetY: frame.targetY,
+    offsetX: frame.offsetX,
+    offsetY: frame.offsetY,
+    modelScale: frame.modelScale,
+  }));
 
-  const ANGLE_KEYS = ['rotationX', 'rotationY', 'camAzimuth'] as const;
+  const ANGLE_KEYS = ['rotationX', 'rotationY', 'rotationZ', 'camAzimuth'] as const;
 
   function unwrapAngle(value: number, previous: number) {
     const fullTurn = Math.PI * 2;
