@@ -27,11 +27,30 @@ const SLOT_COUNT = 12;
 const STORAGE_KEY = 'hr-statue-tuner-slots';
 const POS_KEY = 'hr-statue-tuner-pos';
 const SESSION_KEY = 'hr-statue-tuner-session';
+const FULL_ROTATION = Math.PI * 2;
 
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  { key: 'rotationX', label: 'Inclinación (arriba/abajo)', min: -1.5, max: 1.5, step: 0.005 },
-  { key: 'rotationY', label: 'Giro (izq/der)', min: -3.2, max: 3.2, step: 0.005 },
-  { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', min: -1.6, max: 1.6, step: 0.005 },
+  {
+    key: 'rotationX',
+    label: 'Inclinación (arriba/abajo)',
+    min: -FULL_ROTATION,
+    max: FULL_ROTATION,
+    step: 0.005,
+  },
+  {
+    key: 'rotationY',
+    label: 'Giro (izq/der)',
+    min: -FULL_ROTATION,
+    max: FULL_ROTATION,
+    step: 0.005,
+  },
+  {
+    key: 'camAzimuth',
+    label: 'Órbita cámara (horiz.)',
+    min: -FULL_ROTATION,
+    max: FULL_ROTATION,
+    step: 0.005,
+  },
   { key: 'camElevation', label: 'Altura cámara', min: -1, max: 1, step: 0.005 },
   { key: 'camDistance', label: 'Zoom (distancia)', min: 0.6, max: 9, step: 0.01 },
   { key: 'targetY', label: 'Encuadre vertical', min: -1, max: 1.5, step: 0.005 },
