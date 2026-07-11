@@ -147,7 +147,6 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
 
   const renderPanelExtras = () => (
     <div className="sm-panel-extras-inner">
-      {renderControls()}
       <nav className="sm-panel-socials" aria-label={socialAria}>
         {socialLinks.map((s) => (
           <a

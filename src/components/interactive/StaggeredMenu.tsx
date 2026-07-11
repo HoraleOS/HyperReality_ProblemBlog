@@ -4,6 +4,7 @@ import './StaggeredMenu.css';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 const COMPACT_HEADER_SCROLL_Y = 24;
+const HERO_SOCIALS_TRANSFER_RATIO = 0.8;
 
 export interface StaggeredMenuItem {
   label: string;
@@ -65,6 +66,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [heroSocialsHidden, setHeroSocialsHidden] = useState(false);
   const openRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const preLayersRef = useRef<HTMLDivElement>(null);
@@ -352,6 +354,43 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   }, []);
 
   useEffect(() => {
+    let raf = 0;
+
+    const readHeroSocialsState = () => {
+      const heroSocials = document.querySelector<HTMLElement>('[data-hero-social]');
+      if (!heroSocials) return window.scrollY > window.innerHeight * 0.8;
+
+      const styles = window.getComputedStyle(heroSocials);
+      const rect = heroSocials.getBoundingClientRect();
+      const opacity = Number.parseFloat(styles.opacity || '1');
+      const isVisuallyDisabled = styles.display === 'none' || styles.visibility === 'hidden';
+      const isOutsideViewport = rect.bottom <= 0 || rect.top >= window.innerHeight;
+      const isPastHeroSocialsRange =
+        window.scrollY > window.innerHeight * HERO_SOCIALS_TRANSFER_RATIO;
+
+      return isVisuallyDisabled || isOutsideViewport || opacity <= 0.05 || isPastHeroSocialsRange;
+    };
+
+    const updateHeroSocialsState = () => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => {
+        const next = readHeroSocialsState();
+        setHeroSocialsHidden((current) => (current === next ? current : next));
+      });
+    };
+
+    updateHeroSocialsState();
+    window.addEventListener('scroll', updateHeroSocialsState, { passive: true });
+    window.addEventListener('resize', updateHeroSocialsState);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', updateHeroSocialsState);
+      window.removeEventListener('resize', updateHeroSocialsState);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!closeOnClickAway || !open) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -383,6 +422,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       data-position={position}
       data-open={open || undefined}
       data-scrolled={scrolled && !open ? '' : undefined}
+      data-socials-menu={heroSocialsHidden ? '' : undefined}
     >
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {prelayerColors.map((c, i) => (

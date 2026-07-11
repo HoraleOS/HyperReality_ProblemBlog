@@ -267,6 +267,10 @@
   justify-content: center;
 }
 
+.staggered-menu-wrapper[data-socials-menu] .sm-panel-extras {
+  display: flex;
+}
+
 .sm-panel-extras-inner {
   display: flex;
   flex-direction: column;
@@ -276,13 +280,13 @@
 }
 
 .sm-panel-socials {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr));
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+  justify-items: center;
+  gap: clamp(0.75rem, 2vw, 1.35rem);
   padding-top: 1.25rem;
+  padding-inline: clamp(0.25rem, 1.5vw, 1rem);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   width: 100%;
 }
