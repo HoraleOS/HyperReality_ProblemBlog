@@ -97,7 +97,9 @@ export default function Preloader() {
   if (phase === 'done') return null;
 
   const loadingText = lang === 'en' ? 'LOADING' : 'CARGANDO';
-  const welcomeText = lang === 'en' ? 'READY FOR HYPERREALITY?' : 'LA REALIDAD YA NO BASTA!';
+  const welcomeLines =
+    lang === 'en' ? ['READY FOR', 'HYPERREALITY?'] : ['LA REALIDAD', 'YA NO BASTA!'];
+  const welcomeText = welcomeLines.join(' ');
   const enterText = lang === 'en' ? 'Enter' : 'Entrar';
   const marqueeText =
     lang === 'en'
@@ -110,10 +112,11 @@ export default function Preloader() {
   return (
     <div
       className={[
-        'fixed inset-0 z-[9999] flex items-center justify-center bg-background text-foreground',
+        'fixed inset-0 z-[9999] flex items-center justify-center bg-background text-foreground font-sans',
         'transition-transform duration-700 ease-in-out',
         phase === 'revealing' ? '-translate-y-full' : 'translate-y-0',
       ].join(' ')}
+      style={{ fontFamily: 'var(--font-family-project)' }}
     >
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
         <div className="preloader-marquee">
@@ -126,20 +129,20 @@ export default function Preloader() {
         </div>
       </div>
 
-      <div className="relative z-10 w-[min(84vw,540px)]">
+      <div className="relative z-10 w-[min(88vw,620px)]">
         <div className="relative overflow-hidden rounded-full border border-primary/85 bg-card shadow-[0_0_40px_rgba(15,63,255,0.22)]">
           <div
             className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-300 ease-out"
             style={{ width: `${showWelcome ? 100 : count}%` }}
           />
 
-          <div className="relative min-h-[78px] px-10 py-5 md:px-14">
+          <div className="relative grid min-h-[86px] place-items-center px-8 py-5 md:min-h-[92px] md:px-14">
             {showLoading && (
-              <div className="flex h-full items-center justify-center gap-6 text-card-foreground md:gap-10">
-                <span className="text-xl font-semibold uppercase tracking-[0.18em] md:text-3xl">
+              <div className="flex w-full items-center justify-center gap-7 text-center text-card-foreground md:gap-10">
+                <span className="text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
                   {loadingText}
                 </span>
-                <span className="text-xl font-semibold tabular-nums md:text-3xl">
+                <span className="text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold leading-none tabular-nums">
                   {`${count}%`}
                 </span>
               </div>
@@ -149,22 +152,27 @@ export default function Preloader() {
               <button
                 type="button"
                 onClick={() => setPhase('revealing')}
-                className="flex h-full w-full items-center justify-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                className="grid h-full min-h-[46px] w-full place-items-center text-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 aria-label={`${welcomeText}. ${enterText}`}
               >
-                <FuzzyText
-                  fontFamily="inherit"
-                  fontWeight={700}
-                  color="#ffffff"
-                  enableHover={false}
-                  baseIntensity={0.16}
-                  fuzzRange={18}
-                  letterSpacing={1}
-                  fontSize="clamp(1.15rem, 4.2vw, 1.9rem)"
-                  className="pointer-events-none h-auto max-w-full"
-                >
-                  {welcomeText}
-                </FuzzyText>
+                <span className="flex max-w-full flex-col items-center justify-center gap-1">
+                  {welcomeLines.map((line) => (
+                    <FuzzyText
+                      key={line}
+                      fontFamily="'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif"
+                      fontWeight={700}
+                      color="#ffffff"
+                      enableHover={false}
+                      baseIntensity={0.08}
+                      fuzzRange={10}
+                      letterSpacing={0}
+                      fontSize="clamp(1.75rem, 2.75vw, 3rem)"
+                      className="pointer-events-none block max-w-full"
+                    >
+                      {line}
+                    </FuzzyText>
+                  ))}
+                </span>
               </button>
             )}
           </div>
