@@ -97,7 +97,7 @@ export default function Preloader() {
   if (phase === 'done') return null;
 
   const loadingText = lang === 'en' ? 'LOADING' : 'CARGANDO';
-  const welcomeText = lang === 'en' ? 'WELCOME' : 'BIENVENIDO';
+  const welcomeText = lang === 'en' ? 'READY FOR HYPERREALITY?' : 'LA REALIDAD YA NO BASTA!';
   const enterText = lang === 'en' ? 'Enter' : 'Entrar';
   const marqueeText =
     lang === 'en'
@@ -159,8 +159,8 @@ export default function Preloader() {
                   enableHover={false}
                   baseIntensity={0.16}
                   fuzzRange={18}
-                  letterSpacing={4}
-                  fontSize="clamp(1.5rem, 6vw, 2.5rem)"
+                  letterSpacing={1}
+                  fontSize="clamp(1.15rem, 4.2vw, 1.9rem)"
                   className="pointer-events-none h-auto max-w-full"
                 >
                   {welcomeText}
