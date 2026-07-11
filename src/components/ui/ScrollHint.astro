@@ -107,14 +107,31 @@ const t = useTranslations(locale);
   }
 
   @media (min-width: 1280px) {
+    .scroll-hint {
+      gap: 0.9rem;
+    }
+
     .scroll-hint__label {
-      font-size: 0.72rem;
-      letter-spacing: 0.28em;
+      font-size: 0.82rem;
+      letter-spacing: 0.3em;
     }
 
     .scroll-hint__mouse {
-      width: 1.55rem;
-      height: 2.5rem;
+      width: 1.9rem;
+      height: 3rem;
+      border-width: 2.5px;
+    }
+
+    .scroll-hint__mouse::after {
+      top: 0.54rem;
+      width: 0.36rem;
+      height: 0.6rem;
+      margin-left: -0.18rem;
+    }
+
+    .scroll-hint__chevrons svg {
+      width: 28px;
+      height: 25px;
     }
   }
 
