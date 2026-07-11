@@ -77,15 +77,15 @@ const BASE_SNAPSHOT: Snapshot = {
   camElevation: 0,
   camDistance: 7.2,
   targetY: 0.025,
-  offsetX: 0,
+  offsetX: 1.45,
   offsetY: 0,
   modelScale: 1,
-  glowX: 25,
+  glowX: 50,
   glowY: 0,
   glowScale: 1,
 };
 
-const glowState: Record<OffsetKey, number> = { x: 25, y: 0, scale: 1 };
+const glowState: Record<OffsetKey, number> = { x: 50, y: 0, scale: 1 };
 
 export function mountStatueTuner(): void {
   if (typeof window === 'undefined') return;
