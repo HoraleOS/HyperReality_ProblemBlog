@@ -6,9 +6,8 @@ type OffsetKey = 'x' | 'y' | 'scale';
 
 interface SliderField {
   label: string;
-  min: number;
-  max: number;
-  step: number;
+  base: number;
+  range: number;
 }
 
 type Snapshot = Record<ControllerKey, number> & {
@@ -30,45 +29,31 @@ const SESSION_KEY = 'hr-statue-tuner-session';
 const FULL_ROTATION = Math.PI * 2;
 const PREVIEW_DURATION = 6;
 
+const DISPLAY_MIN = -10;
+const DISPLAY_MAX = 10;
+const DISPLAY_STEP = 0.01;
+
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  {
-    key: 'rotationX',
-    label: 'Inclinación (arriba/abajo)',
-    min: -FULL_ROTATION,
-    max: FULL_ROTATION,
-    step: 0.005,
-  },
-  {
-    key: 'rotationY',
-    label: 'Giro (izq/der)',
-    min: -FULL_ROTATION,
-    max: FULL_ROTATION,
-    step: 0.005,
-  },
-  {
-    key: 'camAzimuth',
-    label: 'Órbita cámara (horiz.)',
-    min: -FULL_ROTATION,
-    max: FULL_ROTATION,
-    step: 0.005,
-  },
-  { key: 'camElevation', label: 'Altura cámara', min: -1, max: 1, step: 0.005 },
-  { key: 'camDistance', label: 'Zoom (distancia)', min: 0.6, max: 9, step: 0.01 },
-  { key: 'targetY', label: 'Encuadre vertical', min: -1, max: 1.5, step: 0.005 },
+  { key: 'rotationX', label: 'Inclinación (arriba/abajo)', base: 0, range: FULL_ROTATION },
+  { key: 'rotationY', label: 'Giro (izq/der)', base: 0, range: FULL_ROTATION },
+  { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', base: 0, range: FULL_ROTATION },
+  { key: 'camElevation', label: 'Altura cámara', base: 0, range: Math.PI / 2 },
+  { key: 'camDistance', label: 'Zoom (distancia)', base: 7.2, range: 6.6 },
+  { key: 'targetY', label: 'Encuadre vertical', base: 0.025, range: 1.2 },
 ];
 
 const FIGURE_FIELDS: Array<SliderField & { key: ControllerKey }> = [
-  { key: 'offsetX', label: 'GLB · X', min: -4, max: 4, step: 0.01 },
-  { key: 'offsetY', label: 'GLB · Y', min: -4, max: 4, step: 0.01 },
-  { key: 'modelScale', label: 'GLB · Tamaño', min: 0.2, max: 3, step: 0.01 },
+  { key: 'offsetX', label: 'GLB · X', base: 0, range: 5 },
+  { key: 'offsetY', label: 'GLB · Y', base: 0, range: 5 },
+  { key: 'modelScale', label: 'GLB · Tamaño', base: 1, range: 0.8 },
 ];
 
 const ALL_CONTROLLER_FIELDS = [...CONTROLLER_FIELDS, ...FIGURE_FIELDS];
 
 const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
-  { key: 'x', label: 'Glow · X pantalla', min: 0, max: 100, step: 1 },
-  { key: 'y', label: 'Glow · Y', min: -120, max: 120, step: 1 },
-  { key: 'scale', label: 'Glow · Tamaño', min: 0.3, max: 2.5, step: 0.01 },
+  { key: 'x', label: 'Glow · X pantalla', base: 50, range: 50 },
+  { key: 'y', label: 'Glow · Y', base: 0, range: 120 },
+  { key: 'scale', label: 'Glow · Tamaño', base: 1, range: 0.7 },
 ];
 
 const BASE_SNAPSHOT: Snapshot = {
@@ -78,7 +63,7 @@ const BASE_SNAPSHOT: Snapshot = {
   camElevation: 0,
   camDistance: 7.2,
   targetY: 0.025,
-  offsetX: 1.45,
+  offsetX: 0,
   offsetY: 0,
   modelScale: 1,
   glowX: 50,
@@ -237,9 +222,9 @@ export function mountStatueTuner(): void {
 
     const slider = document.createElement('input');
     slider.type = 'range';
-    slider.min = String(field.min);
-    slider.max = String(field.max);
-    slider.step = String(field.step);
+    slider.min = String(DISPLAY_MIN);
+    slider.max = String(DISPLAY_MAX);
+    slider.step = String(DISPLAY_STEP);
     slider.style.cssText = 'width:100%;accent-color:#4f6bff';
 
     const sync = () => {
@@ -284,9 +269,9 @@ export function mountStatueTuner(): void {
   CONTROLLER_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => statueController[field.key],
+      () => toDisplay(statueController[field.key], field.base, field.range),
       (val) => {
-        statueController[field.key] = val;
+        statueController[field.key] = toReal(val, field.base, field.range);
       },
     );
   });
@@ -295,9 +280,9 @@ export function mountStatueTuner(): void {
   FIGURE_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => statueController[field.key],
+      () => toDisplay(statueController[field.key], field.base, field.range),
       (val) => {
-        statueController[field.key] = val;
+        statueController[field.key] = toReal(val, field.base, field.range);
       },
     );
   });
@@ -306,9 +291,9 @@ export function mountStatueTuner(): void {
   GLOW_FIELDS.forEach((field) => {
     addRow(
       field,
-      () => glowState[field.key],
+      () => toDisplay(glowState[field.key], field.base, field.range),
       (val) => {
-        glowState[field.key] = val;
+        glowState[field.key] = toReal(val, field.base, field.range);
         applyGlow();
       },
     );
@@ -752,4 +737,12 @@ function styleButton(button: HTMLButtonElement): void {
 
 function round(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+function toDisplay(real: number, base: number, range: number): number {
+  return clamp(((real - base) / range) * DISPLAY_MAX, DISPLAY_MIN, DISPLAY_MAX);
+}
+
+function toReal(display: number, base: number, range: number): number {
+  return base + (display / DISPLAY_MAX) * range;
 }
