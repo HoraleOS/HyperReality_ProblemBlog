@@ -369,7 +369,7 @@ const t = useTranslations(locale);
   function getGlowXOffset(group: HTMLElement, glowX: number) {
     const rect = group.getBoundingClientRect();
     const baseCenter = rect.left + rect.width / 2;
-    const targetCenter = window.innerWidth * (glowX / 100);
+    const targetCenter = rect.left + rect.width * (glowX / 100);
     return targetCenter - baseCenter;
   }
 

@@ -262,8 +262,10 @@ export function mountStatueTuner(): void {
   const applyGlow = () => {
     if (glow) {
       const groupRect = group?.getBoundingClientRect();
-      const baseCenter = groupRect ? groupRect.left + groupRect.width / 2 : window.innerWidth / 2;
-      const targetCenter = window.innerWidth * (glowState.x / 100);
+      const groupLeft = groupRect ? groupRect.left : 0;
+      const groupWidth = groupRect ? groupRect.width : window.innerWidth;
+      const baseCenter = groupLeft + groupWidth / 2;
+      const targetCenter = groupLeft + groupWidth * (glowState.x / 100);
 
       gsap.set(glow, {
         xPercent: -50,
