@@ -28,6 +28,7 @@ const STORAGE_KEY = 'hr-statue-tuner-slots';
 const POS_KEY = 'hr-statue-tuner-pos';
 const SESSION_KEY = 'hr-statue-tuner-session';
 const FULL_ROTATION = Math.PI * 2;
+const PREVIEW_DURATION = 6;
 
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
   {
@@ -102,6 +103,8 @@ export function mountStatueTuner(): void {
   let frozen = false;
   let held: Snapshot | null = null;
   let ready = false;
+  let collapsed = false;
+  let previewTween: gsap.core.Timeline | null = null;
 
   const panel = document.createElement('div');
   panel.setAttribute('data-statue-tuner', '');
@@ -111,8 +114,11 @@ export function mountStatueTuner(): void {
     'left:12px',
     'z-index:99999',
     'width:312px',
+    'min-width:260px',
+    'max-width:min(560px,calc(100vw - 24px))',
     'max-height:calc(100vh - 108px)',
-    'overflow:auto',
+    'overflow:hidden',
+    'resize:horizontal',
     'padding:12px',
     'border-radius:10px',
     'background:rgba(8,10,18,0.94)',
@@ -129,13 +135,40 @@ export function mountStatueTuner(): void {
   const title = document.createElement('strong');
   title.textContent = '⠿ Ajuste de estatua (dev)';
   title.style.cssText = 'font-size:11px;letter-spacing:0.04em';
-  const freezeBtn = document.createElement('button');
-  freezeBtn.type = 'button';
-  styleButton(freezeBtn);
-  freezeBtn.style.flex = '0 0 auto';
-  freezeBtn.style.maxWidth = '120px';
-  header.append(title, freezeBtn);
+  const previewBtn = document.createElement('button');
+  previewBtn.type = 'button';
+  previewBtn.textContent = 'Preview animación';
+  styleButton(previewBtn);
+  previewBtn.style.flex = '0 0 auto';
+  previewBtn.style.minWidth = '118px';
+  previewBtn.style.background = 'rgba(15,63,255,0.32)';
+  const collapseBtn = document.createElement('button');
+  collapseBtn.type = 'button';
+  collapseBtn.textContent = 'Minimizar';
+  styleButton(collapseBtn);
+  collapseBtn.style.flex = '0 0 auto';
+  collapseBtn.style.maxWidth = '86px';
+  const headerActions = document.createElement('div');
+  headerActions.style.cssText = 'display:flex;gap:6px;align-items:center;flex:0 0 auto';
+  headerActions.append(previewBtn, collapseBtn);
+  header.append(title, headerActions);
   panel.append(header);
+
+  const body = document.createElement('div');
+  body.style.cssText =
+    'display:block;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 152px);padding-right:4px;transition:max-height 220ms ease,opacity 180ms ease,margin-top 180ms ease';
+  panel.append(body);
+
+  const availablePanelHeight = () =>
+    Math.max(220, window.innerHeight - panel.getBoundingClientRect().top - 20);
+
+  const expandedBodyMaxHeight = () =>
+    `${Math.max(120, availablePanelHeight() - header.offsetHeight - 28)}px`;
+
+  const refreshPanelBounds = () => {
+    panel.style.maxHeight = `${availablePanelHeight()}px`;
+    if (!collapsed) body.style.maxHeight = expandedBodyMaxHeight();
+  };
 
   const savedPos = loadPos();
   if (savedPos) {
@@ -147,7 +180,7 @@ export function mountStatueTuner(): void {
   let offsetX = 0;
   let offsetY = 0;
   header.addEventListener('pointerdown', (event) => {
-    if (event.target === freezeBtn) return;
+    if (event.target === previewBtn || event.target === collapseBtn) return;
     dragging = true;
     const rect = panel.getBoundingClientRect();
     offsetX = event.clientX - rect.left;
@@ -161,22 +194,24 @@ export function mountStatueTuner(): void {
     panel.style.left = `${x}px`;
     panel.style.top = `${y}px`;
     panel.style.right = 'auto';
+    refreshPanelBounds();
   });
   header.addEventListener('pointerup', (event) => {
     if (!dragging) return;
     dragging = false;
     header.releasePointerCapture(event.pointerId);
+    refreshPanelBounds();
     persistPos(panel.offsetLeft, panel.offsetTop);
   });
 
   const slotsRow = document.createElement('div');
   slotsRow.style.cssText =
     'display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid rgba(120,140,255,0.2)';
-  panel.append(slotsRow);
+  body.append(slotsRow);
 
   const counter = document.createElement('div');
   counter.style.cssText = 'margin-bottom:8px;color:#9fb0ff';
-  panel.append(counter);
+  body.append(counter);
 
   const rows: Array<() => void> = [];
   let commitSession: () => void = () => {};
@@ -186,7 +221,7 @@ export function mountStatueTuner(): void {
     sep.style.cssText =
       'margin:10px 0 2px;color:#8f9bd8;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:10px';
     sep.textContent = text;
-    panel.append(sep);
+    body.append(sep);
   };
 
   const addRow = (field: SliderField, read: () => number, write: (value: number) => void) => {
@@ -220,7 +255,7 @@ export function mountStatueTuner(): void {
     });
 
     wrap.append(top, slider);
-    panel.append(wrap);
+    body.append(wrap);
     rows.push(sync);
   };
 
@@ -285,7 +320,7 @@ export function mountStatueTuner(): void {
   saveBtn.style.marginTop = '12px';
   saveBtn.style.width = '100%';
   saveBtn.style.background = 'rgba(79,107,255,0.35)';
-  panel.append(saveBtn);
+  body.append(saveBtn);
 
   const footer = document.createElement('div');
   footer.style.cssText = 'display:flex;gap:6px;margin-top:6px';
@@ -297,15 +332,21 @@ export function mountStatueTuner(): void {
   clearBtn.type = 'button';
   styleButton(clearBtn);
   footer.append(copyAllBtn, clearBtn);
-  panel.append(footer);
+  body.append(footer);
+
+  const lowerControls = document.createElement('div');
+  lowerControls.style.cssText = 'display:flex;gap:6px;margin-top:6px';
+  const freezeBtn = document.createElement('button');
+  freezeBtn.type = 'button';
+  styleButton(freezeBtn);
+  lowerControls.append(freezeBtn);
 
   const centerBtn = document.createElement('button');
   centerBtn.type = 'button';
   centerBtn.textContent = 'Centrar (base)';
   styleButton(centerBtn);
-  centerBtn.style.marginTop = '6px';
-  centerBtn.style.width = '100%';
-  panel.append(centerBtn);
+  lowerControls.append(centerBtn);
+  body.append(lowerControls);
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
@@ -313,7 +354,7 @@ export function mountStatueTuner(): void {
   styleButton(resetBtn);
   resetBtn.style.marginTop = '6px';
   resetBtn.style.width = '100%';
-  panel.append(resetBtn);
+  body.append(resetBtn);
 
   const capture = (): Snapshot => {
     const snap = {
@@ -371,6 +412,80 @@ export function mountStatueTuner(): void {
     commitSession();
   };
 
+  const setCollapsed = (value: boolean) => {
+    collapsed = value;
+    body.style.maxHeight = collapsed ? '0px' : expandedBodyMaxHeight();
+    body.style.opacity = collapsed ? '0' : '1';
+    body.style.marginTop = collapsed ? '-6px' : '0';
+    collapseBtn.textContent = collapsed ? 'Desplegar' : 'Minimizar';
+    refreshPanelBounds();
+  };
+
+  const stopPreview = () => {
+    if (!previewTween) return;
+    previewTween.kill();
+    previewTween = null;
+    previewBtn.textContent = 'Preview animación';
+    previewBtn.style.background = 'rgba(15,63,255,0.32)';
+    rows.forEach((sync) => sync());
+    commitSession();
+  };
+
+  const previewFrames = () => slots.filter((snap): snap is Snapshot => snap !== null);
+
+  const runPreview = () => {
+    const frames = previewFrames();
+    if (frames.length < 2) {
+      flash(previewBtn, `Faltan tomas ${frames.length}/${SLOT_COUNT}`);
+      return;
+    }
+
+    stopPreview();
+    if (frozen) setFrozen(false);
+
+    const firstFrame = frames[0];
+    applySnapshot(firstFrame);
+    const previewGlow = {
+      x: normalizeGlowX(firstFrame.glowX),
+      y: firstFrame.glowY,
+      scale: firstFrame.glowScale,
+    };
+    const segment = PREVIEW_DURATION / (frames.length - 1);
+    previewBtn.textContent = 'Preview corriendo';
+    previewBtn.style.background = 'rgba(79,107,255,0.5)';
+    previewTween = gsap.timeline({
+      defaults: { ease: 'none' },
+      onComplete: () => {
+        previewTween = null;
+        previewBtn.textContent = 'Preview animación';
+        previewBtn.style.background = 'rgba(15,63,255,0.32)';
+        rows.forEach((sync) => sync());
+        commitSession();
+      },
+    });
+
+    frames.slice(1).forEach((frame) => {
+      previewTween
+        ?.to(statueController, { ...pickControllerFrame(frame), duration: segment }, '>')
+        .to(
+          previewGlow,
+          {
+            x: normalizeGlowX(frame.glowX),
+            y: frame.glowY,
+            scale: frame.glowScale,
+            duration: segment,
+            onUpdate: () => {
+              glowState.x = previewGlow.x;
+              glowState.y = previewGlow.y;
+              glowState.scale = previewGlow.scale;
+              applyGlow();
+            },
+          },
+          '<',
+        );
+    });
+  };
+
   const renderSlots = () => {
     slotsRow.replaceChildren();
     slots.forEach((snap, index) => {
@@ -414,6 +529,14 @@ export function mountStatueTuner(): void {
   };
 
   freezeBtn.addEventListener('click', () => setFrozen(!frozen));
+  collapseBtn.addEventListener('click', () => setCollapsed(!collapsed));
+  previewBtn.addEventListener('click', () => {
+    if (previewTween) {
+      stopPreview();
+      return;
+    }
+    runPreview();
+  });
 
   saveBtn.addEventListener('click', () => {
     slots[activeSlot] = capture();
@@ -458,6 +581,8 @@ export function mountStatueTuner(): void {
   });
 
   document.body.append(panel);
+  refreshPanelBounds();
+  window.addEventListener('resize', refreshPanelBounds);
   setFrozen(session?.frozen ?? false);
 
   const restored = session?.working ?? slots[activeSlot] ?? BASE_SNAPSHOT;
@@ -470,11 +595,26 @@ export function mountStatueTuner(): void {
 
   gsap.ticker.add(() => {
     applyGroupIdentity();
-    if (frozen && held) applyController(held);
+    if (previewTween) rows.forEach((sync) => sync());
+    else if (frozen && held) applyController(held);
     else rows.forEach((sync) => sync());
     applyFigure();
     applyGlow();
   });
+}
+
+function pickControllerFrame(frame: Snapshot): StatueControllerState {
+  return {
+    rotationX: frame.rotationX,
+    rotationY: frame.rotationY,
+    camAzimuth: frame.camAzimuth,
+    camElevation: frame.camElevation,
+    camDistance: frame.camDistance,
+    targetY: frame.targetY,
+    offsetX: frame.offsetX,
+    offsetY: frame.offsetY,
+    modelScale: frame.modelScale,
+  };
 }
 
 function firstEmptySlot(slots: Array<Snapshot | null>): number {
