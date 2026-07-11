@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
+import FuzzyText from './FuzzyText';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 
@@ -134,11 +135,11 @@ export default function Preloader() {
 
           <div className="relative min-h-[78px] px-10 py-5 md:px-14">
             {showLoading && (
-              <div className="flex h-full items-center justify-center gap-8 text-card-foreground md:gap-10">
-                <span className="text-base font-semibold uppercase tracking-[0.22em] md:text-lg">
+              <div className="flex h-full items-center justify-center gap-6 text-card-foreground md:gap-10">
+                <span className="text-xl font-semibold uppercase tracking-[0.18em] md:text-3xl">
                   {loadingText}
                 </span>
-                <span className="text-base font-semibold tabular-nums md:text-lg">
+                <span className="text-xl font-semibold tabular-nums md:text-3xl">
                   {`${count}%`}
                 </span>
               </div>
@@ -148,12 +149,22 @@ export default function Preloader() {
               <button
                 type="button"
                 onClick={() => setPhase('revealing')}
-                className="flex h-full w-full items-center justify-center gap-4 text-card-foreground outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                className="flex h-full w-full items-center justify-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 aria-label={`${welcomeText}. ${enterText}`}
               >
-                <span className="text-base font-semibold uppercase tracking-[0.26em] md:text-xl">
+                <FuzzyText
+                  fontFamily="inherit"
+                  fontWeight={700}
+                  color="#ffffff"
+                  enableHover={false}
+                  baseIntensity={0.16}
+                  fuzzRange={18}
+                  letterSpacing={4}
+                  fontSize="clamp(1.5rem, 6vw, 2.5rem)"
+                  className="pointer-events-none h-auto max-w-full"
+                >
                   {welcomeText}
-                </span>
+                </FuzzyText>
               </button>
             )}
           </div>
