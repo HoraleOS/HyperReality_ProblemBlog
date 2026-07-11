@@ -3,6 +3,7 @@ import { gsap } from '@motion/gsap';
 import './StaggeredMenu.css';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const COMPACT_HEADER_SCROLL_Y = 24;
 
 export interface StaggeredMenuItem {
   label: string;
@@ -344,7 +345,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.8);
+    const onScroll = () => setScrolled(window.scrollY > COMPACT_HEADER_SCROLL_Y);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
