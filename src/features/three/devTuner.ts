@@ -351,6 +351,15 @@ export function mountStatueTuner(): void {
   rowFreezeFix.append(freezeBtn, fixBaseBtn);
   body.append(rowFreezeFix);
 
+  const resetBaseBtn = document.createElement('button');
+  resetBaseBtn.type = 'button';
+  resetBaseBtn.textContent = 'Reset base (default)';
+  styleButton(resetBaseBtn);
+  resetBaseBtn.style.marginTop = '6px';
+  resetBaseBtn.style.width = '100%';
+  resetBaseBtn.style.background = 'rgba(255,170,60,0.16)';
+  body.append(resetBaseBtn);
+
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.textContent = 'Borrar todo';
@@ -581,6 +590,16 @@ export function mountStatueTuner(): void {
     rows.forEach((sync) => sync());
     commitSession();
     flash(fixBaseBtn, 'Base fijada ✓');
+  });
+
+  resetBaseBtn.addEventListener('click', () => {
+    base = { ...DEFAULT_BASE };
+    persistBase(base);
+    if (!frozen) setFrozen(true);
+    applySnapshot(base);
+    updateChrome();
+    commitSession();
+    flash(resetBaseBtn, 'Base reseteada ✓');
   });
 
   copyAllBtn.addEventListener('click', () => {
