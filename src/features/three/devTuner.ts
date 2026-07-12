@@ -36,6 +36,7 @@ const DISPLAY_STEP = 0.01;
 const CONTROLLER_FIELDS: Array<SliderField & { key: ControllerKey }> = [
   { key: 'rotationX', label: 'Inclinación (arriba/abajo)', range: FULL_ROTATION },
   { key: 'rotationY', label: 'Giro (izq/der)', range: FULL_ROTATION },
+  { key: 'spin', label: 'Giro propio (360°)', range: FULL_ROTATION },
   { key: 'rotationZ', label: 'Giro plano (rueda)', range: FULL_ROTATION },
   { key: 'camAzimuth', label: 'Órbita cámara (horiz.)', range: FULL_ROTATION },
   { key: 'camElevation', label: 'Altura cámara', range: Math.PI / 2 },
@@ -67,6 +68,7 @@ const DEFAULT_BASE: Snapshot = {
   rotationX: 0,
   rotationY: 0,
   rotationZ: 0,
+  spin: 0,
   camAzimuth: 0,
   camElevation: 0,
   camDistance: 7.2,
@@ -168,6 +170,7 @@ export function mountStatueTuner(): void {
   if (savedPos) {
     panel.style.left = `${savedPos.x}px`;
     panel.style.top = `${savedPos.y}px`;
+    if (typeof savedPos.w === 'number') panel.style.width = `${savedPos.w}px`;
   }
 
   let dragging = false;
@@ -195,7 +198,7 @@ export function mountStatueTuner(): void {
     dragging = false;
     header.releasePointerCapture(event.pointerId);
     refreshPanelBounds();
-    persistPos(panel.offsetLeft, panel.offsetTop);
+    persistPos(panel.offsetLeft, panel.offsetTop, panel.offsetWidth);
   });
 
   const slotsRow = document.createElement('div');
@@ -601,6 +604,16 @@ export function mountStatueTuner(): void {
   updateChrome();
   ready = true;
 
+  let lastWidth = panel.offsetWidth;
+  const widthObserver = new ResizeObserver(() => {
+    if (!ready) return;
+    const width = panel.offsetWidth;
+    if (Math.abs(width - lastWidth) < 1) return;
+    lastWidth = width;
+    persistPos(panel.offsetLeft, panel.offsetTop, width);
+  });
+  widthObserver.observe(panel);
+
   gsap.ticker.add(() => {
     applyGroupIdentity();
     if (previewTween) rows.forEach((sync) => sync());
@@ -616,6 +629,7 @@ function pickControllerFrame(frame: Snapshot): StatueControllerState {
     rotationX: frame.rotationX,
     rotationY: frame.rotationY,
     rotationZ: frame.rotationZ,
+    spin: frame.spin,
     camAzimuth: frame.camAzimuth,
     camElevation: frame.camElevation,
     camDistance: frame.camDistance,
@@ -677,7 +691,11 @@ function isSnapshot(value: unknown): value is Snapshot {
 }
 
 function withDefaults(snapshot: Snapshot): Snapshot {
-  return Number.isFinite(snapshot.rotationZ) ? snapshot : { ...snapshot, rotationZ: 0 };
+  return {
+    ...snapshot,
+    rotationZ: Number.isFinite(snapshot.rotationZ) ? snapshot.rotationZ : 0,
+    spin: Number.isFinite(snapshot.spin) ? snapshot.spin : 0,
+  };
 }
 
 function loadSession(): Session | null {
@@ -725,7 +743,7 @@ function persistBase(snapshot: Snapshot): void {
   }
 }
 
-function loadPos(): { x: number; y: number } | null {
+function loadPos(): { x: number; y: number; w?: number } | null {
   try {
     const raw = window.localStorage.getItem(POS_KEY);
     if (!raw) return null;
@@ -736,7 +754,7 @@ function loadPos(): { x: number; y: number } | null {
       typeof (parsed as { x: unknown }).x === 'number' &&
       typeof (parsed as { y: unknown }).y === 'number'
     ) {
-      return parsed as { x: number; y: number };
+      return parsed as { x: number; y: number; w?: number };
     }
   } catch {
     return null;
@@ -744,9 +762,9 @@ function loadPos(): { x: number; y: number } | null {
   return null;
 }
 
-function persistPos(x: number, y: number): void {
+function persistPos(x: number, y: number, w?: number): void {
   try {
-    window.localStorage.setItem(POS_KEY, JSON.stringify({ x, y }));
+    window.localStorage.setItem(POS_KEY, JSON.stringify({ x, y, w }));
   } catch {
     /* ignore */
   }

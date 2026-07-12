@@ -38,7 +38,8 @@ export function StatueModel() {
   useFrame(() => {
     if (!groupRef.current) return;
     groupRef.current.rotation.x = statueController.rotationX;
-    groupRef.current.rotation.y = BASE_ROTATION_Y + statueController.rotationY;
+    groupRef.current.rotation.y =
+      BASE_ROTATION_Y + statueController.rotationY + statueController.spin;
     groupRef.current.rotation.z = statueController.rotationZ;
     groupRef.current.position.set(statueController.offsetX, statueController.offsetY, 0);
     const scale = statueController.modelScale;
