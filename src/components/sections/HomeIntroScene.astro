@@ -743,7 +743,12 @@ const t = useTranslations(locale);
     window.addEventListener('hr:preloader-done', startIntroScene, { once: true });
   }
 
-  if (import.meta.env.DEV && !window.matchMedia('(max-width: 1279px)').matches) {
+  const ENABLE_DEV_TUNER = false;
+  if (
+    ENABLE_DEV_TUNER &&
+    import.meta.env.DEV &&
+    !window.matchMedia('(max-width: 1279px)').matches
+  ) {
     void import('@features/three/devTuner').then(({ mountStatueTuner }) => mountStatueTuner());
   }
 </script>
