@@ -27,7 +27,6 @@ const POS_KEY = 'hr-statue-tuner-pos';
 const SESSION_KEY = 'hr-statue-tuner-session';
 const BASE_KEY = 'hr-statue-tuner-base';
 const FULL_ROTATION = Math.PI * 2;
-const PREVIEW_DURATION = 6;
 
 const DISPLAY_MIN = -10;
 const DISPLAY_MAX = 10;
@@ -101,6 +100,16 @@ export function mountStatueTuner(): void {
   let ready = false;
   let collapsed = false;
   let previewTween: gsap.core.Timeline | null = null;
+  let scrollPreview = false;
+  const introTrack = document.querySelector<HTMLElement>('[data-intro-track]');
+
+  const getScrollProgress = () => {
+    if (!introTrack) return 0;
+    const trackTop = introTrack.getBoundingClientRect().top + window.scrollY;
+    const distance = introTrack.offsetHeight - window.innerHeight;
+    if (distance <= 0) return 0;
+    return clamp((window.scrollY - trackTop) / distance, 0, 1);
+  };
 
   const panel = document.createElement('div');
   panel.setAttribute('data-statue-tuner', '');
@@ -437,6 +446,7 @@ export function mountStatueTuner(): void {
     if (!previewTween) return;
     previewTween.kill();
     previewTween = null;
+    scrollPreview = false;
     previewBtn.textContent = 'Preview animación';
     previewBtn.style.background = 'rgba(15,63,255,0.32)';
     rows.forEach((sync) => sync());
@@ -451,6 +461,10 @@ export function mountStatueTuner(): void {
       flash(previewBtn, `Faltan tomas ${frames.length}/${SLOT_COUNT}`);
       return;
     }
+    if (!introTrack) {
+      flash(previewBtn, 'Sin track de scroll');
+      return;
+    }
 
     stopPreview();
     if (frozen) setFrozen(false);
@@ -462,40 +476,31 @@ export function mountStatueTuner(): void {
       y: firstFrame.glowY,
       scale: firstFrame.glowScale,
     };
-    const segment = PREVIEW_DURATION / (frames.length - 1);
-    previewBtn.textContent = 'Preview corriendo';
-    previewBtn.style.background = 'rgba(79,107,255,0.5)';
-    previewTween = gsap.timeline({
-      defaults: { ease: 'none' },
-      onComplete: () => {
-        previewTween = null;
-        previewBtn.textContent = 'Preview animación';
-        previewBtn.style.background = 'rgba(15,63,255,0.32)';
-        rows.forEach((sync) => sync());
-        commitSession();
-      },
-    });
+    previewTween = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 
     frames.slice(1).forEach((frame) => {
-      previewTween
-        ?.to(statueController, { ...pickControllerFrame(frame), duration: segment }, '>')
-        .to(
-          previewGlow,
-          {
-            x: frame.glowX,
-            y: frame.glowY,
-            scale: frame.glowScale,
-            duration: segment,
-            onUpdate: () => {
-              glowState.x = previewGlow.x;
-              glowState.y = previewGlow.y;
-              glowState.scale = previewGlow.scale;
-              applyGlow();
-            },
+      previewTween?.to(statueController, { ...pickControllerFrame(frame), duration: 1 }, '>').to(
+        previewGlow,
+        {
+          x: frame.glowX,
+          y: frame.glowY,
+          scale: frame.glowScale,
+          duration: 1,
+          onUpdate: () => {
+            glowState.x = previewGlow.x;
+            glowState.y = previewGlow.y;
+            glowState.scale = previewGlow.scale;
+            applyGlow();
           },
-          '<',
-        );
+        },
+        '<',
+      );
     });
+
+    scrollPreview = true;
+    previewTween.progress(getScrollProgress());
+    previewBtn.textContent = 'Preview scroll ✓';
+    previewBtn.style.background = 'rgba(79,107,255,0.5)';
   };
 
   const renderSlots = () => {
@@ -635,9 +640,14 @@ export function mountStatueTuner(): void {
 
   gsap.ticker.add(() => {
     applyGroupIdentity();
-    if (previewTween) rows.forEach((sync) => sync());
-    else if (frozen && held) applyController(held);
-    else rows.forEach((sync) => sync());
+    if (scrollPreview && previewTween) {
+      previewTween.progress(getScrollProgress());
+      rows.forEach((sync) => sync());
+    } else if (frozen && held) {
+      applyController(held);
+    } else {
+      rows.forEach((sync) => sync());
+    }
     applyFigure();
     applyGlow();
   });
