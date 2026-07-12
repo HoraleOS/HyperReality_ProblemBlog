@@ -52,7 +52,7 @@ const FIGURE_FIELDS: Array<SliderField & { key: ControllerKey }> = [
 const ALL_CONTROLLER_FIELDS = [...CONTROLLER_FIELDS, ...FIGURE_FIELDS];
 
 const GLOW_FIELDS: Array<SliderField & { key: OffsetKey }> = [
-  { key: 'x', label: 'Glow · X pantalla', range: 50 },
+  { key: 'x', label: 'Glow · X pantalla', range: 150 },
   { key: 'y', label: 'Glow · Y', range: 120 },
   { key: 'scale', label: 'Glow · Tamaño', range: 0.7 },
 ];
@@ -376,7 +376,7 @@ export function mountStatueTuner(): void {
 
   const applySnapshot = (snap: Snapshot) => {
     applyController(snap);
-    glowState.x = normalizeGlowX(snap.glowX);
+    glowState.x = snap.glowX;
     glowState.y = snap.glowY;
     glowState.scale = snap.glowScale;
     applyFigure();
@@ -446,7 +446,7 @@ export function mountStatueTuner(): void {
     const firstFrame = frames[0];
     applySnapshot(firstFrame);
     const previewGlow = {
-      x: normalizeGlowX(firstFrame.glowX),
+      x: firstFrame.glowX,
       y: firstFrame.glowY,
       scale: firstFrame.glowScale,
     };
@@ -470,7 +470,7 @@ export function mountStatueTuner(): void {
         .to(
           previewGlow,
           {
-            x: normalizeGlowX(frame.glowX),
+            x: frame.glowX,
             y: frame.glowY,
             scale: frame.glowScale,
             duration: segment,
@@ -754,11 +754,6 @@ function persistPos(x: number, y: number): void {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-function normalizeGlowX(value: number): number {
-  if (value >= 0 && value <= 100) return value;
-  return clamp(25 + value * 0.25, 0, 100);
 }
 
 function flash(button: HTMLButtonElement, text: string): void {
