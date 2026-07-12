@@ -640,16 +640,17 @@ export function mountStatueTuner(): void {
 
   gsap.ticker.add(() => {
     applyGroupIdentity();
+    applyFigure();
     if (scrollPreview && previewTween) {
       previewTween.progress(getScrollProgress());
       rows.forEach((sync) => sync());
+      applyGlow();
     } else if (frozen && held) {
       applyController(held);
+      applyGlow();
     } else {
       rows.forEach((sync) => sync());
     }
-    applyFigure();
-    applyGlow();
   });
 }
 
