@@ -37,10 +37,10 @@ export default function StatueScene() {
       camera={{ fov: 32, position: [0, 0.4, 5.5] }}
       style={{
         position: 'absolute',
-        top: '-30%',
+        top: 'calc(50% - 40vw)',
         left: '-100%',
         width: '300%',
-        height: '160%',
+        height: '80vw',
         pointerEvents: 'none',
       }}
     >
