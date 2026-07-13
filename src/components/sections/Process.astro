@@ -1,0 +1,65 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<section
+  id="proceso"
+  data-nav-section
+  data-nav-label={t.navigation.process}
+  data-nav-aria-label={t.navigation.process}
+  aria-label={`${t.process.title1} ${t.process.title2}`}
+  data-section-placeholder
+>
+  <div data-section-inner>
+    <p data-section-label>{t.process.label}</p>
+    <h2 data-section-title>
+      {t.process.title1}
+      <span>{t.process.title2}</span>
+    </h2>
+  </div>
+</section>
+
+<style>
+  [data-section-placeholder] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(38rem, 80vh, 60rem);
+    padding: clamp(4rem, 12vw, 8rem) clamp(1.25rem, 6vw, 4rem);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  [data-section-inner] {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  [data-section-label] {
+    margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
+    color: var(--color-primary);
+    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  [data-section-title] {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 0.95;
+    font-size: clamp(2.5rem, 10vw, 6rem);
+    text-transform: uppercase;
+  }
+
+  [data-section-title] span {
+    color: var(--color-primary);
+  }
+</style>

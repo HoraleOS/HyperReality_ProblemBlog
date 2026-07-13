@@ -13,6 +13,8 @@ export const en: TranslationSchema = {
     problem: 'The Problem',
     products: 'Products',
     portfolio: 'Portfolio',
+    process: 'Process',
+    blog: 'Blog',
     contact: 'Contact',
   },
   hero: {
@@ -53,6 +55,26 @@ export const en: TranslationSchema = {
     title1: 'OUR',
     title2: 'SOLUTIONS.',
     dragHint: 'Drag or click',
+  },
+  process: {
+    label: 'Process',
+    title1: 'OUR',
+    title2: 'PROCESS.',
+  },
+  blog: {
+    label: 'Blog',
+    title1: 'FROM THE',
+    title2: 'BLOG.',
+    placeholder: 'Section coming soon.',
+  },
+  contact: {
+    label: 'Contact',
+    title1: "LET'S TALK ABOUT",
+    title2: 'YOUR PROJECT.',
+  },
+  footer: {
+    tagline: 'We amplify the interactions between consumers and brands.',
+    rights: 'All rights reserved.',
   },
   highlights: {
     titleLead: 'Customer',

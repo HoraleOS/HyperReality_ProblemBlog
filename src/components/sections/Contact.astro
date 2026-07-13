@@ -1,0 +1,65 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<section
+  id="contacto"
+  data-nav-section
+  data-nav-label={t.navigation.contact}
+  data-nav-aria-label={t.navigation.contact}
+  aria-label={`${t.contact.title1} ${t.contact.title2}`}
+  data-contact-placeholder
+>
+  <div data-contact-inner>
+    <p data-contact-label>{t.contact.label}</p>
+    <h2 data-contact-title>
+      {t.contact.title1}
+      <span>{t.contact.title2}</span>
+    </h2>
+  </div>
+</section>
+
+<style>
+  [data-contact-placeholder] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(38rem, 80vh, 60rem);
+    padding: clamp(4rem, 12vw, 8rem) clamp(1.25rem, 6vw, 4rem);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  [data-contact-inner] {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  [data-contact-label] {
+    margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
+    color: var(--color-primary);
+    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  [data-contact-title] {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 0.95;
+    font-size: clamp(2.5rem, 10vw, 6rem);
+    text-transform: uppercase;
+  }
+
+  [data-contact-title] span {
+    color: var(--color-primary);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<section
+  id="blog"
+  data-nav-section
+  data-nav-label={t.navigation.blog}
+  data-nav-aria-label={t.navigation.blog}
+  aria-label={`${t.blog.title1} ${t.blog.title2}`}
+  data-blog-placeholder
+>
+  <div data-blog-inner>
+    <p data-blog-label>{t.blog.label}</p>
+    <h2 data-blog-title>
+      {t.blog.title1}
+      <span>{t.blog.title2}</span>
+    </h2>
+    <p data-blog-note>{t.blog.placeholder}</p>
+  </div>
+</section>
+
+<style>
+  [data-blog-placeholder] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(38rem, 80vh, 60rem);
+    padding: clamp(4rem, 12vw, 8rem) clamp(1.25rem, 6vw, 4rem);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  [data-blog-inner] {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  [data-blog-label] {
+    margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
+    color: var(--color-primary);
+    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  [data-blog-title] {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 0.95;
+    font-size: clamp(2.5rem, 10vw, 6rem);
+    text-transform: uppercase;
+  }
+
+  [data-blog-title] span {
+    color: var(--color-primary);
+  }
+
+  [data-blog-note] {
+    margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+    color: var(--color-muted-foreground);
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    letter-spacing: 0.04em;
+  }
+</style>

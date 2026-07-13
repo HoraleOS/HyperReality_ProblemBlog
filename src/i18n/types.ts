@@ -11,6 +11,8 @@ export interface TranslationSchema {
     problem: string;
     products: string;
     portfolio: string;
+    process: string;
+    blog: string;
     contact: string;
   };
   hero: {
@@ -49,6 +51,26 @@ export interface TranslationSchema {
     title1: string;
     title2: string;
     dragHint: string;
+  };
+  process: {
+    label: string;
+    title1: string;
+    title2: string;
+  };
+  blog: {
+    label: string;
+    title1: string;
+    title2: string;
+    placeholder: string;
+  };
+  contact: {
+    label: string;
+    title1: string;
+    title2: string;
+  };
+  footer: {
+    tagline: string;
+    rights: string;
   };
   highlights: {
     titleLead: string;
