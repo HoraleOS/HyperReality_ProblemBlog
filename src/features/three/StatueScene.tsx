@@ -1,8 +1,11 @@
-import { Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { StatueModel } from './StatueModel';
 import { checkWebGLSupport } from './config';
 import { statueController } from './statueController';
+
+const StatueModel = lazy(() =>
+  import('./StatueModel').then((module) => ({ default: module.StatueModel })),
+);
 
 function CameraRig() {
   const camera = useThree((state) => state.camera);
@@ -23,12 +26,19 @@ function CameraRig() {
 
 export default function StatueScene() {
   const [supported, setSupported] = useState(true);
+  const [desktop, setDesktop] = useState(false);
 
   useEffect(() => {
     if (!checkWebGLSupport()) setSupported(false);
+    const media = window.matchMedia('(min-width: 1280px)');
+    const updateDesktop = () => setDesktop(media.matches);
+    updateDesktop();
+    media.addEventListener('change', updateDesktop);
+
+    return () => media.removeEventListener('change', updateDesktop);
   }, []);
 
-  if (!supported) return null;
+  if (!supported || !desktop) return null;
 
   return (
     <Canvas

@@ -65,6 +65,17 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
             '/en' + (window.location.pathname === '/' ? '' : window.location.pathname),
           );
         }
+
+        const markDomContentLoaded = function () {
+          document.documentElement.dataset.domContentLoaded = 'true';
+          window.dispatchEvent(new CustomEvent('hr:dom-content-loaded'));
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', markDomContentLoaded, { once: true });
+        } else {
+          markDomContentLoaded();
+        }
       })();
     </script>
   </head>

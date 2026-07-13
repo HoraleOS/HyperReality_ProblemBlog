@@ -27,10 +27,6 @@ export function StatueModel() {
     fitRef.current.scale.setScalar(scale);
     fitRef.current.position.set(-center.x * scale, -box.min.y * scale + FLOOR_Y, -center.z * scale);
 
-    document
-      .querySelector<HTMLElement>('[data-statue-fallback]')
-      ?.style.setProperty('display', 'none');
-
     document.documentElement.dataset.statueReady = 'true';
     window.dispatchEvent(new CustomEvent('hr:statue-ready'));
   }, [scene]);
@@ -54,5 +50,3 @@ export function StatueModel() {
     </group>
   );
 }
-
-useGLTF.preload(MODEL_URL);

@@ -16,14 +16,14 @@ const icons = [
 ];
 
 const stepPositions = [
-  { x: 50, y: 7, side: 'right' },
-  { x: 50, y: 23, side: 'right' },
-  { x: 50, y: 39, side: 'right' },
-  { x: 50, y: 55, side: 'right' },
-  { x: 50, y: 59, side: 'left' },
-  { x: 50, y: 72, side: 'left' },
-  { x: 50, y: 85, side: 'left' },
-  { x: 50, y: 98, side: 'left' },
+  { x: 58, y: 7, side: 'right' },
+  { x: 58, y: 23, side: 'right' },
+  { x: 58, y: 39, side: 'right' },
+  { x: 58, y: 55, side: 'right' },
+  { x: 58, y: 59, side: 'left' },
+  { x: 58, y: 72, side: 'left' },
+  { x: 58, y: 85, side: 'left' },
+  { x: 58, y: 98, side: 'left' },
 ];
 
 const steps = t.process.steps.map((step, index) => ({
@@ -31,6 +31,23 @@ const steps = t.process.steps.map((step, index) => ({
   icon: icons[index],
   position: stepPositions[index],
 }));
+
+const splitWords = (text: string) => text.split(/\s+/).filter(Boolean);
+const splitLines = (text: string, targetLines = 3) => {
+  const words = splitWords(text);
+  const wordsPerLine = Math.ceil(words.length / targetLines);
+
+  return Array.from({ length: Math.ceil(words.length / wordsPerLine) }, (_, index) =>
+    words.slice(index * wordsPerLine, index * wordsPerLine + wordsPerLine).join(' '),
+  );
+};
+
+const title1Words = splitWords(t.process.title1);
+const title2Words = splitWords(t.process.title2);
+const introLines = splitLines(t.process.intro);
+const title2FirstLine = title2Words.slice(0, Math.min(3, title2Words.length));
+const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
+const titleLastPunctuation = locale === 'en' ? '.' : '';
 ---
 
 <section
@@ -70,25 +87,32 @@ const steps = t.process.steps.map((step, index) => ({
         <span data-comet-tail></span>
         <span data-comet-core></span>
       </div>
-      {
-        steps.map((step, index) => (
-          <span
-            data-process-node
-            data-step-index={index}
-            style={`--node-x:${step.position.x}%;--node-y:${step.position.y}%;`}
-          />
-        ))
-      }
     </div>
 
     <div data-process-content>
       <header data-process-header>
         <p data-process-label>{t.process.label}</p>
         <h2 data-process-title>
-          {t.process.title1}
-          <span>{t.process.title2}</span>
+          <span data-process-title-line>
+            {title1Words.map((word) => <span data-process-title-word>{word}</span>)}
+          </span>
+          <span data-process-title-line data-process-title-accent>
+            {title2FirstLine.map((word) => <span data-process-title-word>{word}</span>)}
+          </span>
+          <span data-process-title-line data-process-title-accent data-process-title-last-line>
+            {title2SecondLine.map((word) => <span data-process-title-word>{word}</span>)}
+            {
+              titleLastPunctuation && (
+                <span data-process-title-word data-process-title-punctuation>
+                  {titleLastPunctuation}
+                </span>
+              )
+            }
+          </span>
         </h2>
-        <p data-process-intro>{t.process.intro}</p>
+        <p data-process-intro>
+          {introLines.map((line) => <span data-process-intro-line>{line}</span>)}
+        </p>
         <div data-process-insight>
           <span aria-hidden="true"></span>
           <p>{t.process.insight}</p>
@@ -157,6 +181,37 @@ const steps = t.process.steps.map((step, index) => ({
     scroll-margin-top: clamp(5rem, 8vw, 7rem);
   }
 
+  [data-process-section]::before,
+  [data-process-section]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: clamp(5rem, 12vw, 9rem);
+    pointer-events: none;
+  }
+
+  [data-process-section]::before {
+    top: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-background) 100%, transparent),
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent
+    );
+  }
+
+  [data-process-section]::after {
+    bottom: 0;
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-background) 100%, transparent),
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent
+    );
+  }
+
   [data-process-stage] {
     position: relative;
     width: min(100%, 88rem);
@@ -204,9 +259,22 @@ const steps = t.process.steps.map((step, index) => ({
     text-transform: uppercase;
   }
 
-  [data-process-title] span {
+  [data-process-title-line] {
     display: block;
+  }
+
+  [data-process-title-punctuation] {
+    display: inline-block;
+  }
+
+  [data-process-title-accent] {
     color: var(--color-primary);
+  }
+
+  [data-process-title-word] {
+    display: inline-block;
+    margin-right: 0.18em;
+    will-change: opacity, transform, filter;
   }
 
   [data-process-intro] {
@@ -215,6 +283,11 @@ const steps = t.process.steps.map((step, index) => ({
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
     font-size: clamp(0.98rem, 2.5vw, 1.08rem);
     line-height: 1.55;
+  }
+
+  [data-process-intro-line] {
+    display: block;
+    will-change: opacity, transform, filter;
   }
 
   [data-process-insight] {
@@ -273,24 +346,24 @@ const steps = t.process.steps.map((step, index) => ({
   }
 
   [data-process-path-base] {
-    stroke: color-mix(in srgb, var(--color-primary) 38%, transparent);
+    stroke: color-mix(in srgb, var(--color-primary) 10%, transparent);
     stroke-width: 1;
-    stroke-dasharray: 2 12;
-    opacity: 0.44;
+    stroke-dasharray: none;
+    opacity: 0.1;
   }
 
   [data-process-path-energy] {
     stroke: url('#process-trail-gradient');
-    stroke-width: 3.2;
+    stroke-width: 2;
     filter: url('#process-comet-glow');
-    opacity: 0.74;
+    opacity: 0.08;
   }
 
   [data-process-path-spark] {
     stroke: rgba(255, 255, 255, 0.9);
     stroke-width: 0.85;
     stroke-dasharray: 1 18;
-    opacity: 0.45;
+    opacity: 0;
   }
 
   [data-process-comet] {
@@ -404,89 +477,6 @@ const steps = t.process.steps.map((step, index) => ({
     opacity: 0.9;
     transform: translateY(-50%) scaleX(calc(0.88 + var(--comet-heat) * 0.22));
     transform-origin: 100% 50%;
-  }
-
-  [data-process-node] {
-    position: absolute;
-    left: var(--node-x);
-    top: var(--node-y);
-    width: clamp(1.05rem, 1.8vw, 1.45rem);
-    height: clamp(1.05rem, 1.8vw, 1.45rem);
-    border: 1px solid color-mix(in srgb, var(--color-primary) 62%, white);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.82), transparent 12%),
-      radial-gradient(circle at 58% 62%, rgba(15, 63, 255, 0.78), transparent 20%),
-      radial-gradient(circle at 45% 48%, #07133d 0 42%, #010617 74%);
-    box-shadow:
-      inset -4px -5px 10px rgba(0, 0, 0, 0.8),
-      inset 3px 3px 8px rgba(95, 178, 255, 0.34),
-      0 0 0 8px color-mix(in srgb, var(--color-primary) 10%, transparent),
-      0 0 22px color-mix(in srgb, var(--color-primary) 36%, transparent);
-    opacity: 0.7;
-    transform: translate(-50%, -50%) scale(0.82);
-    transition:
-      opacity 0.28s ease,
-      transform 0.28s ease,
-      box-shadow 0.28s ease;
-  }
-
-  [data-process-node]::before,
-  [data-process-node]::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    opacity: 0;
-    transition:
-      opacity 0.26s ease,
-      transform 0.32s ease;
-  }
-
-  [data-process-node]::before {
-    inset: 17%;
-    border-radius: 42% 58% 48% 52%;
-    border-top: 1px solid rgba(255, 255, 255, 0.62);
-    border-left: 1px solid rgba(15, 63, 255, 0.75);
-    transform: rotate(26deg) scale(0.5);
-  }
-
-  [data-process-node]::after {
-    left: 50%;
-    top: 50%;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow:
-      -18px -8px 0 rgba(102, 188, 255, 0.95),
-      16px -11px 0 rgba(15, 63, 255, 0.95),
-      -12px 16px 0 rgba(255, 255, 255, 0.75),
-      20px 13px 0 rgba(70, 158, 255, 0.8);
-    transform: translate(-50%, -50%) scale(0.2);
-  }
-
-  [data-process-node].is-active {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.18);
-    box-shadow:
-      inset -5px -6px 10px rgba(0, 0, 0, 0.86),
-      inset 4px 3px 9px rgba(255, 255, 255, 0.36),
-      0 0 0 11px color-mix(in srgb, var(--color-primary) 22%, transparent),
-      0 0 42px color-mix(in srgb, var(--color-primary) 88%, transparent),
-      0 0 90px rgba(92, 183, 255, 0.34);
-  }
-
-  [data-process-node].is-active::before,
-  [data-process-node].is-active::after {
-    opacity: 1;
-  }
-
-  [data-process-node].is-active::before {
-    transform: rotate(26deg) scale(1);
-  }
-
-  [data-process-node].is-active::after {
-    transform: translate(-50%, -50%) scale(1);
   }
 
   [data-process-steps] {
@@ -650,13 +640,14 @@ const steps = t.process.steps.map((step, index) => ({
 
   @media (min-width: 1180px) {
     [data-process-section] {
-      min-height: 360vh;
+      min-height: 560vh;
       padding: 0 clamp(1.5rem, 4vw, 4rem);
     }
 
     [data-process-stage] {
       position: sticky;
       top: 0;
+      width: min(100%, 96rem);
       height: 100vh;
       min-height: 820px;
       display: grid;
@@ -665,12 +656,12 @@ const steps = t.process.steps.map((step, index) => ({
 
     [data-process-cosmos] {
       display: block;
-      inset: clamp(3.6rem, 6vh, 5rem) 29% clamp(3.6rem, 6vh, 5rem);
+      inset: clamp(3.6rem, 6vh, 5rem) 21% clamp(3.6rem, 6vh, 5rem) 37%;
     }
 
     [data-process-content] {
       min-height: min(88vh, 860px);
-      grid-template-columns: minmax(18rem, 0.75fr) minmax(23rem, 1fr) minmax(18rem, 0.75fr);
+      grid-template-columns: minmax(20rem, 0.7fr) minmax(24rem, 1fr) minmax(20rem, 0.8fr);
       gap: clamp(1.5rem, 3vw, 3rem);
       align-items: stretch;
     }
@@ -680,6 +671,8 @@ const steps = t.process.steps.map((step, index) => ({
       grid-column: 1;
       align-self: start;
       padding-top: clamp(2.4rem, 7vh, 4rem);
+      margin-left: clamp(-1.5rem, -1.8vw, -0.5rem);
+      max-width: 33rem;
       opacity: 1;
       transform: translateY(0);
       transition:
@@ -688,7 +681,11 @@ const steps = t.process.steps.map((step, index) => ({
     }
 
     [data-process-title] {
-      font-size: clamp(3rem, 4.5vw, 5.2rem);
+      font-size: clamp(3.1rem, 4.35vw, 5rem);
+    }
+
+    [data-process-title-line] {
+      white-space: nowrap;
     }
 
     [data-process-steps] {
@@ -720,12 +717,27 @@ const steps = t.process.steps.map((step, index) => ({
     }
 
     [data-process-section].is-animated [data-process-header] {
-      opacity: 0;
-      transform: translateY(2rem);
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    [data-process-section].is-animated [data-process-header].is-active {
+    [data-process-section].is-animated [data-process-title-word],
+    [data-process-section].is-animated [data-process-intro-line],
+    [data-process-section].is-animated [data-process-insight] {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(1.25rem);
+      transition:
+        opacity 0.34s ease,
+        filter 0.34s ease,
+        transform 0.34s ease;
+    }
+
+    [data-process-section].is-animated [data-process-title-word].is-active,
+    [data-process-section].is-animated [data-process-intro-line].is-active,
+    [data-process-section].is-animated [data-process-insight].is-active {
       opacity: 1;
+      filter: blur(0);
       transform: translateY(0);
     }
 
@@ -749,11 +761,11 @@ const steps = t.process.steps.map((step, index) => ({
     }
 
     [data-process-step][data-step-side='right'] {
-      left: calc(var(--step-x) + clamp(2.8rem, 4.4vw, 4.7rem));
+      left: calc(var(--step-x) + clamp(2.2rem, 3.6vw, 4.2rem));
     }
 
     [data-process-step][data-step-side='left'] {
-      right: calc(100% - var(--step-x) + clamp(2.8rem, 4.4vw, 4.7rem));
+      right: calc(100% - var(--step-x) + clamp(2.2rem, 3.6vw, 4.2rem));
     }
 
     [data-process-step][data-step-index='0'],
@@ -957,8 +969,14 @@ const steps = t.process.steps.map((step, index) => ({
     const spark = section.querySelector<SVGPathElement>('[data-process-path-spark]');
     const comet = section.querySelector<HTMLElement>('[data-process-comet]');
     const header = section.querySelector<HTMLElement>('[data-process-header]');
+    const titleWords = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-process-title-word]'),
+    );
+    const introLines = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-process-intro-line]'),
+    );
+    const insight = section.querySelector<HTMLElement>('[data-process-insight]');
     const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-process-step]'));
-    const nodes = Array.from(section.querySelectorAll<HTMLElement>('[data-process-node]'));
     const techCard = section.querySelector<HTMLElement>('[data-process-tech-card]');
 
     if (!path || !spark || !comet || steps.length === 0) return;
@@ -970,8 +988,10 @@ const steps = t.process.steps.map((step, index) => ({
     mm.add('(min-width: 1180px)', () => {
       if (reduced) {
         header?.classList.add('is-active');
+        titleWords.forEach((word) => word.classList.add('is-active'));
+        introLines.forEach((line) => line.classList.add('is-active'));
+        insight?.classList.add('is-active');
         steps.forEach((step) => step.classList.add('is-active'));
-        nodes.forEach((node) => node.classList.add('is-active'));
         techCard?.classList.add('is-active');
         return;
       }
@@ -981,7 +1001,13 @@ const steps = t.process.steps.map((step, index) => ({
       const pathLength = path.getTotalLength();
       const viewBoxWidth = 560;
       const viewBoxHeight = 960;
-      const thresholds = steps.map((_, index) => index / Math.max(1, steps.length - 1));
+      const cometStart = 0.2;
+      const cometEnd = 0.98;
+      const stepStart = 0.24;
+      const stepEnd = 0.96;
+      const thresholds = steps.map(
+        (_, index) => stepStart + (index / Math.max(1, steps.length - 1)) * (stepEnd - stepStart),
+      );
 
       gsap.set([path, spark], {
         strokeDasharray: pathLength,
@@ -991,7 +1017,12 @@ const steps = t.process.steps.map((step, index) => ({
 
       const setProgress = (progress: number) => {
         const clamped = gsap.utils.clamp(0, 1, progress);
-        const length = clamped * pathLength;
+        const cometProgress = gsap.utils.clamp(
+          0,
+          1,
+          (clamped - cometStart) / (cometEnd - cometStart),
+        );
+        const length = cometProgress * pathLength;
         const point = path.getPointAtLength(length);
         const nextPoint = path.getPointAtLength(Math.min(pathLength, length + 2));
         const angle = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) * (180 / Math.PI);
@@ -1002,19 +1033,26 @@ const steps = t.process.steps.map((step, index) => ({
           left: `${(point.x / viewBoxWidth) * 100}%`,
           top: `${(point.y / viewBoxHeight) * 100}%`,
           rotate: angle,
-          scale: 0.92 + Math.sin(clamped * Math.PI) * 0.18,
-          '--comet-heat': 0.92 + Math.abs(Math.sin(clamped * Math.PI * 9)) * 0.32,
+          opacity: clamped >= cometStart - 0.02 ? 1 : 0,
+          scale: 0.92 + Math.sin(cometProgress * Math.PI) * 0.18,
+          '--comet-heat': 0.92 + Math.abs(Math.sin(cometProgress * Math.PI * 9)) * 0.32,
         });
 
         header?.classList.toggle('is-active', clamped > 0.015);
+        titleWords.forEach((word, index) => {
+          word.classList.toggle('is-active', clamped >= 0.025 + index * 0.015);
+        });
+        introLines.forEach((line, index) => {
+          line.classList.toggle('is-active', clamped >= 0.155 + index * 0.048);
+        });
+        insight?.classList.toggle('is-active', clamped >= 0.29);
 
         thresholds.forEach((threshold, index) => {
-          const impacted = clamped >= threshold - 0.035;
+          const impacted = clamped >= threshold - 0.018;
           steps[index]?.classList.toggle('is-active', impacted);
-          nodes[index]?.classList.toggle('is-active', impacted);
         });
 
-        techCard?.classList.toggle('is-active', clamped > 0.62);
+        techCard?.classList.toggle('is-active', clamped > 0.74);
       };
 
       setProgress(0);
@@ -1038,6 +1076,48 @@ const steps = t.process.steps.map((step, index) => ({
 
     mm.add('(max-width: 1179px)', () => {
       if (reduced) return;
+
+      const headerReveal = header
+        ? gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: header,
+                start: 'top 84%',
+                toggleActions: 'play none none reverse',
+              },
+            })
+            .from(titleWords, {
+              opacity: 0,
+              y: 20,
+              filter: 'blur(8px)',
+              duration: 0.34,
+              stagger: 0.035,
+              ease: 'power3.out',
+            })
+            .from(
+              introLines,
+              {
+                opacity: 0,
+                y: 18,
+                filter: 'blur(7px)',
+                duration: 0.32,
+                stagger: 0.06,
+                ease: 'power3.out',
+              },
+              '-=0.16',
+            )
+            .from(
+              insight,
+              {
+                opacity: 0,
+                y: 22,
+                filter: 'blur(8px)',
+                duration: 0.38,
+                ease: 'power3.out',
+              },
+              '-=0.08',
+            )
+        : null;
 
       const reveals = steps.map((step) =>
         gsap.from(step, {
@@ -1068,6 +1148,7 @@ const steps = t.process.steps.map((step, index) => ({
         : null;
 
       return () => {
+        headerReveal?.kill();
         reveals.forEach((reveal) => reveal.kill());
         techReveal?.kill();
       };

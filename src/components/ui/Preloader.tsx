@@ -38,7 +38,10 @@ export default function Preloader() {
   useEffect(() => {
     if (phase !== 'counting') return;
 
-    let loaded = document.readyState === 'complete';
+    let domContentLoaded =
+      document.readyState === 'interactive' ||
+      document.readyState === 'complete' ||
+      document.documentElement.dataset.domContentLoaded === 'true';
     let statueReady =
       !window.matchMedia('(min-width: 1280px)').matches ||
       document.documentElement.dataset.statueReady === 'true';
@@ -46,8 +49,9 @@ export default function Preloader() {
     const startedAt = performance.now();
     const minimumDuration = 3800;
 
-    const onLoad = () => {
-      loaded = true;
+    const onDomContentLoaded = () => {
+      domContentLoaded = true;
+      document.documentElement.dataset.domContentLoaded = 'true';
     };
     const onStatueReady = () => {
       statueReady = true;
@@ -55,14 +59,15 @@ export default function Preloader() {
     const fallbackReady = window.setTimeout(() => {
       statueReady = true;
     }, 6500);
-    window.addEventListener('load', onLoad, { once: true });
+    window.addEventListener('hr:dom-content-loaded', onDomContentLoaded, { once: true });
+    document.addEventListener('DOMContentLoaded', onDomContentLoaded, { once: true });
     window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
 
     const tick = (now: number) => {
       const elapsed = now - startedAt;
       const baseProgress = Math.min(elapsed / minimumDuration, 1);
       const easedProgress = 1 - Math.pow(1 - baseProgress, 2.2);
-      const canComplete = loaded && statueReady;
+      const canComplete = domContentLoaded && statueReady;
       const maxAllowed = canComplete ? 100 : 88;
       const nextCount = Math.min(Math.floor(easedProgress * 100), maxAllowed);
 
@@ -81,7 +86,8 @@ export default function Preloader() {
     return () => {
       window.clearTimeout(fallbackReady);
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('load', onLoad);
+      window.removeEventListener('hr:dom-content-loaded', onDomContentLoaded);
+      document.removeEventListener('DOMContentLoaded', onDomContentLoaded);
       window.removeEventListener('hr:statue-ready', onStatueReady);
     };
   }, [phase]);

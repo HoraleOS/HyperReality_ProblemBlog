@@ -51,16 +51,7 @@ const t = useTranslations(locale);
           role="img"
           aria-label={t.about.imageAlt}
         >
-          <img
-            src="/images/hero-statue-3d.png"
-            alt=""
-            data-statue-fallback
-            aria-hidden="true"
-            class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-h-[92vh] select-none object-contain object-bottom"
-            loading="eager"
-            fetchpriority="high"
-          />
-          <StatueScene client:visible />
+          <StatueScene client:load />
         </div>
       </div>
 
@@ -79,27 +70,9 @@ const t = useTranslations(locale);
   <div data-intro-mobile class="xl:hidden">
     <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
       <div
-        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background pt-16 landscape:flex-row landscape:gap-4 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
       >
-        <div
-          class="relative flex h-[min(28vh,45vw)] shrink-0 items-end justify-center landscape:h-[78vh] landscape:min-w-0 landscape:flex-1"
-        >
-          <div
-            class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(11rem,42vw,20rem)] w-[clamp(11rem,42vw,20rem)] -translate-x-1/2 -translate-y-1/2 landscape:h-[clamp(13rem,46vh,24rem)] landscape:w-[clamp(13rem,46vh,24rem)]"
-            aria-hidden="true"
-            style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.58) 0%, rgba(15,63,255,0.28) 30%, rgba(15,63,255,0.10) 60%, transparent 80%); filter: blur(64px);"
-          >
-          </div>
-          <img
-            src="/images/hero-statue-3d.png"
-            alt={t.hero.subtitle}
-            data-mobile-hero-fig
-            class="relative h-full w-auto max-w-full select-none object-contain object-bottom"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="w-full landscape:min-w-0 landscape:flex-1">
+        <div class="w-full">
           <Hero variant="mobile" />
         </div>
 
@@ -114,28 +87,9 @@ const t = useTranslations(locale);
 
     <div data-mobile-about-track class="relative min-h-[185vh]" aria-label={t.about.label}>
       <div
-        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-background pt-16 landscape:flex-row landscape:items-center landscape:gap-3 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
       >
-        <div
-          class="relative flex h-[min(28vh,45vw)] shrink-0 items-end justify-center landscape:order-2 landscape:h-[78vh] landscape:min-w-0 landscape:flex-1"
-        >
-          <div
-            class="pointer-events-none absolute left-1/2 top-[54%] h-[clamp(11rem,42vw,20rem)] w-[clamp(11rem,42vw,20rem)] -translate-x-1/2 -translate-y-1/2 landscape:top-1/2 landscape:h-[clamp(13rem,46vh,24rem)] landscape:w-[clamp(13rem,46vh,24rem)]"
-            aria-hidden="true"
-            style="background: radial-gradient(ellipse at 50% 50%, rgba(15,63,255,0.5) 0%, rgba(15,63,255,0.24) 30%, rgba(15,63,255,0.09) 60%, transparent 80%); filter: blur(60px);"
-          >
-          </div>
-          <img
-            src="/images/hero-statue-3d.png"
-            alt={t.about.imageAlt}
-            data-mobile-about-fig
-            class="relative h-full w-auto max-w-full select-none object-contain object-bottom"
-            style="transform:scaleX(-1)"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div class="w-full landscape:order-1 landscape:min-w-0 landscape:flex-1">
+        <div class="w-full">
           <About variant="mobile" />
         </div>
       </div>
@@ -585,18 +539,14 @@ const t = useTranslations(locale);
     const heroPanel = mobile.querySelector<HTMLElement>('[data-hero-panel]');
     const heroLines = heroPanel?.querySelectorAll<HTMLElement>('[data-hero-line]');
     const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
-    const heroFig = mobile.querySelector<HTMLElement>('[data-mobile-hero-fig]');
     const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');
     const aboutElements = aboutPanel?.querySelectorAll<HTMLElement>(
       '[data-about-label], [data-about-title], [data-about-p1], [data-about-p2], [data-about-icon-item]',
     );
-    const aboutFig = mobile.querySelector<HTMLElement>('[data-mobile-about-fig]');
 
     if (heroLines) gsap.set(heroLines, { opacity: 0, y: 42 });
     if (heroCta) gsap.set(heroCta, { opacity: 0, y: 28 });
-    if (heroFig) gsap.set(heroFig, { opacity: 0 });
     if (aboutElements) gsap.set(aboutElements, { opacity: 0, y: 28 });
-    if (aboutFig) gsap.set(aboutFig, { opacity: 0 });
   }
 
   function initMobileScene() {
@@ -612,32 +562,24 @@ const t = useTranslations(locale);
         ? Array.from(heroPanel.querySelectorAll<HTMLElement>('[data-hero-line]'))
         : [];
       const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
-      const heroFig = mobile.querySelector<HTMLElement>('[data-mobile-hero-fig]');
 
       const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
 
       const buildTl = gsap.timeline({ defaults: { ease: 'none' } });
       if (mobileHint) buildTl.to(mobileHint, { opacity: 0, duration: 0.05, ease: 'power2.out' }, 0);
-      if (heroFig)
-        buildTl.fromTo(
-          heroFig,
-          { opacity: 0, scale: 1.06 },
-          { opacity: 1, scale: 1, duration: 0.28, ease: 'power2.out' },
-          0.02,
-        );
       if (heroLines.length)
         buildTl.fromTo(
           heroLines,
           { opacity: 0, y: 42 },
           { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out' },
-          0.24,
+          0.08,
         );
       if (heroCta)
         buildTl.fromTo(
           heroCta,
           { opacity: 0, y: 28 },
           { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' },
-          0.62,
+          0.46,
         );
 
       if (heroTrack) {
@@ -653,7 +595,6 @@ const t = useTranslations(locale);
 
       const aboutTrack = mobile.querySelector<HTMLElement>('[data-mobile-about-track]');
       const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');
-      const aboutFig = mobile.querySelector<HTMLElement>('[data-mobile-about-fig]');
       const aboutLabel = aboutPanel?.querySelector<HTMLElement>('[data-about-label]');
       const aboutTitle = aboutPanel?.querySelector<HTMLElement>('[data-about-title]');
       const aboutParagraphs = aboutPanel
@@ -665,40 +606,33 @@ const t = useTranslations(locale);
 
       if (aboutTrack) {
         const aboutTl = gsap.timeline({ defaults: { ease: 'none' } });
-        if (aboutFig)
-          aboutTl.fromTo(
-            aboutFig,
-            { opacity: 0 },
-            { opacity: 1, duration: 0.24, ease: 'power2.out' },
-            0.02,
-          );
         if (aboutLabel)
           aboutTl.fromTo(
             aboutLabel,
             { opacity: 0, y: 24 },
             { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' },
-            0.16,
+            0.08,
           );
         if (aboutTitle)
           aboutTl.fromTo(
             aboutTitle,
             { opacity: 0, y: 34 },
             { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' },
-            0.24,
+            0.18,
           );
         if (aboutParagraphs.length)
           aboutTl.fromTo(
             aboutParagraphs,
             { opacity: 0, y: 30 },
             { opacity: 1, y: 0, duration: 0.2, stagger: 0.1, ease: 'power2.out' },
-            0.4,
+            0.34,
           );
         if (aboutIcons.length)
           aboutTl.fromTo(
             aboutIcons,
             { opacity: 0, y: 20 },
             { opacity: 1, y: 0, duration: 0.16, stagger: 0.06, ease: 'power2.out' },
-            0.66,
+            0.58,
           );
 
         ScrollTrigger.create({
@@ -718,15 +652,11 @@ const t = useTranslations(locale);
   function startIntroScene() {
     initIntroScene();
     initMobileScene();
+    document.documentElement.dataset.visualReady = 'true';
+    window.dispatchEvent(new CustomEvent('hr:visual-ready'));
     ScrollTrigger.refresh();
     setTimeout(() => ScrollTrigger.refresh(), 500);
     setTimeout(() => ScrollTrigger.refresh(), 1500);
-    document
-      .querySelectorAll<HTMLImageElement>('[data-mobile-hero-fig], [data-mobile-about-fig]')
-      .forEach((img) => {
-        if (!img.complete)
-          img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
-      });
   }
 
   prepareIntroScene();
