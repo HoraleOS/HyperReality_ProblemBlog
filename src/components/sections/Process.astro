@@ -3,63 +3,1082 @@ import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+
+const icons = [
+  'M7 11.5 12 6l5 5.5M12 6v12',
+  'M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M12 12l8-8',
+  'M15.5 5.5 18.5 8.5 8.5 18.5 5.5 18.5 5.5 15.5 15.5 5.5zM14 7l3 3',
+  'M8 9 4 12l4 3M16 9l4 3-4 3M14 5l-4 14',
+  'M5 15.5c2.2-7.2 6.8-10.6 14-10.5-.1 7.2-3.5 11.8-10.5 14L5 15.5zM8 16l-3 3M13 9.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z',
+  'M12 19V8M8 12l4-4 4 4M6.5 16.5A4.5 4.5 0 0 1 8 7.7a5.5 5.5 0 0 1 10.2 2.1 3.8 3.8 0 0 1-.7 7.5H17',
+  'M5 19h14M7 16v-4M12 16V8M17 16v-7',
+  'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.7-3 2.5-4.5 4.5-4.5s3.8 1.5 4.5 4.5M11.5 19c.7-3 2.5-4.5 4.5-4.5s3.8 1.5 4.5 4.5',
+];
+
+const stepPositions = [
+  { x: 50, y: 7, side: 'right' },
+  { x: 50, y: 23, side: 'right' },
+  { x: 50, y: 39, side: 'right' },
+  { x: 50, y: 55, side: 'right' },
+  { x: 50, y: 59, side: 'left' },
+  { x: 50, y: 72, side: 'left' },
+  { x: 50, y: 85, side: 'left' },
+  { x: 50, y: 98, side: 'left' },
+];
+
+const steps = t.process.steps.map((step, index) => ({
+  ...step,
+  icon: icons[index],
+  position: stepPositions[index],
+}));
 ---
 
 <section
   id="proceso"
+  data-process-section
   data-nav-section
   data-nav-label={t.navigation.process}
   data-nav-aria-label={t.navigation.process}
   aria-label={`${t.process.title1} ${t.process.title2}`}
-  data-section-placeholder
 >
-  <div data-section-inner>
-    <p data-section-label>{t.process.label}</p>
-    <h2 data-section-title>
-      {t.process.title1}
-      <span>{t.process.title2}</span>
-    </h2>
+  <div data-process-stage>
+    <canvas data-process-space-canvas aria-hidden="true"></canvas>
+    <div data-process-cosmos aria-hidden="true">
+      <svg data-process-orbit viewBox="0 0 560 960" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="process-comet-glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="7" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+          <linearGradient id="process-trail-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(15, 63, 255, 0)"></stop>
+            <stop offset="38%" stop-color="rgba(47, 149, 255, 0.92)"></stop>
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.9)"></stop>
+          </linearGradient>
+        </defs>
+        <path data-process-path-base d="M280 26 L280 934"></path>
+        <path data-process-path-energy d="M280 26 L280 934"></path>
+        <path data-process-path-spark d="M280 26 L280 934"></path>
+      </svg>
+      <div data-process-comet>
+        <span data-comet-aura></span>
+        <span data-comet-flame></span>
+        <span data-comet-plume></span>
+        <span data-comet-tail></span>
+        <span data-comet-core></span>
+      </div>
+      {
+        steps.map((step, index) => (
+          <span
+            data-process-node
+            data-step-index={index}
+            style={`--node-x:${step.position.x}%;--node-y:${step.position.y}%;`}
+          />
+        ))
+      }
+    </div>
+
+    <div data-process-content>
+      <header data-process-header>
+        <p data-process-label>{t.process.label}</p>
+        <h2 data-process-title>
+          {t.process.title1}
+          <span>{t.process.title2}</span>
+        </h2>
+        <p data-process-intro>{t.process.intro}</p>
+        <div data-process-insight>
+          <span aria-hidden="true"></span>
+          <p>{t.process.insight}</p>
+        </div>
+      </header>
+
+      <div data-process-steps role="list">
+        {
+          steps.map((step, index) => (
+            <article
+              data-process-step
+              data-step-side={step.position.side}
+              data-step-index={index}
+              style={`--step-x:${step.position.x}%;--step-y:${step.position.y}%;`}
+              role="listitem"
+            >
+              <div data-process-icon aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d={step.icon} />
+                </svg>
+              </div>
+              <div data-process-copy>
+                <span>{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <aside data-process-tech-card>
+        <span aria-hidden="true"></span>
+        <h3>
+          {t.process.techCard.title1}
+          <strong>{t.process.techCard.title2}</strong>
+        </h3>
+        <ul>
+          {
+            t.process.techCard.items.map((item) => (
+              <li>
+                <span aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p>
+          {t.process.techCard.footer}
+          <strong>{t.process.techCard.link}</strong>
+        </p>
+      </aside>
+    </div>
   </div>
 </section>
 
 <style>
-  [data-section-placeholder] {
+  [data-process-section] {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: clamp(38rem, 80vh, 60rem);
-    padding: clamp(4rem, 12vw, 8rem) clamp(1.25rem, 6vw, 4rem);
+    z-index: 0;
+    overflow: clip;
+    min-height: auto;
+    padding: clamp(4.5rem, 12vw, 7rem) clamp(1.25rem, 6vw, 4rem);
     background: var(--color-background);
     color: var(--color-foreground);
+    scroll-margin-top: clamp(5rem, 8vw, 7rem);
   }
 
-  [data-section-inner] {
-    width: 100%;
-    max-width: 72rem;
+  [data-process-stage] {
+    position: relative;
+    width: min(100%, 88rem);
+    min-height: auto;
     margin-inline: auto;
-    text-align: center;
   }
 
-  [data-section-label] {
-    margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
+  [data-process-space-canvas] {
+    position: absolute;
+    inset: clamp(-3rem, -5vw, -1.5rem);
+    z-index: 0;
+    width: calc(100% + clamp(3rem, 8vw, 7rem));
+    height: calc(100% + clamp(3rem, 8vw, 7rem));
+    pointer-events: none;
+    opacity: 0.82;
+  }
+
+  [data-process-content] {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: clamp(2.2rem, 6vw, 4rem);
+  }
+
+  [data-process-header] {
+    max-width: 38rem;
+  }
+
+  [data-process-label] {
+    margin: 0 0 clamp(0.75rem, 2vw, 1.1rem);
     color: var(--color-primary);
-    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    font-size: clamp(0.72rem, 2.5vw, 0.82rem);
     font-weight: 700;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
   }
 
-  [data-section-title] {
+  [data-process-title] {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 600;
+    font-size: clamp(2.35rem, 8.5vw, 5rem);
+    font-weight: 700;
     line-height: 0.95;
-    font-size: clamp(2.5rem, 10vw, 6rem);
+    letter-spacing: 0;
     text-transform: uppercase;
   }
 
-  [data-section-title] span {
+  [data-process-title] span {
+    display: block;
     color: var(--color-primary);
   }
+
+  [data-process-intro] {
+    margin: clamp(1.2rem, 3vw, 1.75rem) 0 0;
+    max-width: 45ch;
+    color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
+    font-size: clamp(0.98rem, 2.5vw, 1.08rem);
+    line-height: 1.55;
+  }
+
+  [data-process-insight] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    width: min(100%, 26rem);
+    margin-top: clamp(1.4rem, 4vw, 2.2rem);
+    padding: clamp(0.95rem, 3vw, 1.15rem);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 58%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--color-card) 72%, transparent);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  [data-process-insight] span,
+  [data-process-tech-card] > span,
+  [data-process-tech-card] li span {
+    display: inline-block;
+    width: 0.72rem;
+    height: 0.72rem;
+    border: 1px solid var(--color-primary);
+    transform: rotate(45deg);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 75%, transparent);
+  }
+
+  [data-process-insight] p {
+    margin: 0;
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    font-size: clamp(0.78rem, 2vw, 0.9rem);
+    line-height: 1.45;
+  }
+
+  [data-process-cosmos] {
+    position: absolute;
+    inset: 8rem 0 4rem;
+    z-index: 1;
+    pointer-events: none;
+    display: none;
+  }
+
+  [data-process-orbit] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  [data-process-path-base],
+  [data-process-path-energy],
+  [data-process-path-spark] {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  [data-process-path-base] {
+    stroke: color-mix(in srgb, var(--color-primary) 38%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 2 12;
+    opacity: 0.44;
+  }
+
+  [data-process-path-energy] {
+    stroke: url('#process-trail-gradient');
+    stroke-width: 3.2;
+    filter: url('#process-comet-glow');
+    opacity: 0.74;
+  }
+
+  [data-process-path-spark] {
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 0.85;
+    stroke-dasharray: 1 18;
+    opacity: 0.45;
+  }
+
+  [data-process-comet] {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    --comet-heat: 1;
+    width: clamp(3.8rem, 6vw, 6.8rem);
+    height: clamp(2.4rem, 3.6vw, 4rem);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    will-change: left, top, transform, opacity;
+    mix-blend-mode: screen;
+  }
+
+  [data-comet-core],
+  [data-comet-tail],
+  [data-comet-aura],
+  [data-comet-flame],
+  [data-comet-plume] {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  [data-comet-core] {
+    right: 10%;
+    top: 50%;
+    width: clamp(0.8rem, 1.2vw, 1.3rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #ffffff 0 16%,
+      #b8f2ff 28%,
+      #38b6ff 47%,
+      var(--color-primary) 74%,
+      rgba(15, 63, 255, 0) 100%
+    );
+    box-shadow:
+      0 0 calc(18px * var(--comet-heat)) 6px rgba(120, 225, 255, 0.95),
+      0 0 calc(46px * var(--comet-heat)) 18px rgba(15, 63, 255, 0.72),
+      0 0 calc(78px * var(--comet-heat)) 28px rgba(0, 136, 255, 0.34);
+    transform: translateY(-50%);
+  }
+
+  [data-comet-aura] {
+    inset: 0 0 0 34%;
+    border-radius: 999px;
+    background: radial-gradient(
+      ellipse at 78% 50%,
+      rgba(255, 255, 255, 0.58) 0 8%,
+      rgba(88, 196, 255, 0.52) 19%,
+      rgba(15, 63, 255, 0.28) 46%,
+      transparent 72%
+    );
+    filter: blur(12px);
+    opacity: 0.92;
+    transform: scaleX(calc(0.92 + var(--comet-heat) * 0.12));
+  }
+
+  [data-comet-flame] {
+    right: 18%;
+    top: 50%;
+    width: 72%;
+    height: 58%;
+    border-radius: 999px 28% 28% 999px;
+    background:
+      radial-gradient(ellipse at 86% 50%, rgba(255, 255, 255, 0.96) 0 9%, transparent 18%),
+      radial-gradient(ellipse at 64% 50%, rgba(89, 204, 255, 0.8) 0 22%, transparent 48%),
+      linear-gradient(90deg, transparent 0%, rgba(15, 63, 255, 0.24) 34%, #2c9fff 70%, #ffffff 100%);
+    filter: blur(5px);
+    opacity: 0.98;
+    transform: translateY(-50%) scaleX(calc(0.9 + var(--comet-heat) * 0.18));
+    transform-origin: 100% 50%;
+  }
+
+  [data-comet-plume] {
+    right: 42%;
+    top: 50%;
+    width: 92%;
+    height: 88%;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(15, 63, 255, 0.08) 22%,
+      rgba(29, 112, 255, 0.24) 52%,
+      rgba(140, 224, 255, 0.54) 86%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
+    filter: blur(14px);
+    opacity: 0.76;
+    transform: translateY(-50%) scaleX(calc(0.88 + var(--comet-heat) * 0.26));
+    transform-origin: 100% 50%;
+  }
+
+  [data-comet-tail] {
+    right: 48%;
+    top: 50%;
+    width: clamp(5rem, 12vw, 10rem);
+    height: clamp(0.5rem, 1vw, 0.8rem);
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(15, 63, 255, 0.42),
+      rgba(255, 255, 255, 0.9)
+    );
+    filter: blur(4px);
+    opacity: 0.9;
+    transform: translateY(-50%) scaleX(calc(0.88 + var(--comet-heat) * 0.22));
+    transform-origin: 100% 50%;
+  }
+
+  [data-process-node] {
+    position: absolute;
+    left: var(--node-x);
+    top: var(--node-y);
+    width: clamp(1.05rem, 1.8vw, 1.45rem);
+    height: clamp(1.05rem, 1.8vw, 1.45rem);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 62%, white);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.82), transparent 12%),
+      radial-gradient(circle at 58% 62%, rgba(15, 63, 255, 0.78), transparent 20%),
+      radial-gradient(circle at 45% 48%, #07133d 0 42%, #010617 74%);
+    box-shadow:
+      inset -4px -5px 10px rgba(0, 0, 0, 0.8),
+      inset 3px 3px 8px rgba(95, 178, 255, 0.34),
+      0 0 0 8px color-mix(in srgb, var(--color-primary) 10%, transparent),
+      0 0 22px color-mix(in srgb, var(--color-primary) 36%, transparent);
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.82);
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  [data-process-node]::before,
+  [data-process-node]::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.26s ease,
+      transform 0.32s ease;
+  }
+
+  [data-process-node]::before {
+    inset: 17%;
+    border-radius: 42% 58% 48% 52%;
+    border-top: 1px solid rgba(255, 255, 255, 0.62);
+    border-left: 1px solid rgba(15, 63, 255, 0.75);
+    transform: rotate(26deg) scale(0.5);
+  }
+
+  [data-process-node]::after {
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      -18px -8px 0 rgba(102, 188, 255, 0.95),
+      16px -11px 0 rgba(15, 63, 255, 0.95),
+      -12px 16px 0 rgba(255, 255, 255, 0.75),
+      20px 13px 0 rgba(70, 158, 255, 0.8);
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+
+  [data-process-node].is-active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+    box-shadow:
+      inset -5px -6px 10px rgba(0, 0, 0, 0.86),
+      inset 4px 3px 9px rgba(255, 255, 255, 0.36),
+      0 0 0 11px color-mix(in srgb, var(--color-primary) 22%, transparent),
+      0 0 42px color-mix(in srgb, var(--color-primary) 88%, transparent),
+      0 0 90px rgba(92, 183, 255, 0.34);
+  }
+
+  [data-process-node].is-active::before,
+  [data-process-node].is-active::after {
+    opacity: 1;
+  }
+
+  [data-process-node].is-active::before {
+    transform: rotate(26deg) scale(1);
+  }
+
+  [data-process-node].is-active::after {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  [data-process-steps] {
+    display: grid;
+    gap: clamp(1rem, 4vw, 1.4rem);
+  }
+
+  [data-process-step] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(0.9rem, 3vw, 1.1rem);
+    align-items: start;
+    padding: clamp(0.95rem, 3vw, 1.15rem);
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--color-card) 68%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+  }
+
+  [data-process-icon] {
+    display: grid;
+    place-items: center;
+    width: clamp(2.6rem, 8vw, 3.2rem);
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    border-radius: 0.5rem;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-card) 78%, transparent);
+    box-shadow: inset 0 0 18px color-mix(in srgb, var(--color-primary) 11%, transparent);
+  }
+
+  [data-process-icon] svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  [data-process-icon] path {
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-process-copy] span {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--color-primary);
+    font-size: clamp(0.85rem, 2.4vw, 1rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  [data-process-copy] h3 {
+    margin: 0;
+    color: var(--color-foreground);
+    font-size: clamp(1rem, 3.6vw, 1.18rem);
+    font-weight: 700;
+    line-height: 1.12;
+  }
+
+  [data-process-copy] p {
+    margin: 0.35rem 0 0;
+    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+    font-size: clamp(0.82rem, 2.6vw, 0.95rem);
+    line-height: 1.42;
+  }
+
+  [data-process-tech-card] {
+    width: min(100%, 27rem);
+    padding: clamp(1.4rem, 5vw, 2rem);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 62%, transparent);
+    border-radius: 0.55rem;
+    background: color-mix(in srgb, var(--color-card) 76%, transparent);
+    box-shadow:
+      0 0 38px color-mix(in srgb, var(--color-primary) 18%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-foreground) 12%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  [data-process-tech-card] h3 {
+    margin: clamp(1.1rem, 3vw, 1.6rem) 0 clamp(1.3rem, 4vw, 2rem);
+    max-width: 12ch;
+    color: var(--color-foreground);
+    font-size: clamp(1.55rem, 6vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.02;
+  }
+
+  [data-process-tech-card] h3 strong {
+    display: block;
+    color: var(--color-primary);
+  }
+
+  [data-process-tech-card] ul {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-process-tech-card] li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: center;
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    font-size: clamp(0.82rem, 2.4vw, 0.95rem);
+    line-height: 1.25;
+  }
+
+  [data-process-tech-card] li span {
+    width: 0.52rem;
+    height: 0.52rem;
+  }
+
+  [data-process-tech-card] p {
+    margin: clamp(1.5rem, 4vw, 2.1rem) 0 0;
+    color: color-mix(in srgb, var(--color-foreground) 74%, transparent);
+    font-size: clamp(0.82rem, 2.4vw, 0.95rem);
+    line-height: 1.45;
+  }
+
+  [data-process-tech-card] p strong {
+    margin-left: 0.25em;
+    color: var(--color-primary);
+  }
+
+  [data-theme='light'] [data-process-step],
+  [data-theme='light'] [data-process-insight],
+  [data-theme='light'] [data-process-tech-card] {
+    box-shadow:
+      0 14px 38px rgba(0, 0, 0, 0.07),
+      0 0 34px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+
+  @media (min-width: 768px) {
+    [data-process-content] {
+      grid-template-columns: minmax(18rem, 0.85fr) minmax(20rem, 1fr);
+      align-items: start;
+    }
+
+    [data-process-header] {
+      grid-column: 1;
+      position: sticky;
+      top: clamp(5.5rem, 10vh, 7rem);
+    }
+
+    [data-process-steps] {
+      grid-column: 2;
+    }
+
+    [data-process-tech-card] {
+      grid-column: 2;
+      justify-self: end;
+    }
+  }
+
+  @media (min-width: 1180px) {
+    [data-process-section] {
+      min-height: 360vh;
+      padding: 0 clamp(1.5rem, 4vw, 4rem);
+    }
+
+    [data-process-stage] {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      min-height: 820px;
+      display: grid;
+      align-items: center;
+    }
+
+    [data-process-cosmos] {
+      display: block;
+      inset: clamp(3.6rem, 6vh, 5rem) 29% clamp(3.6rem, 6vh, 5rem);
+    }
+
+    [data-process-content] {
+      min-height: min(88vh, 860px);
+      grid-template-columns: minmax(18rem, 0.75fr) minmax(23rem, 1fr) minmax(18rem, 0.75fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: stretch;
+    }
+
+    [data-process-header] {
+      position: static;
+      grid-column: 1;
+      align-self: start;
+      padding-top: clamp(2.4rem, 7vh, 4rem);
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.42s ease,
+        transform 0.42s ease;
+    }
+
+    [data-process-title] {
+      font-size: clamp(3rem, 4.5vw, 5.2rem);
+    }
+
+    [data-process-steps] {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    [data-process-step] {
+      position: absolute;
+      top: var(--step-y);
+      width: clamp(16.5rem, 21vw, 21rem);
+      min-height: 4.9rem;
+      padding: clamp(0.52rem, 0.85vw, 0.66rem);
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(-50%);
+      transition:
+        opacity 0.28s ease,
+        transform 0.38s ease,
+        border-color 0.28s ease,
+        box-shadow 0.28s ease;
+    }
+
+    [data-process-section].is-animated [data-process-step] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    [data-process-section].is-animated [data-process-header] {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+
+    [data-process-section].is-animated [data-process-header].is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    [data-process-section].is-animated [data-process-step][data-step-side='right'] {
+      transform: translate(1.6rem, -50%);
+    }
+
+    [data-process-section].is-animated [data-process-step][data-step-side='left'] {
+      transform: translate(-1.6rem, -50%);
+    }
+
+    [data-process-section].is-animated [data-process-step].is-active,
+    [data-process-step].is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%);
+      border-color: color-mix(in srgb, var(--color-primary) 54%, transparent);
+      box-shadow:
+        0 20px 58px rgba(0, 0, 0, 0.34),
+        0 0 36px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    }
+
+    [data-process-step][data-step-side='right'] {
+      left: calc(var(--step-x) + clamp(2.8rem, 4.4vw, 4.7rem));
+    }
+
+    [data-process-step][data-step-side='left'] {
+      right: calc(100% - var(--step-x) + clamp(2.8rem, 4.4vw, 4.7rem));
+    }
+
+    [data-process-step][data-step-index='0'],
+    [data-process-step][data-step-index='1'],
+    [data-process-step][data-step-index='2'],
+    [data-process-step][data-step-index='3'] {
+      transform: translateY(-50%);
+    }
+
+    [data-process-icon] {
+      width: clamp(1.85rem, 2.3vw, 2.25rem);
+    }
+
+    [data-process-copy] h3 {
+      font-size: clamp(0.76rem, 0.98vw, 0.9rem);
+    }
+
+    [data-process-copy] p {
+      margin-top: 0.2rem;
+      font-size: clamp(0.62rem, 0.82vw, 0.72rem);
+      line-height: 1.24;
+    }
+
+    [data-process-tech-card] {
+      position: absolute;
+      right: clamp(0rem, 2vw, 2rem);
+      bottom: clamp(2.6rem, 6vh, 4.5rem);
+      width: clamp(20rem, 24vw, 26rem);
+      opacity: 1;
+      transition:
+        opacity 0.32s ease,
+        transform 0.42s ease;
+    }
+
+    [data-process-section].is-animated [data-process-tech-card] {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+
+    [data-process-section].is-animated [data-process-tech-card].is-active,
+    [data-process-tech-card].is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 767px) {
+    [data-process-section] {
+      padding-top: clamp(4rem, 18vw, 5.5rem);
+    }
+
+    [data-process-title] {
+      max-width: 11ch;
+    }
+
+    [data-process-tech-card] {
+      justify-self: stretch;
+    }
+  }
 </style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  type SpaceStar = {
+    x: number;
+    y: number;
+    r: number;
+    a: number;
+    pulse: number;
+    speed: number;
+    hue: number;
+  };
+
+  type ShootingStar = {
+    x: number;
+    y: number;
+    length: number;
+    speed: number;
+    angle: number;
+    delay: number;
+    life: number;
+  };
+
+  function initProcessSpace(section: HTMLElement, canvas: HTMLCanvasElement, reduced: boolean) {
+    const context = canvas.getContext('2d');
+    if (!context) return () => {};
+
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let frame = 0;
+    const startedAt = performance.now();
+    let stars: SpaceStar[] = [];
+    let meteors: ShootingStar[] = [];
+
+    const random = (min: number, max: number) => min + Math.random() * (max - min);
+
+    const buildScene = () => {
+      const rect = canvas.getBoundingClientRect();
+      ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const starCount = Math.round(Math.min(180, Math.max(70, (width * height) / 22000)));
+      stars = Array.from({ length: starCount }, () => ({
+        x: random(0, width),
+        y: random(0, height),
+        r: random(0.45, 1.45),
+        a: random(0.22, 0.82),
+        pulse: random(0, Math.PI * 2),
+        speed: random(0.22, 0.9),
+        hue: random(0, 1),
+      }));
+
+      meteors = Array.from({ length: 5 }, (_, index) => ({
+        x: random(width * 0.12, width * 0.92),
+        y: random(height * 0.04, height * 0.64),
+        length: random(90, 190),
+        speed: random(18, 42),
+        angle: random(0.62, 0.92),
+        delay: index * 1.35 + random(0.4, 1.8),
+        life: random(1.8, 3.1),
+      }));
+    };
+
+    const drawBackground = (time: number) => {
+      context.clearRect(0, 0, width, height);
+
+      for (const star of stars) {
+        const alpha = star.a + Math.sin(time * star.speed + star.pulse) * 0.16;
+        context.beginPath();
+        context.fillStyle =
+          star.hue > 0.72
+            ? `rgba(15, 63, 255, ${Math.max(0.12, alpha)})`
+            : `rgba(255, 255, 255, ${Math.max(0.1, alpha)})`;
+        context.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      for (const meteor of meteors) {
+        const cycle = ((time - meteor.delay) % 7.5) / meteor.life;
+        if (cycle < 0 || cycle > 1) continue;
+        const travel = cycle * meteor.speed * 12;
+        const x = meteor.x + Math.cos(meteor.angle) * travel;
+        const y = meteor.y + Math.sin(meteor.angle) * travel;
+        const tailX = x - Math.cos(meteor.angle) * meteor.length;
+        const tailY = y - Math.sin(meteor.angle) * meteor.length;
+        const alpha = Math.sin(cycle * Math.PI) * 0.8;
+        const gradient = context.createLinearGradient(tailX, tailY, x, y);
+        gradient.addColorStop(0, 'rgba(15, 63, 255, 0)');
+        gradient.addColorStop(0.72, `rgba(15, 63, 255, ${alpha * 0.42})`);
+        gradient.addColorStop(1, `rgba(255, 255, 255, ${alpha})`);
+        context.strokeStyle = gradient;
+        context.lineWidth = 2;
+        context.lineCap = 'round';
+        context.beginPath();
+        context.moveTo(tailX, tailY);
+        context.lineTo(x, y);
+        context.stroke();
+        context.beginPath();
+        context.fillStyle = `rgba(120, 210, 255, ${alpha})`;
+        context.arc(x, y, 2.2, 0, Math.PI * 2);
+        context.fill();
+      }
+    };
+
+    const render = (now: number) => {
+      const time = (now - startedAt) / 1000;
+      drawBackground(time);
+      if (!reduced) frame = window.requestAnimationFrame(render);
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      buildScene();
+      drawBackground((performance.now() - startedAt) / 1000);
+    });
+
+    buildScene();
+    resizeObserver.observe(section);
+    render(startedAt);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+    };
+  }
+
+  function initProcessScene() {
+    const section = document.querySelector<HTMLElement>('[data-process-section]');
+    if (!section) return;
+
+    const spaceCanvas = section.querySelector<HTMLCanvasElement>('[data-process-space-canvas]');
+    const path = section.querySelector<SVGPathElement>('[data-process-path-energy]');
+    const spark = section.querySelector<SVGPathElement>('[data-process-path-spark]');
+    const comet = section.querySelector<HTMLElement>('[data-process-comet]');
+    const header = section.querySelector<HTMLElement>('[data-process-header]');
+    const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-process-step]'));
+    const nodes = Array.from(section.querySelectorAll<HTMLElement>('[data-process-node]'));
+    const techCard = section.querySelector<HTMLElement>('[data-process-tech-card]');
+
+    if (!path || !spark || !comet || steps.length === 0) return;
+
+    const reduced = prefersReducedMotion();
+    if (spaceCanvas) initProcessSpace(section, spaceCanvas, reduced);
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1180px)', () => {
+      if (reduced) {
+        header?.classList.add('is-active');
+        steps.forEach((step) => step.classList.add('is-active'));
+        nodes.forEach((node) => node.classList.add('is-active'));
+        techCard?.classList.add('is-active');
+        return;
+      }
+
+      section.classList.add('is-animated');
+
+      const pathLength = path.getTotalLength();
+      const viewBoxWidth = 560;
+      const viewBoxHeight = 960;
+      const thresholds = steps.map((_, index) => index / Math.max(1, steps.length - 1));
+
+      gsap.set([path, spark], {
+        strokeDasharray: pathLength,
+        strokeDashoffset: pathLength,
+      });
+      gsap.set(comet, { opacity: 1 });
+
+      const setProgress = (progress: number) => {
+        const clamped = gsap.utils.clamp(0, 1, progress);
+        const length = clamped * pathLength;
+        const point = path.getPointAtLength(length);
+        const nextPoint = path.getPointAtLength(Math.min(pathLength, length + 2));
+        const angle = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) * (180 / Math.PI);
+
+        gsap.set(path, { strokeDashoffset: pathLength - length });
+        gsap.set(spark, { strokeDashoffset: pathLength - length * 1.08 });
+        gsap.set(comet, {
+          left: `${(point.x / viewBoxWidth) * 100}%`,
+          top: `${(point.y / viewBoxHeight) * 100}%`,
+          rotate: angle,
+          scale: 0.92 + Math.sin(clamped * Math.PI) * 0.18,
+          '--comet-heat': 0.92 + Math.abs(Math.sin(clamped * Math.PI * 9)) * 0.32,
+        });
+
+        header?.classList.toggle('is-active', clamped > 0.015);
+
+        thresholds.forEach((threshold, index) => {
+          const impacted = clamped >= threshold - 0.035;
+          steps[index]?.classList.toggle('is-active', impacted);
+          nodes[index]?.classList.toggle('is-active', impacted);
+        });
+
+        techCard?.classList.toggle('is-active', clamped > 0.62);
+      };
+
+      setProgress(0);
+
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.85,
+        invalidateOnRefresh: true,
+        onUpdate(self) {
+          setProgress(self.progress);
+        },
+      });
+
+      return () => {
+        trigger.kill();
+        section.classList.remove('is-animated');
+      };
+    });
+
+    mm.add('(max-width: 1179px)', () => {
+      if (reduced) return;
+
+      const reveals = steps.map((step) =>
+        gsap.from(step, {
+          opacity: 0,
+          y: 34,
+          duration: 0.55,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: step,
+            start: 'top 86%',
+            toggleActions: 'play none none reverse',
+          },
+        }),
+      );
+
+      const techReveal = techCard
+        ? gsap.from(techCard, {
+            opacity: 0,
+            y: 34,
+            duration: 0.55,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: techCard,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+            },
+          })
+        : null;
+
+      return () => {
+        reveals.forEach((reveal) => reveal.kill());
+        techReveal?.kill();
+      };
+    });
+
+    ScrollTrigger.refresh();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProcessScene);
+  } else {
+    initProcessScene();
+  }
+</script>

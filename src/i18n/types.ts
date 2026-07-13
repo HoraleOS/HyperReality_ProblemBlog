@@ -56,6 +56,20 @@ export interface TranslationSchema {
     label: string;
     title1: string;
     title2: string;
+    intro: string;
+    insight: string;
+    steps: {
+      number: string;
+      title: string;
+      description: string;
+    }[];
+    techCard: {
+      title1: string;
+      title2: string;
+      items: string[];
+      footer: string;
+      link: string;
+    };
   };
   blog: {
     label: string;

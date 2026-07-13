@@ -57,9 +57,73 @@ export const en: TranslationSchema = {
     dragHint: 'Drag or click',
   },
   process: {
-    label: 'Process',
-    title1: 'OUR',
-    title2: 'PROCESS.',
+    label: 'Roadmap',
+    title1: 'THE NEW WAY',
+    title2: 'TO WORK WITH OUR CLIENTS',
+    intro:
+      'An agile, transparent and collaborative process to create digital products, immersive experiences and AI solutions that generate real impact.',
+    insight: 'Focused on outcomes, advanced technology and constant communication.',
+    steps: [
+      {
+        number: '01',
+        title: 'Discovery',
+        description:
+          'We understand your business, goals and audience to define the strategic path.',
+      },
+      {
+        number: '02',
+        title: 'Strategy & Planning',
+        description:
+          'We design the product architecture, prioritize functionality and establish the roadmap.',
+      },
+      {
+        number: '03',
+        title: 'Design & Experience',
+        description:
+          'We create memorable experiences with intuitive UI/UX and interactive prototypes.',
+      },
+      {
+        number: '04',
+        title: 'Development',
+        description:
+          'We build scalable solutions across web, AR, VR and AI with the best technologies.',
+      },
+      {
+        number: '05',
+        title: 'Testing & Validation',
+        description: 'We test, iterate and optimize to ensure quality, performance and usability.',
+      },
+      {
+        number: '06',
+        title: 'Deployment',
+        description:
+          'We launch the product into the world with integration, monitoring and security.',
+      },
+      {
+        number: '07',
+        title: 'Growth & Optimization',
+        description:
+          'We analyze data, measure results and improve continuously to scale your success.',
+      },
+      {
+        number: '08',
+        title: 'Long-Term Partnership',
+        description:
+          'We become your technology partner to innovate, evolve and reach new goals together.',
+      },
+    ],
+    techCard: {
+      title1: 'Technology that powers experiences',
+      title2: 'that connect.',
+      items: [
+        'Web Development',
+        'AR / VR Experiences',
+        'Artificial Intelligence',
+        'Interactive Solutions',
+      ],
+      footer: 'We ideate. We design. We develop.',
+      link: 'We connect.',
+    },
   },
   blog: {
     label: 'Blog',

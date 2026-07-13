@@ -57,9 +57,73 @@ export const es: TranslationSchema = {
     dragHint: 'Arrastra o clic',
   },
   process: {
-    label: 'Proceso',
-    title1: 'NUESTRO',
-    title2: 'PROCESO.',
+    label: 'Roadmap',
+    title1: 'LA NUEVA FORMA',
+    title2: 'DE TRABAJAR CON NUESTROS CLIENTES',
+    intro:
+      'Un proceso colaborativo, agil y transparente para crear productos digitales, experiencias inmersivas y soluciones de IA que generan impacto real.',
+    insight: 'Enfoque centrado en resultados, tecnologia de vanguardia y comunicacion constante.',
+    steps: [
+      {
+        number: '01',
+        title: 'Descubrimiento',
+        description:
+          'Entendemos tu negocio, objetivos y audiencia para definir el camino estrategico.',
+      },
+      {
+        number: '02',
+        title: 'Estrategia & Planificacion',
+        description:
+          'Disenamos la arquitectura del producto, priorizamos funcionalidades y establecemos el roadmap.',
+      },
+      {
+        number: '03',
+        title: 'Diseno & Experiencia',
+        description:
+          'Creamos experiencias memorables con UI/UX intuitivo y prototipos interactivos.',
+      },
+      {
+        number: '04',
+        title: 'Desarrollo',
+        description:
+          'Desarrollamos soluciones escalables en web, AR, VR e IA con las mejores tecnologias.',
+      },
+      {
+        number: '05',
+        title: 'Pruebas & Validacion',
+        description:
+          'Probamos, iteramos y optimizamos para asegurar calidad, rendimiento y usabilidad.',
+      },
+      {
+        number: '06',
+        title: 'Despliegue',
+        description: 'Lanzamos el producto al mundo con integracion, monitoreo y seguridad.',
+      },
+      {
+        number: '07',
+        title: 'Crecimiento & Optimizacion',
+        description:
+          'Analizamos datos, medimos resultados y mejoramos continuamente para escalar tu exito.',
+      },
+      {
+        number: '08',
+        title: 'Relacion a Largo Plazo',
+        description:
+          'Somos tu aliado tecnologico para innovar, evolucionar y alcanzar nuevas metas juntos.',
+      },
+    ],
+    techCard: {
+      title1: 'Tecnologia que impulsa experiencias',
+      title2: 'que conectan.',
+      items: [
+        'Desarrollo Web',
+        'Experiencias AR / VR',
+        'Inteligencia Artificial',
+        'Soluciones Interactivas',
+      ],
+      footer: 'Ideamos. Disenamos. Desarrollamos.',
+      link: 'Conectamos.',
+    },
   },
   blog: {
     label: 'Blog',
