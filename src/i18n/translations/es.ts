@@ -134,7 +134,7 @@ export const es: TranslationSchema = {
   contact: {
     label: 'Contacto',
     formTitle: 'Listo para crear XR?',
-    title: 'Hablemos.',
+    title: 'Hablemos',
     subtitle: 'Construyamos tu proximo proyecto XR con Hyper.',
     fields: {
       name: {

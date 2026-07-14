@@ -17,6 +17,11 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
   label: benefit,
   icon: benefitIcons[index],
 }));
+
+const contactTitleWords = t.contact.title.split(/\s+/).filter(Boolean);
+const contactTitleLead =
+  locale === 'en' ? contactTitleWords.slice(0, -1).join(' ') : t.contact.title;
+const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords.length - 1] : '';
 ---
 
 <section
@@ -111,7 +116,10 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
     </form>
 
     <div data-contact-copy>
-      <h3>{t.contact.title}</h3>
+      <h3>
+        {contactTitleLead}
+        {contactTitleAccent ? <span>{contactTitleAccent}</span> : null}
+      </h3>
       <p>{t.contact.subtitle}</p>
       <span data-contact-hero-line aria-hidden="true"></span>
       <ul role="list">
@@ -136,7 +144,9 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
     position: relative;
     z-index: 0;
     overflow: clip;
-    min-height: clamp(42rem, 92vh, 64rem);
+    display: grid;
+    align-items: center;
+    min-height: clamp(48rem, 100vh, 68rem);
     padding: clamp(4.5rem, 10vw, 7rem) clamp(1.25rem, 6vw, 4rem);
     background:
       radial-gradient(
@@ -146,7 +156,7 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
       ),
       linear-gradient(180deg, var(--color-background), var(--color-background));
     color: var(--color-foreground);
-    scroll-margin-top: clamp(5rem, 8vw, 7rem);
+    scroll-margin-top: 0;
   }
 
   [data-contact-section]::before,
@@ -174,14 +184,14 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
     position: relative;
     z-index: 2;
     display: grid;
-    gap: clamp(2.25rem, 7vw, 5.5rem);
-    width: min(100%, 76rem);
+    gap: clamp(2.75rem, 8vw, 7rem);
+    width: min(100%, 86rem);
     margin-inline: auto;
   }
 
   [data-contact-form] {
     display: grid;
-    gap: clamp(1rem, 2.5vw, 1.25rem);
+    gap: clamp(1rem, 2vw, 1.2rem);
     padding: clamp(1.35rem, 5vw, 2.05rem);
     border: 1px solid color-mix(in srgb, #ffffff 74%, transparent);
     border-radius: 0.75rem;
@@ -345,13 +355,13 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
   }
 
   [data-contact-copy] {
-    align-self: center;
+    align-self: start;
   }
 
   [data-contact-copy] h3 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(4rem, 17vw, 7.8rem);
+    font-size: clamp(4rem, 15vw, 7.2rem);
     font-weight: 700;
     line-height: 0.88;
     letter-spacing: 0;
@@ -361,9 +371,15 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
       0 0 24px color-mix(in srgb, var(--color-primary) 12%, transparent);
   }
 
+  [data-contact-copy] h3 span {
+    display: inline-block;
+    margin-left: 0.14em;
+    color: var(--color-primary);
+  }
+
   [data-contact-copy] > p {
     margin: clamp(1.1rem, 3vw, 1.45rem) 0 0;
-    max-width: 42rem;
+    max-width: 44rem;
     color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
     font-size: clamp(1rem, 3vw, 1.35rem);
     line-height: 1.5;
@@ -394,7 +410,7 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
 
   [data-contact-copy] ul {
     display: grid;
-    gap: clamp(1rem, 3vw, 1.35rem) clamp(1.4rem, 4vw, 2.5rem);
+    gap: clamp(1rem, 2.5vw, 1.25rem);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -404,10 +420,10 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.9rem;
+    gap: clamp(0.95rem, 2vw, 1.2rem);
     align-items: center;
-    min-height: 3.35rem;
-    padding-bottom: clamp(0.8rem, 2vw, 1rem);
+    min-height: clamp(3.35rem, 6vw, 4rem);
+    padding-bottom: clamp(0.85rem, 1.6vw, 1.05rem);
   }
 
   [data-contact-divider] {
@@ -453,8 +469,8 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
   }
 
   [data-contact-copy] svg {
-    width: 1.35rem;
-    height: 1.35rem;
+    width: clamp(1.45rem, 2vw, 1.8rem);
+    height: clamp(1.45rem, 2vw, 1.8rem);
     color: color-mix(in srgb, var(--color-foreground) 92%, transparent);
   }
 
@@ -467,7 +483,8 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
 
   [data-contact-copy] strong {
     color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
-    font-size: clamp(0.9rem, 2.2vw, 1rem);
+    font-size: clamp(1rem, 2.1vw, 1.25rem);
+    font-weight: 700;
     line-height: 1.2;
   }
 
@@ -490,27 +507,27 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
 
   @media (min-width: 900px) {
     [data-contact-inner] {
-      grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
-      align-items: center;
+      grid-template-columns: minmax(24rem, 32rem) minmax(0, 1fr);
+      align-items: start;
     }
 
     [data-contact-copy] ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      width: min(100%, 35rem);
+      width: min(100%, 40rem);
     }
   }
 
   @media (min-width: 1180px) {
     [data-contact-section] {
-      padding-block: clamp(5.5rem, 10vh, 7.5rem);
+      padding-block: clamp(5rem, 8vh, 6.5rem);
     }
 
     [data-contact-inner] {
-      grid-template-columns: minmax(22rem, 27rem) minmax(0, 1fr);
+      grid-template-columns: minmax(29rem, 33rem) minmax(0, 1fr);
+      gap: clamp(5rem, 8vw, 8.5rem);
     }
 
     [data-contact-copy] h3 {
-      font-size: clamp(5.5rem, 8.4vw, 8.8rem);
+      font-size: clamp(5.8rem, 7.2vw, 8rem);
     }
   }
 
@@ -565,6 +582,7 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
     );
     const honeypot = form.querySelector<HTMLInputElement>('[name="company"]');
     const status = form.querySelector<HTMLElement>('[data-contact-status]');
+    const contactCopy = section.querySelector<HTMLElement>('[data-contact-copy]');
 
     for (const input of inputs) {
       input.addEventListener('blur', () => validateInput(input));
@@ -610,14 +628,28 @@ const benefits = t.contact.benefits.map((benefit, index) => ({
       );
     }
 
-    gsap.from([form, section.querySelector('[data-contact-copy]')], {
+    gsap.from(form, {
       opacity: 0,
-      y: 42,
-      duration: 0.7,
+      x: 72,
+      duration: 0.82,
       ease: 'power3.out',
-      stagger: 0.1,
-      scrollTrigger: { trigger: section, start: 'top 78%' },
+      scrollTrigger: { trigger: section, start: 'top 74%' },
     });
+
+    if (contactCopy) {
+      const copyTargets = Array.from(
+        contactCopy.querySelectorAll<HTMLElement>('h3, p, [data-contact-hero-line], li'),
+      );
+
+      gsap.from(copyTargets, {
+        opacity: 0,
+        y: 46,
+        duration: 0.68,
+        ease: 'power3.out',
+        stagger: 0.075,
+        scrollTrigger: { trigger: section, start: 'top 72%' },
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
