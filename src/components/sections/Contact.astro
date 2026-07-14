@@ -392,6 +392,7 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     height: 1px;
     margin: clamp(1.5rem, 4vw, 2rem) 0 clamp(1.5rem, 4vw, 2rem);
     background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+    transform-origin: left center;
     overflow: visible;
   }
 
@@ -433,6 +434,7 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     bottom: 0;
     height: 1px;
     background: color-mix(in srgb, var(--color-primary) 52%, transparent);
+    transform-origin: left center;
     pointer-events: none;
   }
 
@@ -607,48 +609,38 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
 
     if (prefersReducedMotion()) return;
 
-    const lineTargets = Array.from(
-      section.querySelectorAll<HTMLElement>('[data-contact-divider], [data-contact-hero-line]'),
-    );
-
-    for (const line of lineTargets) {
-      gsap.fromTo(
-        line,
-        { '--contact-comet': 0 },
-        {
-          '--contact-comet': 1,
-          ease: 'power2.in',
-          scrollTrigger: {
-            trigger: line,
-            start: 'top 92%',
-            end: 'top 38%',
-            scrub: true,
-          },
-        },
-      );
-    }
-
-    gsap.from(form, {
-      opacity: 0,
-      x: 72,
-      duration: 0.82,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: section, start: 'top 74%' },
-    });
-
     if (contactCopy) {
-      const copyTargets = Array.from(
-        contactCopy.querySelectorAll<HTMLElement>('h3, p, [data-contact-hero-line], li'),
+      const title = contactCopy.querySelector<HTMLElement>('h3');
+      const subtitle = contactCopy.querySelector<HTMLElement>('p');
+      const heroLine = contactCopy.querySelector<HTMLElement>('[data-contact-hero-line]');
+      const benefits = Array.from(contactCopy.querySelectorAll<HTMLElement>('li'));
+      const benefitLines = Array.from(
+        contactCopy.querySelectorAll<HTMLElement>('[data-contact-divider]'),
       );
 
-      gsap.from(copyTargets, {
-        opacity: 0,
-        y: 46,
-        duration: 0.68,
-        ease: 'power3.out',
-        stagger: 0.075,
-        scrollTrigger: { trigger: section, start: 'top 72%' },
+      gsap.set(form, { autoAlpha: 0, x: -86 });
+      gsap.set(title, { autoAlpha: 0, y: -82 });
+      gsap.set([subtitle, heroLine], { autoAlpha: 0, y: -46 });
+      gsap.set([heroLine, ...benefitLines], { scaleX: 0, '--contact-comet': 0 });
+      gsap.set(benefits, { autoAlpha: 0, x: 82 });
+
+      const contactTimeline = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 76%',
+          end: 'center 44%',
+          scrub: 0.85,
+        },
       });
+
+      contactTimeline
+        .to(form, { autoAlpha: 1, x: 0, duration: 0.95 }, 0)
+        .to(title, { autoAlpha: 1, y: 0, duration: 0.72 }, 0.05)
+        .to(subtitle, { autoAlpha: 1, y: 0, duration: 0.58 }, 0.2)
+        .to(heroLine, { autoAlpha: 1, y: 0, scaleX: 1, '--contact-comet': 1, duration: 0.58 }, 0.32)
+        .to(benefits, { autoAlpha: 1, x: 0, duration: 0.72, stagger: 0.1 }, 0.42)
+        .to(benefitLines, { scaleX: 1, '--contact-comet': 1, duration: 0.62, stagger: 0.1 }, 0.48);
     }
   }
 
