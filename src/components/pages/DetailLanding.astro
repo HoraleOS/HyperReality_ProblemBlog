@@ -228,7 +228,7 @@ const visualCards = [
   }
 
   [data-detail-kicker],
-  [data-detail-story-panel] span,
+  [data-detail-story-panel] > span,
   [data-detail-closing]::before {
     color: var(--detail-accent);
     font-size: clamp(0.72rem, 2.8vw, 0.85rem);
@@ -512,7 +512,7 @@ const visualCards = [
     content: attr(data-detail-closing-label);
     display: block;
     margin-bottom: 0.8rem;
-    font-size: clamp(1.15rem, 4vw, 2rem);
+    font-size: clamp(1.55rem, 5vw, 2.25rem);
     line-height: 0.9;
   }
 
@@ -645,8 +645,44 @@ const visualCards = [
       }
     }
 
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const media = Array.from(page.querySelectorAll<HTMLElement>('[data-follow-media]'));
+    const media = Array.from(page.querySelectorAll<HTMLElement>('[data-follow-media]'));
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (canHover) {
+      window.addEventListener('pointermove', (event: PointerEvent) => {
+        for (const item of media) {
+          const rect = item.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const x = Math.max(-0.5, Math.min(0.5, (event.clientX - centerX) / rect.width));
+          const y = Math.max(-0.5, Math.min(0.5, (event.clientY - centerY) / rect.height));
+          item.style.setProperty('--media-x', String(x));
+          item.style.setProperty('--media-y', String(y));
+        }
+      });
+
+      window.addEventListener('pointerleave', () => {
+        for (const item of media) {
+          item.style.setProperty('--media-x', '0');
+          item.style.setProperty('--media-y', '0');
+        }
+      });
+
+      for (const item of media) {
+        item.addEventListener('pointermove', (event: PointerEvent) => {
+          const rect = item.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          item.style.setProperty('--media-x', String(x));
+          item.style.setProperty('--media-y', String(y));
+        });
+
+        item.addEventListener('pointerleave', () => {
+          item.style.setProperty('--media-x', '0');
+          item.style.setProperty('--media-y', '0');
+        });
+      }
+    } else {
       for (const item of media) {
         item.addEventListener('pointermove', (event: PointerEvent) => {
           const rect = item.getBoundingClientRect();
