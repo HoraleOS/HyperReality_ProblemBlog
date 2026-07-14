@@ -179,7 +179,7 @@ export const es: TranslationSchema = {
     emailLabel: 'Correo',
     phoneLabel: 'Telefono',
     tagline: 'Amplificamos las interacciones entre consumidores y marcas.',
-    rights: 'Todos los derechos reservados.',
+    rights: 'All rights reserved.',
   },
   highlights: {
     titleLead: 'Experiencias',
