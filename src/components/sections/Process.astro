@@ -16,14 +16,14 @@ const icons = [
 ];
 
 const stepPositions = [
-  { x: 58, y: 7, side: 'right' },
-  { x: 58, y: 23, side: 'right' },
-  { x: 58, y: 39, side: 'right' },
-  { x: 58, y: 55, side: 'right' },
-  { x: 58, y: 59, side: 'left' },
-  { x: 58, y: 72, side: 'left' },
-  { x: 58, y: 85, side: 'left' },
-  { x: 58, y: 98, side: 'left' },
+  { x: 46.5, y: 12, side: 'right' },
+  { x: 46.5, y: 23, side: 'left' },
+  { x: 46.5, y: 34, side: 'right' },
+  { x: 46.5, y: 45, side: 'left' },
+  { x: 46.5, y: 56, side: 'right' },
+  { x: 46.5, y: 67, side: 'left' },
+  { x: 46.5, y: 78, side: 'right' },
+  { x: 46.5, y: 89, side: 'left' },
 ];
 
 const steps = t.process.steps.map((step, index) => ({
@@ -47,7 +47,6 @@ const title2Words = splitWords(t.process.title2);
 const introLines = splitLines(t.process.intro);
 const title2FirstLine = title2Words.slice(0, Math.min(3, title2Words.length));
 const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
-const titleLastPunctuation = locale === 'en' ? '.' : '';
 ---
 
 <section
@@ -91,7 +90,6 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
     <div data-process-content>
       <header data-process-header>
-        <p data-process-label>{t.process.label}</p>
         <h2 data-process-title>
           <span data-process-title-line>
             {title1Words.map((word) => <span data-process-title-word>{word}</span>)}
@@ -101,13 +99,6 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
           </span>
           <span data-process-title-line data-process-title-accent data-process-title-last-line>
             {title2SecondLine.map((word) => <span data-process-title-word>{word}</span>)}
-            {
-              titleLastPunctuation && (
-                <span data-process-title-word data-process-title-punctuation>
-                  {titleLastPunctuation}
-                </span>
-              )
-            }
           </span>
         </h2>
         <p data-process-intro>
@@ -117,6 +108,26 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
           <span aria-hidden="true"></span>
           <p>{t.process.insight}</p>
         </div>
+        <aside data-process-tech-card>
+          <h3>
+            {t.process.techCard.title1}
+            <strong>{t.process.techCard.title2}</strong>
+          </h3>
+          <ul>
+            {
+              t.process.techCard.items.map((item) => (
+                <li>
+                  <span aria-hidden="true" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+          <p>
+            {t.process.techCard.footer}
+            <strong>{t.process.techCard.link}</strong>
+          </p>
+        </aside>
       </header>
 
       <div data-process-steps role="list">
@@ -143,28 +154,6 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
           ))
         }
       </div>
-
-      <aside data-process-tech-card>
-        <span aria-hidden="true"></span>
-        <h3>
-          {t.process.techCard.title1}
-          <strong>{t.process.techCard.title2}</strong>
-        </h3>
-        <ul>
-          {
-            t.process.techCard.items.map((item) => (
-              <li>
-                <span aria-hidden="true" />
-                {item}
-              </li>
-            ))
-          }
-        </ul>
-        <p>
-          {t.process.techCard.footer}
-          <strong>{t.process.techCard.link}</strong>
-        </p>
-      </aside>
     </div>
   </div>
 </section>
@@ -279,7 +268,7 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
   [data-process-intro] {
     margin: clamp(1.2rem, 3vw, 1.75rem) 0 0;
-    max-width: 45ch;
+    max-width: 52ch;
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
     font-size: clamp(0.98rem, 2.5vw, 1.08rem);
     line-height: 1.55;
@@ -295,7 +284,7 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.8rem;
     align-items: center;
-    width: min(100%, 26rem);
+    width: min(100%, 32rem);
     margin-top: clamp(1.4rem, 4vw, 2.2rem);
     padding: clamp(0.95rem, 3vw, 1.15rem);
     border: 1px solid color-mix(in srgb, var(--color-primary) 58%, transparent);
@@ -305,7 +294,6 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
   }
 
   [data-process-insight] span,
-  [data-process-tech-card] > span,
   [data-process-tech-card] li span {
     display: inline-block;
     width: 0.72rem;
@@ -547,7 +535,8 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
   }
 
   [data-process-tech-card] {
-    width: min(100%, 27rem);
+    width: min(100%, 32rem);
+    margin-top: clamp(1rem, 3vw, 1.45rem);
     padding: clamp(1.4rem, 5vw, 2rem);
     border: 1px solid color-mix(in srgb, var(--color-primary) 62%, transparent);
     border-radius: 0.55rem;
@@ -560,8 +549,8 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
   }
 
   [data-process-tech-card] h3 {
-    margin: clamp(1.1rem, 3vw, 1.6rem) 0 clamp(1.3rem, 4vw, 2rem);
-    max-width: 12ch;
+    margin: 0 0 clamp(1.1rem, 3vw, 1.6rem);
+    max-width: 13ch;
     color: var(--color-foreground);
     font-size: clamp(1.55rem, 6vw, 2.25rem);
     font-weight: 700;
@@ -640,7 +629,7 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
   @media (min-width: 1180px) {
     [data-process-section] {
-      min-height: 560vh;
+      min-height: 640vh;
       padding: 0 clamp(1.5rem, 4vw, 4rem);
     }
 
@@ -656,12 +645,12 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
     [data-process-cosmos] {
       display: block;
-      inset: clamp(3.6rem, 6vh, 5rem) 21% clamp(3.6rem, 6vh, 5rem) 37%;
+      inset: clamp(3.6rem, 6vh, 5rem) 8% clamp(3.6rem, 6vh, 5rem) 50%;
     }
 
     [data-process-content] {
       min-height: min(88vh, 860px);
-      grid-template-columns: minmax(20rem, 0.7fr) minmax(24rem, 1fr) minmax(20rem, 0.8fr);
+      grid-template-columns: minmax(39rem, 0.95fr) minmax(42rem, 1fr);
       gap: clamp(1.5rem, 3vw, 3rem);
       align-items: stretch;
     }
@@ -670,9 +659,9 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
       position: static;
       grid-column: 1;
       align-self: start;
-      padding-top: clamp(2.4rem, 7vh, 4rem);
+      padding-top: clamp(2rem, 5vh, 3.2rem);
       margin-left: clamp(-1.5rem, -1.8vw, -0.5rem);
-      max-width: 33rem;
+      max-width: 44rem;
       opacity: 1;
       transform: translateY(0);
       transition:
@@ -681,10 +670,23 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
     }
 
     [data-process-title] {
-      font-size: clamp(3.1rem, 4.35vw, 5rem);
+      font-size: clamp(3rem, 4.05vw, 4.75rem);
     }
 
     [data-process-title-line] {
+      white-space: nowrap;
+    }
+
+    [data-process-intro] {
+      max-width: 46rem;
+    }
+
+    [data-process-insight] {
+      width: min(100%, 39rem);
+    }
+
+    [data-process-insight] p {
+      font-size: clamp(0.78rem, 0.9vw, 0.9rem);
       white-space: nowrap;
     }
 
@@ -698,8 +700,8 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
     [data-process-step] {
       position: absolute;
       top: var(--step-y);
-      width: clamp(16.5rem, 21vw, 21rem);
-      min-height: 4.9rem;
+      width: clamp(14rem, 14vw, 15.5rem);
+      min-height: 4.55rem;
       padding: clamp(0.52rem, 0.85vw, 0.66rem);
       pointer-events: auto;
       opacity: 1;
@@ -723,7 +725,8 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
     [data-process-section].is-animated [data-process-title-word],
     [data-process-section].is-animated [data-process-intro-line],
-    [data-process-section].is-animated [data-process-insight] {
+    [data-process-section].is-animated [data-process-insight],
+    [data-process-section].is-animated [data-process-tech-card] {
       opacity: 0;
       filter: blur(8px);
       transform: translateY(1.25rem);
@@ -735,7 +738,8 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
 
     [data-process-section].is-animated [data-process-title-word].is-active,
     [data-process-section].is-animated [data-process-intro-line].is-active,
-    [data-process-section].is-animated [data-process-insight].is-active {
+    [data-process-section].is-animated [data-process-insight].is-active,
+    [data-process-section].is-animated [data-process-tech-card].is-active {
       opacity: 1;
       filter: blur(0);
       transform: translateY(0);
@@ -761,11 +765,11 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
     }
 
     [data-process-step][data-step-side='right'] {
-      left: calc(var(--step-x) + clamp(2.2rem, 3.6vw, 4.2rem));
+      left: calc(var(--step-x) + clamp(1.8rem, 2.4vw, 2.6rem));
     }
 
     [data-process-step][data-step-side='left'] {
-      right: calc(100% - var(--step-x) + clamp(2.2rem, 3.6vw, 4.2rem));
+      right: calc(100% - var(--step-x) + clamp(1.8rem, 2.4vw, 2.6rem));
     }
 
     [data-process-step][data-step-index='0'],
@@ -776,36 +780,41 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
     }
 
     [data-process-icon] {
-      width: clamp(1.85rem, 2.3vw, 2.25rem);
+      width: clamp(1.7rem, 2vw, 2rem);
     }
 
     [data-process-copy] h3 {
-      font-size: clamp(0.76rem, 0.98vw, 0.9rem);
+      font-size: clamp(0.7rem, 0.82vw, 0.82rem);
     }
 
     [data-process-copy] p {
       margin-top: 0.2rem;
-      font-size: clamp(0.62rem, 0.82vw, 0.72rem);
+      font-size: clamp(0.56rem, 0.68vw, 0.66rem);
       line-height: 1.24;
     }
 
     [data-process-tech-card] {
-      position: absolute;
-      right: clamp(0rem, 2vw, 2rem);
-      bottom: clamp(2.6rem, 6vh, 4.5rem);
-      width: clamp(20rem, 24vw, 26rem);
+      width: min(100%, 32rem);
+      padding: clamp(1.15rem, 1.6vw, 1.45rem);
       opacity: 1;
       transition:
         opacity 0.32s ease,
         transform 0.42s ease;
     }
 
-    [data-process-section].is-animated [data-process-tech-card] {
-      opacity: 0;
-      transform: translateY(2rem);
+    [data-process-tech-card] h3 {
+      font-size: clamp(1.25rem, 2vw, 1.7rem);
     }
 
-    [data-process-section].is-animated [data-process-tech-card].is-active,
+    [data-process-tech-card] ul {
+      gap: 0.62rem;
+    }
+
+    [data-process-tech-card] li,
+    [data-process-tech-card] p {
+      font-size: clamp(0.72rem, 0.82vw, 0.85rem);
+    }
+
     [data-process-tech-card].is-active {
       opacity: 1;
       transform: translateY(0);
@@ -1001,10 +1010,10 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
       const pathLength = path.getTotalLength();
       const viewBoxWidth = 560;
       const viewBoxHeight = 960;
-      const cometStart = 0.2;
-      const cometEnd = 0.98;
+      const cometStart = 0.02;
+      const cometEnd = 0.94;
       const stepStart = 0.24;
-      const stepEnd = 0.96;
+      const stepEnd = 0.86;
       const thresholds = steps.map(
         (_, index) => stepStart + (index / Math.max(1, steps.length - 1)) * (stepEnd - stepStart),
       );
@@ -1026,6 +1035,12 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
         const point = path.getPointAtLength(length);
         const nextPoint = path.getPointAtLength(Math.min(pathLength, length + 2));
         const angle = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) * (180 / Math.PI);
+        const cometOpacity =
+          clamped < 0.06
+            ? gsap.utils.clamp(0, 1, clamped / 0.06)
+            : clamped > 0.94
+              ? gsap.utils.clamp(0, 1, (1 - clamped) / 0.06)
+              : 1;
 
         gsap.set(path, { strokeDashoffset: pathLength - length });
         gsap.set(spark, { strokeDashoffset: pathLength - length * 1.08 });
@@ -1033,7 +1048,7 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
           left: `${(point.x / viewBoxWidth) * 100}%`,
           top: `${(point.y / viewBoxHeight) * 100}%`,
           rotate: angle,
-          opacity: clamped >= cometStart - 0.02 ? 1 : 0,
+          opacity: cometOpacity,
           scale: 0.92 + Math.sin(cometProgress * Math.PI) * 0.18,
           '--comet-heat': 0.92 + Math.abs(Math.sin(cometProgress * Math.PI * 9)) * 0.32,
         });
@@ -1046,13 +1061,12 @@ const titleLastPunctuation = locale === 'en' ? '.' : '';
           line.classList.toggle('is-active', clamped >= 0.155 + index * 0.048);
         });
         insight?.classList.toggle('is-active', clamped >= 0.29);
+        techCard?.classList.toggle('is-active', clamped >= 0.38);
 
         thresholds.forEach((threshold, index) => {
           const impacted = clamped >= threshold - 0.018;
           steps[index]?.classList.toggle('is-active', impacted);
         });
-
-        techCard?.classList.toggle('is-active', clamped > 0.74);
       };
 
       setProgress(0);
