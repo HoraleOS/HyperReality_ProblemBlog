@@ -114,7 +114,7 @@ export const es: TranslationSchema = {
     ],
     techCard: {
       title1: 'Tecnologia que impulsa experiencias',
-      title2: 'que conectan.',
+      title2: 'que conectan',
       items: [
         'Desarrollo Web',
         'Experiencias AR / VR',
