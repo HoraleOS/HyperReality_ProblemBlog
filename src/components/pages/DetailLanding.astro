@@ -68,6 +68,17 @@ const labels = {
 
 const primarySection = sections[0];
 const secondarySection = sections[1] ?? sections[0];
+const splitTitleLines = (text: string, firstWordOnly = false) => {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return [text, ''];
+
+  const splitIndex = firstWordOnly ? 1 : Math.max(1, Math.ceil(words.length / 2));
+  return [words.slice(0, splitIndex).join(' '), words.slice(splitIndex).join(' ')];
+};
+
+const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hyper '));
+const primaryTitleLines = splitTitleLines(primarySection.title);
+const secondaryTitleLines = splitTitleLines(secondarySection.title);
 const visualCards = [
   { label: tags[0] ?? name, tilt: '-4deg', shift: '0%', position: 'right', reveal: 'right' },
   {
@@ -85,7 +96,16 @@ const visualCards = [
   <section data-detail-hero>
     <div data-detail-copy data-reveal-left>
       <span data-detail-kicker>{eyebrow}</span>
-      <h1>{name}</h1>
+      <h1>
+        <span data-detail-title-line>{heroTitleLines[0]}</span>
+        {
+          heroTitleLines[1] ? (
+            <span data-detail-title-line data-detail-title-accent>
+              {heroTitleLines[1]}
+            </span>
+          ) : null
+        }
+      </h1>
       <p data-detail-headline>{headline}</p>
       <p data-detail-summary>{summary}</p>
       <ul data-detail-tags aria-label={labels.overview}>
@@ -125,13 +145,31 @@ const visualCards = [
     <div data-detail-story-copy>
       <article data-detail-story-panel data-reveal-left>
         <span>{primarySection.kicker}</span>
-        <h2>{primarySection.title}</h2>
+        <h2>
+          <span data-detail-title-line>{primaryTitleLines[0]}</span>
+          {
+            primaryTitleLines[1] ? (
+              <span data-detail-title-line data-detail-title-accent>
+                {primaryTitleLines[1]}
+              </span>
+            ) : null
+          }
+        </h2>
         <p>{primarySection.body}</p>
       </article>
 
       <article data-detail-story-panel data-reveal-right>
         <span>{secondarySection.kicker}</span>
-        <h2>{secondarySection.title}</h2>
+        <h2>
+          <span data-detail-title-line>{secondaryTitleLines[0]}</span>
+          {
+            secondaryTitleLines[1] ? (
+              <span data-detail-title-line data-detail-title-accent>
+                {secondaryTitleLines[1]}
+              </span>
+            ) : null
+          }
+        </h2>
         <p>{secondarySection.body}</p>
       </article>
     </div>
@@ -171,7 +209,7 @@ const visualCards = [
   [data-detail-page] {
     min-height: 100vh;
     overflow: clip;
-    background: #000000;
+    background: var(--color-background);
     color: var(--color-foreground);
   }
 
@@ -200,14 +238,24 @@ const visualCards = [
   }
 
   [data-detail-copy] h1 {
+    display: grid;
+    gap: 0.02em;
     margin: 0;
     color: var(--color-foreground);
     font-family: var(--font-display);
-    font-size: clamp(3.05rem, 17vw, 7rem);
+    font-size: clamp(2.75rem, 14vw, 5.9rem);
     font-weight: 700;
     line-height: 0.86;
     letter-spacing: 0;
     text-transform: uppercase;
+  }
+
+  [data-detail-title-line] {
+    display: block;
+  }
+
+  [data-detail-title-accent] {
+    color: var(--detail-accent);
   }
 
   [data-detail-headline],
@@ -218,7 +266,7 @@ const visualCards = [
 
   [data-detail-headline] {
     color: color-mix(in srgb, var(--color-foreground) 90%, transparent);
-    font-size: clamp(1.25rem, 6vw, 2.65rem);
+    font-size: clamp(1.15rem, 5vw, 2.25rem);
     font-weight: 700;
     line-height: 1.04;
   }
@@ -242,8 +290,8 @@ const visualCards = [
     padding: 0.55rem 0.78rem;
     border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-card) 68%, transparent);
-    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    background: color-mix(in srgb, var(--color-card) 72%, transparent);
+    color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -327,7 +375,7 @@ const visualCards = [
     max-width: 8ch;
     color: #ffffff;
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 10vw, 5rem);
+    font-size: clamp(1.6rem, 8vw, 4.2rem);
     font-weight: 700;
     line-height: 0.88;
     text-align: center;
@@ -387,7 +435,7 @@ const visualCards = [
         color-mix(in srgb, var(--detail-accent) 12%, transparent),
         transparent 34rem
       ),
-      #000000;
+      var(--color-background);
   }
 
   [data-detail-story-copy] {
@@ -412,9 +460,11 @@ const visualCards = [
   }
 
   [data-detail-story-panel] h2 {
+    display: grid;
+    gap: 0.04em;
     color: var(--color-foreground);
     font-family: var(--font-display);
-    font-size: clamp(2rem, 10vw, 4.6rem);
+    font-size: clamp(1.7rem, 7vw, 3.5rem);
     line-height: 0.9;
     text-transform: uppercase;
   }
@@ -436,8 +486,8 @@ const visualCards = [
     gap: 0.75rem;
     margin: 0;
     transform: perspective(900px) rotate(var(--card-tilt)) translateY(var(--card-shift))
-      rotateX(calc(var(--media-y, 0) * -3deg)) rotateY(calc(var(--media-x, 0) * 4deg))
-      translate3d(calc(var(--media-x, 0) * 14px), calc(var(--media-y, 0) * 14px), 0);
+      rotateX(calc(var(--media-y, 0) * -7deg)) rotateY(calc(var(--media-x, 0) * 9deg))
+      translate3d(calc(var(--media-x, 0) * 26px), calc(var(--media-y, 0) * 26px), 0);
   }
 
   [data-detail-magnetic-visual] {
@@ -461,7 +511,15 @@ const visualCards = [
   [data-detail-closing]::before {
     content: attr(data-detail-closing-label);
     display: block;
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.15rem, 4vw, 2rem);
+    line-height: 0.9;
+  }
+
+  [data-theme='light'] [data-detail-product-visual] span,
+  [data-theme='light'] [data-detail-device-fill] span,
+  [data-theme='light'] [data-detail-video-controls] {
+    color: #ffffff;
   }
 
   @media (min-width: 760px) {
@@ -526,7 +584,7 @@ const visualCards = [
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(5rem, 7.2vw, 8.6rem);
+      font-size: clamp(4.3rem, 6.2vw, 7.2rem);
     }
   }
 
