@@ -42,9 +42,8 @@ export default function Preloader() {
       document.readyState === 'interactive' ||
       document.readyState === 'complete' ||
       document.documentElement.dataset.domContentLoaded === 'true';
-    let statueReady =
-      !window.matchMedia('(min-width: 1280px)').matches ||
-      document.documentElement.dataset.statueReady === 'true';
+    let fontsReady = document.fonts.status === 'loaded';
+    let statueReady = document.documentElement.dataset.statueReady === 'true';
     let frame = 0;
     const startedAt = performance.now();
     const minimumDuration = 3800;
@@ -56,9 +55,16 @@ export default function Preloader() {
     const onStatueReady = () => {
       statueReady = true;
     };
-    const fallbackReady = window.setTimeout(() => {
-      statueReady = true;
-    }, 6500);
+
+    const fontsFallback = window.setTimeout(() => {
+      fontsReady = true;
+    }, 4500);
+
+    void document.fonts.ready.then(() => {
+      fontsReady = true;
+      window.clearTimeout(fontsFallback);
+    });
+
     window.addEventListener('hr:dom-content-loaded', onDomContentLoaded, { once: true });
     document.addEventListener('DOMContentLoaded', onDomContentLoaded, { once: true });
     window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
@@ -67,8 +73,8 @@ export default function Preloader() {
       const elapsed = now - startedAt;
       const baseProgress = Math.min(elapsed / minimumDuration, 1);
       const easedProgress = 1 - Math.pow(1 - baseProgress, 2.2);
-      const canComplete = domContentLoaded && statueReady;
-      const maxAllowed = canComplete ? 100 : 88;
+      const canComplete = domContentLoaded && fontsReady && statueReady;
+      const maxAllowed = canComplete ? 100 : 96;
       const nextCount = Math.min(Math.floor(easedProgress * 100), maxAllowed);
 
       setCount(nextCount);
@@ -84,7 +90,7 @@ export default function Preloader() {
     frame = window.requestAnimationFrame(tick);
 
     return () => {
-      window.clearTimeout(fallbackReady);
+      window.clearTimeout(fontsFallback);
       window.cancelAnimationFrame(frame);
       window.removeEventListener('hr:dom-content-loaded', onDomContentLoaded);
       document.removeEventListener('DOMContentLoaded', onDomContentLoaded);

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Vector3, type Group } from 'three';
 import { statueController } from './statueController';
@@ -9,10 +9,18 @@ const TARGET_HEIGHT = 2.35;
 const FLOOR_Y = -1.15;
 const BASE_ROTATION_Y = Math.PI;
 
-export function StatueModel() {
+type Props = {
+  onReady: () => void;
+};
+
+export function StatueModel({ onReady }: Props) {
   const { scene } = useGLTF(MODEL_URL);
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const renderScene = useThree((state) => state.scene);
   const groupRef = useRef<Group>(null);
   const fitRef = useRef<Group>(null);
+  const readyRef = useRef(false);
 
   useEffect(() => {
     if (!fitRef.current) return;
@@ -27,9 +35,25 @@ export function StatueModel() {
     fitRef.current.scale.setScalar(scale);
     fitRef.current.position.set(-center.x * scale, -box.min.y * scale + FLOOR_Y, -center.z * scale);
 
-    document.documentElement.dataset.statueReady = 'true';
-    window.dispatchEvent(new CustomEvent('hr:statue-ready'));
-  }, [scene]);
+    let firstFrame = 0;
+    let secondFrame = 0;
+
+    firstFrame = window.requestAnimationFrame(() => {
+      gl.compile(renderScene, camera);
+      gl.render(renderScene, camera);
+
+      secondFrame = window.requestAnimationFrame(() => {
+        if (readyRef.current) return;
+        readyRef.current = true;
+        onReady();
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [camera, gl, onReady, renderScene, scene]);
 
   useFrame(() => {
     if (!groupRef.current) return;
@@ -50,3 +74,5 @@ export function StatueModel() {
     </group>
   );
 }
+
+useGLTF.preload(MODEL_URL);

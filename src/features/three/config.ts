@@ -20,3 +20,28 @@ export function checkWebGLSupport(): boolean {
     return false;
   }
 }
+
+export type DeviceProfile = {
+  quality: SceneQuality;
+  dpr: [number, number];
+  antialias: boolean;
+};
+
+export function getDeviceProfile(): DeviceProfile {
+  if (typeof window === 'undefined') {
+    return { quality: 'medium', dpr: [1, 1], antialias: false };
+  }
+
+  const navigatorWithMemory = navigator as Navigator & { deviceMemory?: number };
+  const memory = navigatorWithMemory.deviceMemory ?? 4;
+  const cores = navigator.hardwareConcurrency ?? 4;
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const compactViewport = window.matchMedia('(max-width: 1279px)').matches;
+  const constrained = coarsePointer || compactViewport || memory <= 4 || cores <= 4;
+
+  if (constrained) {
+    return { quality: 'low', dpr: [1, 1.25], antialias: false };
+  }
+
+  return { quality: 'high', dpr: [1, 1.5], antialias: true };
+}
