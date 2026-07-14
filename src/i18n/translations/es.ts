@@ -121,7 +121,7 @@ export const es: TranslationSchema = {
         'Inteligencia Artificial',
         'Soluciones Interactivas',
       ],
-      footer: 'Ideamos. Disenamos. Desarrollamos.',
+      footer: 'Ideamos, Disenamos, Desarrollamos y',
       link: 'Conectamos.',
     },
   },

@@ -16,14 +16,14 @@ const icons = [
 ];
 
 const stepPositions = [
-  { x: 46.5, y: 12, side: 'right' },
-  { x: 46.5, y: 23, side: 'left' },
-  { x: 46.5, y: 34, side: 'right' },
-  { x: 46.5, y: 45, side: 'left' },
-  { x: 46.5, y: 56, side: 'right' },
-  { x: 46.5, y: 67, side: 'left' },
-  { x: 46.5, y: 78, side: 'right' },
-  { x: 46.5, y: 89, side: 'left' },
+  { x: 48.5, y: 12, side: 'right' },
+  { x: 48.5, y: 23, side: 'left' },
+  { x: 48.5, y: 34, side: 'right' },
+  { x: 48.5, y: 45, side: 'left' },
+  { x: 48.5, y: 56, side: 'right' },
+  { x: 48.5, y: 67, side: 'left' },
+  { x: 48.5, y: 78, side: 'right' },
+  { x: 48.5, y: 89, side: 'left' },
 ];
 
 const steps = t.process.steps.map((step, index) => ({
@@ -47,6 +47,9 @@ const title2Words = splitWords(t.process.title2);
 const introLines = splitLines(t.process.intro);
 const title2FirstLine = title2Words.slice(0, Math.min(3, title2Words.length));
 const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
+const techTitle1Words = splitWords(t.process.techCard.title1);
+const techTitleLeadLine = techTitle1Words.slice(0, 2).join(' ');
+const techTitleMainLine = techTitle1Words.slice(2).join(' ');
 ---
 
 <section
@@ -110,8 +113,9 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
         </div>
         <aside data-process-tech-card>
           <h3>
-            {t.process.techCard.title1}
-            <strong>{t.process.techCard.title2}</strong>
+            <span data-process-tech-title-line>{techTitleLeadLine}</span>
+            <span data-process-tech-title-line>{techTitleMainLine}</span>
+            <strong data-process-tech-title-line>{t.process.techCard.title2}</strong>
           </h3>
           <ul>
             {
@@ -125,6 +129,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
           </ul>
           <p>
             {t.process.techCard.footer}
+            {' '}
             <strong>{t.process.techCard.link}</strong>
           </p>
         </aside>
@@ -537,6 +542,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
   [data-process-tech-card] {
     width: min(100%, 32rem);
     margin-top: clamp(1rem, 3vw, 1.45rem);
+    margin-right: auto;
     padding: clamp(1.4rem, 5vw, 2rem);
     border: 1px solid color-mix(in srgb, var(--color-primary) 62%, transparent);
     border-radius: 0.55rem;
@@ -550,16 +556,21 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
 
   [data-process-tech-card] h3 {
     margin: 0 0 clamp(1.1rem, 3vw, 1.6rem);
-    max-width: 13ch;
+    max-width: 18ch;
     color: var(--color-foreground);
     font-size: clamp(1.55rem, 6vw, 2.25rem);
     font-weight: 700;
     line-height: 1.02;
+    text-align: left;
+  }
+
+  [data-process-tech-title-line] {
+    display: block;
   }
 
   [data-process-tech-card] h3 strong {
-    display: block;
     color: var(--color-primary);
+    font-weight: 700;
   }
 
   [data-process-tech-card] ul {
@@ -595,6 +606,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
   [data-process-tech-card] p strong {
     margin-left: 0.25em;
     color: var(--color-primary);
+    font-weight: 700;
   }
 
   [data-theme='light'] [data-process-step],
@@ -629,7 +641,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
 
   @media (min-width: 1180px) {
     [data-process-section] {
-      min-height: 640vh;
+      min-height: 720vh;
       padding: 0 clamp(1.5rem, 4vw, 4rem);
     }
 
@@ -645,7 +657,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
 
     [data-process-cosmos] {
       display: block;
-      inset: clamp(3.6rem, 6vh, 5rem) 8% clamp(3.6rem, 6vh, 5rem) 50%;
+      inset: clamp(3.6rem, 6vh, 5rem) 4% clamp(3.6rem, 6vh, 5rem) 54%;
     }
 
     [data-process-content] {
@@ -700,7 +712,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
     [data-process-step] {
       position: absolute;
       top: var(--step-y);
-      width: clamp(14rem, 14vw, 15.5rem);
+      width: clamp(15rem, 15vw, 17rem);
       min-height: 4.55rem;
       padding: clamp(0.52rem, 0.85vw, 0.66rem);
       pointer-events: auto;
@@ -765,11 +777,11 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
     }
 
     [data-process-step][data-step-side='right'] {
-      left: calc(var(--step-x) + clamp(1.8rem, 2.4vw, 2.6rem));
+      left: calc(var(--step-x) + clamp(2.25rem, 3vw, 3.5rem));
     }
 
     [data-process-step][data-step-side='left'] {
-      right: calc(100% - var(--step-x) + clamp(1.8rem, 2.4vw, 2.6rem));
+      right: calc(100% - var(--step-x) + clamp(2.25rem, 3vw, 3.5rem));
     }
 
     [data-process-step][data-step-index='0'],
@@ -784,17 +796,17 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
     }
 
     [data-process-copy] h3 {
-      font-size: clamp(0.7rem, 0.82vw, 0.82rem);
+      font-size: clamp(0.72rem, 0.86vw, 0.88rem);
     }
 
     [data-process-copy] p {
       margin-top: 0.2rem;
-      font-size: clamp(0.56rem, 0.68vw, 0.66rem);
+      font-size: clamp(0.58rem, 0.7vw, 0.68rem);
       line-height: 1.24;
     }
 
     [data-process-tech-card] {
-      width: min(100%, 32rem);
+      width: min(100%, 39rem);
       padding: clamp(1.15rem, 1.6vw, 1.45rem);
       opacity: 1;
       transition:
@@ -803,7 +815,7 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
     }
 
     [data-process-tech-card] h3 {
-      font-size: clamp(1.25rem, 2vw, 1.7rem);
+      font-size: clamp(1.35rem, 2.1vw, 1.9rem);
     }
 
     [data-process-tech-card] ul {
@@ -813,6 +825,10 @@ const title2SecondLine = title2Words.slice(Math.min(3, title2Words.length));
     [data-process-tech-card] li,
     [data-process-tech-card] p {
       font-size: clamp(0.72rem, 0.82vw, 0.85rem);
+    }
+
+    [data-process-tech-card] p {
+      white-space: nowrap;
     }
 
     [data-process-tech-card].is-active {

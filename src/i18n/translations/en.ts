@@ -121,8 +121,8 @@ export const en: TranslationSchema = {
         'Artificial Intelligence',
         'Interactive Solutions',
       ],
-      footer: 'We ideate. We design. We develop.',
-      link: 'We connect.',
+      footer: 'We ideate, design, develop and',
+      link: 'connect.',
     },
   },
   blog: {
