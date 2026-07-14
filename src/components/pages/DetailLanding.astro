@@ -1,0 +1,614 @@
+---
+import type { Locale } from '../../i18n/types';
+
+type DetailSection = {
+  kicker: string;
+  title: string;
+  body: string;
+};
+
+interface Props {
+  locale: Locale;
+  kind: 'product' | 'portfolio';
+  name: string;
+  eyebrow: string;
+  headline: string;
+  summary: string;
+  tags: string[];
+  sections: DetailSection[];
+  accent?: string;
+  gradient?: string;
+  poster?: string;
+  video?: string;
+}
+
+const {
+  locale,
+  kind,
+  name,
+  eyebrow,
+  headline,
+  summary,
+  tags,
+  sections,
+  accent = '#0f3fff',
+  gradient = 'linear-gradient(145deg, #0f3fff 0%, #050507 100%)',
+  poster,
+  video,
+} = Astro.props;
+
+const labels = {
+  es: {
+    overview: 'Vision',
+    video: kind === 'product' ? 'Video de servicio' : 'Video de portfolio',
+    play: 'Reproducir',
+    settings: 'Ajustes',
+    fullscreen: 'Pantalla completa',
+    story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
+    next: 'Siguiente',
+    closing:
+      kind === 'product'
+        ? 'Esta maqueta resume como el servicio puede presentarse con una narrativa visual clara, flexible y lista para adaptar a cada marca.'
+        : 'Esta maqueta muestra como el caso puede expandirse en una historia visual con contexto, piezas clave y resultados faciles de explorar.',
+  },
+  en: {
+    overview: 'Overview',
+    video: kind === 'product' ? 'Service video' : 'Portfolio video',
+    play: 'Play',
+    settings: 'Settings',
+    fullscreen: 'Fullscreen',
+    story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
+    next: 'Next',
+    closing:
+      kind === 'product'
+        ? 'This mockup shows how the service can be presented through a clear visual story that adapts to each brand.'
+        : 'This mockup shows how the case can expand into a visual story with context, key assets, and results that are easy to explore.',
+  },
+}[locale];
+
+const primarySection = sections[0];
+const secondarySection = sections[1] ?? sections[0];
+const visualCards = [
+  { label: tags[0] ?? name, tilt: '-4deg', shift: '0%', position: 'right', reveal: 'right' },
+  {
+    label: tags[1] ?? labels.story,
+    tilt: '4deg',
+    shift: '8%',
+    position: 'center',
+    reveal: 'right',
+  },
+  { label: tags[2] ?? eyebrow, tilt: '-5deg', shift: '2%', position: 'left', reveal: 'left' },
+];
+---
+
+<main data-detail-page style={`--detail-accent:${accent};--detail-gradient:${gradient};`}>
+  <section data-detail-hero>
+    <div data-detail-copy data-reveal-left>
+      <span data-detail-kicker>{eyebrow}</span>
+      <h1>{name}</h1>
+      <p data-detail-headline>{headline}</p>
+      <p data-detail-summary>{summary}</p>
+      <ul data-detail-tags aria-label={labels.overview}>
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    </div>
+
+    <div data-detail-media-wrap data-follow-media data-reveal-right>
+      <div data-detail-video-frame aria-label={labels.video}>
+        {
+          video ? (
+            <video controls poster={poster} playsinline preload="metadata">
+              <source src={video} type="video/mp4" />
+              <track kind="captions" />
+            </video>
+          ) : (
+            <div data-detail-video-mock>
+              <div data-detail-product-visual aria-hidden="true">
+                <span>{name}</span>
+              </div>
+              <div data-detail-video-controls aria-hidden="true">
+                <span data-detail-play>{labels.play}</span>
+                <span data-detail-progress>
+                  <span />
+                </span>
+                <span>{labels.settings}</span>
+                <span>{labels.fullscreen}</span>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section data-detail-story aria-label={labels.story}>
+    <div data-detail-story-copy>
+      <article data-detail-story-panel data-reveal-left>
+        <span>{primarySection.kicker}</span>
+        <h2>{primarySection.title}</h2>
+        <p>{primarySection.body}</p>
+      </article>
+
+      <article data-detail-story-panel data-reveal-right>
+        <span>{secondarySection.kicker}</span>
+        <h2>{secondarySection.title}</h2>
+        <p>{secondarySection.body}</p>
+      </article>
+    </div>
+
+    <div data-detail-magnetic-grid>
+      {
+        visualCards.map((card) => (
+          <figure
+            data-detail-magnetic-card
+            data-card-position={card.position}
+            data-follow-media
+            style={`--card-tilt:${card.tilt};--card-shift:${card.shift};`}
+            data-reveal={card.reveal}
+          >
+            <div data-detail-magnetic-visual>
+              {poster ? (
+                <img src={poster} alt="" loading="lazy" />
+              ) : (
+                <div data-detail-device-fill aria-hidden="true">
+                  <span>{name}</span>
+                </div>
+              )}
+            </div>
+            <figcaption>{card.label}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <p data-detail-closing data-reveal-right data-detail-closing-label={labels.next}>
+      {labels.closing}
+    </p>
+  </section>
+</main>
+
+<style>
+  [data-detail-page] {
+    min-height: 100vh;
+    overflow: clip;
+    background: #000000;
+    color: var(--color-foreground);
+  }
+
+  [data-detail-hero] {
+    display: grid;
+    gap: clamp(2rem, 8vw, 4rem);
+    min-height: 100svh;
+    padding: clamp(7.5rem, 24vw, 9rem) clamp(1.25rem, 6vw, 4rem) clamp(3rem, 10vw, 5rem);
+    align-items: center;
+  }
+
+  [data-detail-copy] {
+    display: grid;
+    gap: clamp(0.9rem, 3vw, 1.25rem);
+    min-width: 0;
+  }
+
+  [data-detail-kicker],
+  [data-detail-story-panel] span,
+  [data-detail-closing]::before {
+    color: var(--detail-accent);
+    font-size: clamp(0.72rem, 2.8vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  [data-detail-copy] h1 {
+    margin: 0;
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+    font-size: clamp(3.05rem, 17vw, 7rem);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  [data-detail-headline],
+  [data-detail-summary] {
+    margin: 0;
+    max-width: 42rem;
+  }
+
+  [data-detail-headline] {
+    color: color-mix(in srgb, var(--color-foreground) 90%, transparent);
+    font-size: clamp(1.25rem, 6vw, 2.65rem);
+    font-weight: 700;
+    line-height: 1.04;
+  }
+
+  [data-detail-summary] {
+    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+    font-size: clamp(0.98rem, 4vw, 1.2rem);
+    line-height: 1.55;
+  }
+
+  [data-detail-tags] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: clamp(0.25rem, 2vw, 0.75rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-detail-tags] li {
+    padding: 0.55rem 0.78rem;
+    border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--color-card) 68%, transparent);
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  [data-detail-media-wrap],
+  [data-detail-magnetic-card] {
+    transform: perspective(900px) rotateX(calc(var(--media-y, 0) * -3deg))
+      rotateY(calc(var(--media-x, 0) * 4deg))
+      translate3d(calc(var(--media-x, 0) * 12px), calc(var(--media-y, 0) * 12px), 0);
+    transition: transform 0.18s ease-out;
+    will-change: transform;
+  }
+
+  [data-detail-video-frame],
+  [data-detail-magnetic-visual] {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
+    background:
+      radial-gradient(
+        circle at 50% 22%,
+        color-mix(in srgb, var(--detail-accent) 32%, transparent),
+        transparent 32rem
+      ),
+      color-mix(in srgb, var(--color-card) 74%, transparent);
+    box-shadow:
+      0 28px 90px rgba(0, 0, 0, 0.54),
+      0 0 38px color-mix(in srgb, var(--detail-accent) 28%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  [data-detail-video-frame] {
+    border-radius: clamp(1rem, 5vw, 1.8rem);
+    aspect-ratio: 16 / 9;
+  }
+
+  [data-detail-video-frame] video,
+  [data-detail-video-mock],
+  [data-detail-product-visual],
+  [data-detail-magnetic-visual] img,
+  [data-detail-device-fill] {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  [data-detail-video-frame] video,
+  [data-detail-magnetic-visual] img {
+    object-fit: cover;
+  }
+
+  [data-detail-video-mock],
+  [data-detail-product-visual],
+  [data-detail-device-fill] {
+    position: relative;
+  }
+
+  [data-detail-product-visual],
+  [data-detail-device-fill] {
+    display: grid;
+    place-items: center;
+    background: var(--detail-gradient);
+  }
+
+  [data-detail-product-visual]::before,
+  [data-detail-device-fill]::before {
+    content: '';
+    position: absolute;
+    width: 54%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 30%;
+    transform: rotate(-14deg);
+  }
+
+  [data-detail-product-visual] span,
+  [data-detail-device-fill] span {
+    position: relative;
+    max-width: 8ch;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 10vw, 5rem);
+    font-weight: 700;
+    line-height: 0.88;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  [data-detail-video-controls] {
+    position: absolute;
+    left: clamp(0.5rem, 2vw, 0.8rem);
+    right: clamp(0.5rem, 2vw, 0.8rem);
+    bottom: clamp(0.5rem, 2vw, 0.8rem);
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(0.45rem, 2vw, 0.8rem);
+    padding: 0.5rem;
+    border-radius: 0.65rem;
+    background: rgba(0, 0, 0, 0.74);
+    color: #ffffff;
+    font-size: clamp(0.58rem, 2.3vw, 0.72rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  [data-detail-play] {
+    display: grid;
+    min-width: 2.25rem;
+    min-height: 2rem;
+    place-items: center;
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--detail-accent) 78%, #000000);
+  }
+
+  [data-detail-progress] {
+    position: relative;
+    height: 0.22rem;
+    overflow: hidden;
+    border-radius: 999rem;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  [data-detail-progress] span {
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: var(--detail-accent);
+  }
+
+  [data-detail-story] {
+    display: grid;
+    gap: clamp(2.2rem, 8vw, 4rem);
+    padding: clamp(4.5rem, 14vw, 8rem) clamp(1.25rem, 6vw, 4rem) clamp(5rem, 16vw, 9rem);
+    background:
+      radial-gradient(
+        circle at 50% 36%,
+        color-mix(in srgb, var(--detail-accent) 12%, transparent),
+        transparent 34rem
+      ),
+      #000000;
+  }
+
+  [data-detail-story-copy] {
+    display: grid;
+    gap: clamp(1.25rem, 6vw, 2.5rem);
+  }
+
+  [data-detail-story-panel] {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 40rem;
+  }
+
+  [data-detail-story-panel]:nth-child(2) {
+    justify-self: end;
+  }
+
+  [data-detail-story-panel] h2,
+  [data-detail-story-panel] p,
+  [data-detail-closing] {
+    margin: 0;
+  }
+
+  [data-detail-story-panel] h2 {
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 10vw, 4.6rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  [data-detail-story-panel] p,
+  [data-detail-closing] {
+    color: color-mix(in srgb, var(--color-foreground) 74%, transparent);
+    font-size: clamp(1rem, 3.8vw, 1.18rem);
+    line-height: 1.6;
+  }
+
+  [data-detail-magnetic-grid] {
+    display: grid;
+    gap: clamp(1.25rem, 7vw, 2rem);
+  }
+
+  [data-detail-magnetic-card] {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    transform: perspective(900px) rotate(var(--card-tilt)) translateY(var(--card-shift))
+      rotateX(calc(var(--media-y, 0) * -3deg)) rotateY(calc(var(--media-x, 0) * 4deg))
+      translate3d(calc(var(--media-x, 0) * 14px), calc(var(--media-y, 0) * 14px), 0);
+  }
+
+  [data-detail-magnetic-visual] {
+    border-radius: clamp(0.85rem, 4vw, 1.35rem);
+    aspect-ratio: 1.12 / 1;
+  }
+
+  [data-detail-magnetic-card] figcaption {
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 5vw, 1.7rem);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  [data-detail-closing] {
+    max-width: 46rem;
+    justify-self: start;
+  }
+
+  [data-detail-closing]::before {
+    content: attr(data-detail-closing-label);
+    display: block;
+    margin-bottom: 0.7rem;
+  }
+
+  @media (min-width: 760px) {
+    [data-detail-hero] {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    }
+
+    [data-detail-story-copy] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    [data-detail-magnetic-grid] {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(4.5rem, auto));
+      align-items: center;
+      min-height: clamp(34rem, 62vw, 48rem);
+      gap: clamp(0.75rem, 2vw, 1.4rem);
+    }
+
+    [data-card-position='right'] {
+      grid-column: 8 / 13;
+      grid-row: 1 / 3;
+      align-self: start;
+      justify-self: end;
+      width: min(100%, 33rem);
+      z-index: 1;
+    }
+
+    [data-card-position='center'] {
+      grid-column: 4 / 10;
+      grid-row: 2 / 5;
+      align-self: center;
+      justify-self: center;
+      width: min(100%, 44rem);
+      z-index: 3;
+    }
+
+    [data-card-position='left'] {
+      grid-column: 1 / 6;
+      grid-row: 3 / 6;
+      align-self: end;
+      justify-self: start;
+      width: min(100%, 34rem);
+      z-index: 2;
+    }
+
+    [data-card-position='center'] [data-detail-magnetic-visual] {
+      aspect-ratio: 1.46 / 1;
+    }
+
+    [data-detail-closing] {
+      max-width: min(42vw, 34rem);
+      justify-self: end;
+    }
+  }
+
+  @media (min-width: 1180px) {
+    [data-detail-hero],
+    [data-detail-story] {
+      padding-inline: clamp(4rem, 9vw, 11rem);
+    }
+
+    [data-detail-copy] h1 {
+      font-size: clamp(5rem, 7.2vw, 8.6rem);
+    }
+  }
+
+  @media (max-width: 430px) {
+    [data-detail-video-controls] {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    [data-detail-video-controls] span:last-child {
+      display: none;
+    }
+  }
+
+  @media (hover: none), (max-width: 759px) {
+    [data-detail-media-wrap],
+    [data-detail-magnetic-card] {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initDetailLanding() {
+    const page = document.querySelector<HTMLElement>('[data-detail-page]');
+    if (!page) return;
+
+    if (!prefersReducedMotion()) {
+      const leftTargets = Array.from(
+        page.querySelectorAll<HTMLElement>('[data-reveal-left], [data-reveal="left"]'),
+      );
+      const rightTargets = Array.from(
+        page.querySelectorAll<HTMLElement>('[data-reveal-right], [data-reveal="right"]'),
+      );
+
+      for (const target of leftTargets) {
+        gsap.from(target, {
+          opacity: 0,
+          x: -72,
+          duration: 0.75,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: target, start: 'top 84%' },
+        });
+      }
+
+      for (const target of rightTargets) {
+        gsap.from(target, {
+          opacity: 0,
+          x: 72,
+          duration: 0.75,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: target, start: 'top 84%' },
+        });
+      }
+    }
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const media = Array.from(page.querySelectorAll<HTMLElement>('[data-follow-media]'));
+      for (const item of media) {
+        item.addEventListener('pointermove', (event: PointerEvent) => {
+          const rect = item.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          item.style.setProperty('--media-x', String(x));
+          item.style.setProperty('--media-y', String(y));
+        });
+
+        item.addEventListener('pointerleave', () => {
+          item.style.setProperty('--media-x', '0');
+          item.style.setProperty('--media-y', '0');
+        });
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDetailLanding);
+  } else {
+    initDetailLanding();
+  }
+</script>

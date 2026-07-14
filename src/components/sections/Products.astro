@@ -1,69 +1,14 @@
 ---
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+import { products } from '../../config/products';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-const products = [
-  {
-    id: 'hyper-fit',
-    name: 'Hyper Fit',
-    technology: 'Augmented Reality',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #0a2aaa 100%)',
-  },
-  {
-    id: 'hyper-avatar-ai',
-    name: 'Hyper Avatar AI',
-    technology: 'Artificial Intelligence',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 72% 18%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
-  },
-  {
-    id: 'hyper-menu',
-    name: 'Hyper Menu',
-    technology: 'AR + 3D',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
-  },
-  {
-    id: 'hyper-play',
-    name: 'Hyper Play',
-    technology: 'AR Gaming',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
-  },
-  {
-    id: 'hyper-view',
-    name: 'Hyper View',
-    technology: '3D Visualization',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.4), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
-  },
-  {
-    id: 'hyper-build',
-    name: 'Hyper Build',
-    technology: 'AR + 3D',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 76% 28%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #e85d04 0%, #0f3fff 100%)',
-  },
-  {
-    id: 'hyper-beauty',
-    name: 'Hyper Beauty',
-    technology: 'Virtual Try-On',
-    href: '#',
-    gradient:
-      'radial-gradient(circle at 34% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #c77dff 0%, #0f3fff 100%)',
-  },
-];
-
-const allCards = [...products, ...products, ...products];
+const productHref = (slug: string) =>
+  locale === 'en' ? `/en/products/${slug}` : `/productos/${slug}`;
+const productCards = products.map((product) => ({ ...product, href: productHref(product.slug) }));
+const allCards = [...productCards, ...productCards, ...productCards];
 ---
 
 <style is:global>
@@ -189,6 +134,8 @@ const allCards = [...products, ...products, ...products];
     display: flex;
     flex-direction: column;
     cursor: none;
+    color: inherit;
+    text-decoration: none;
     box-shadow:
       0 16px 48px rgba(0, 0, 0, 0.42),
       0 6px 22px rgba(15, 63, 255, 0.18),
@@ -590,11 +537,12 @@ const allCards = [...products, ...products, ...products];
           <div data-products-track>
             {
               allCards.map((product, i) => (
-                <article
+                <a
+                  href={product.href}
                   class="product-card"
                   data-product-card
                   data-href={product.href}
-                  data-product-index={i % 7}
+                  data-product-index={i % products.length}
                   data-product-name={product.name}
                   data-product-tech={product.technology}
                   aria-label={product.name}
@@ -608,7 +556,7 @@ const allCards = [...products, ...products, ...products];
                     <span class="product-card__tech">{product.technology}</span>
                     <h3 class="product-card__name">{product.name}</h3>
                   </div>
-                </article>
+                </a>
               ))
             }
           </div>

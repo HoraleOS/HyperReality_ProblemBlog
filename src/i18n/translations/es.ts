@@ -55,6 +55,7 @@ export const es: TranslationSchema = {
     title1: 'NUESTRAS',
     title2: 'SOLUCIONES.',
     dragHint: 'Arrastra o clic',
+    seeMore: 'Ver mas',
   },
   process: {
     label: 'Roadmap',
@@ -184,6 +185,7 @@ export const es: TranslationSchema = {
   highlights: {
     titleLead: 'Experiencias',
     titleAccent: 'Interactivas',
+    seeMore: 'Ver mas',
     items: {
       cantonesa:
         'Elevamos el antojo con un FOOH dinámico y delicioso que resalta la esencia de Cantonesa con textura, color y sabor.',

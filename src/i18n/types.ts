@@ -51,6 +51,7 @@ export interface TranslationSchema {
     title1: string;
     title2: string;
     dragHint: string;
+    seeMore: string;
   };
   process: {
     label: string;
@@ -123,6 +124,7 @@ export interface TranslationSchema {
   highlights: {
     titleLead: string;
     titleAccent: string;
+    seeMore: string;
     items: {
       cantonesa: string;
       cayala: string;

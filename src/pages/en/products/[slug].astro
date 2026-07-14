@@ -1,0 +1,37 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DetailLanding from '../../../components/pages/DetailLanding.astro';
+import Header from '../../../components/layout/Header.astro';
+import { products, type ProductLanding } from '../../../config/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props as { product: ProductLanding };
+const content = product.landing.en;
+---
+
+<Layout
+  title={`${product.name} | Hyper Reality`}
+  description={content.summary}
+  lang="en"
+  showPreloader={false}
+>
+  <Header />
+  <DetailLanding
+    locale="en"
+    kind="product"
+    name={product.name}
+    eyebrow={content.eyebrow}
+    headline={content.headline}
+    summary={content.summary}
+    tags={content.tags}
+    sections={content.sections}
+    accent="#0f3fff"
+    gradient={product.gradient}
+  />
+</Layout>

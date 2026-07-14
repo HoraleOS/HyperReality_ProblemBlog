@@ -5,13 +5,20 @@ import NavigationHeader from '../interactive/NavigationHeader';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+const homePath = locale === 'en' ? '/en/' : '/';
+const isHome = Astro.url.pathname === homePath;
+const sectionHref = (id: string) => (isHome ? `#${id}` : `${homePath}#${id}`);
 
 const items = [
-  { label: t.navigation.services, ariaLabel: t.navigation.services, link: '#servicios' },
-  { label: t.navigation.cases, ariaLabel: t.navigation.cases, link: '#casos' },
-  { label: t.navigation.technology, ariaLabel: t.navigation.technology, link: '#tecnologia' },
-  { label: t.navigation.about, ariaLabel: t.navigation.about, link: '#nosotros' },
-  { label: t.navigation.contact, ariaLabel: t.navigation.contact, link: '#contacto' },
+  {
+    label: t.navigation.products,
+    ariaLabel: t.navigation.products,
+    link: sectionHref('productos'),
+  },
+  { label: t.navigation.cases, ariaLabel: t.navigation.cases, link: sectionHref('casos') },
+  { label: t.navigation.process, ariaLabel: t.navigation.process, link: sectionHref('proceso') },
+  { label: t.navigation.about, ariaLabel: t.navigation.about, link: sectionHref('nosotros') },
+  { label: t.navigation.contact, ariaLabel: t.navigation.contact, link: sectionHref('contacto') },
 ];
 ---
 

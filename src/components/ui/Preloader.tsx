@@ -43,7 +43,12 @@ export default function Preloader() {
       document.readyState === 'complete' ||
       document.documentElement.dataset.domContentLoaded === 'true';
     let fontsReady = document.fonts.status === 'loaded';
-    let statueReady = document.documentElement.dataset.statueReady === 'true';
+    const hasStatueScene = Boolean(document.querySelector('[data-statue-figure]'));
+    let statueReady = document.documentElement.dataset.statueReady === 'true' || !hasStatueScene;
+    if (!hasStatueScene) {
+      document.documentElement.dataset.statueReady = 'true';
+      document.documentElement.dataset.statueStatus = 'skipped';
+    }
     let frame = 0;
     const startedAt = performance.now();
     const minimumDuration = 3800;

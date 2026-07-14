@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DetailLanding from '../../components/pages/DetailLanding.astro';
+import Header from '../../components/layout/Header.astro';
+import { portfolioLandings, type PortfolioLanding } from '../../config/portfolioLandings';
+
+export function getStaticPaths() {
+  return portfolioLandings.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props as { item: PortfolioLanding };
+const content = item.landing.es;
+---
+
+<Layout
+  title={`${item.name} | Hyper Reality`}
+  description={content.summary}
+  lang="es"
+  showPreloader={false}
+>
+  <Header />
+  <DetailLanding
+    locale="es"
+    kind="portfolio"
+    name={item.name}
+    eyebrow={content.eyebrow}
+    headline={content.headline}
+    summary={content.summary}
+    tags={content.tags}
+    sections={content.sections}
+    accent={item.accent}
+    poster={item.poster}
+    video={item.video}
+  />
+</Layout>
