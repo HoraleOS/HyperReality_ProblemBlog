@@ -133,8 +133,43 @@ export const en: TranslationSchema = {
   },
   contact: {
     label: 'Contact',
-    title1: "LET'S TALK ABOUT",
-    title2: 'YOUR PROJECT.',
+    formTitle: 'Ready to build XR?',
+    title: "Let's talk.",
+    subtitle: 'Partner with Hyper to build your next XR project.',
+    fields: {
+      name: {
+        label: 'Name*',
+        placeholder: 'Full name',
+        error: 'Use letters and spaces only.',
+      },
+      email: {
+        label: 'E-mail*',
+        placeholder: 'Work email',
+        error: 'Enter a valid email address.',
+      },
+      source: {
+        label: 'How did you hear about us?*',
+        placeholder: 'e.g. Referral, LinkedIn, ChatGPT...',
+        error: 'Tell us how you found Hyper.',
+      },
+      message: {
+        label: 'Message*',
+        placeholder: 'Your message',
+        error: 'Write at least 20 characters.',
+      },
+    },
+    captcha: 'Captcha activation pending',
+    button: 'Send Message',
+    pending: 'Form validated. Captcha will be enabled before sending client information.',
+    success: 'Information validated correctly.',
+    benefits: [
+      'End-to-End Delivery',
+      'Startup Speed',
+      'Long-Term Partnership',
+      'Full IP Ownership',
+      'World-Class Team',
+      'Enterprise-Grade',
+    ],
   },
   footer: {
     tagline: 'We amplify the interactions between consumers and brands.',

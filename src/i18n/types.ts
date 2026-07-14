@@ -79,8 +79,36 @@ export interface TranslationSchema {
   };
   contact: {
     label: string;
-    title1: string;
-    title2: string;
+    formTitle: string;
+    title: string;
+    subtitle: string;
+    fields: {
+      name: {
+        label: string;
+        placeholder: string;
+        error: string;
+      };
+      email: {
+        label: string;
+        placeholder: string;
+        error: string;
+      };
+      source: {
+        label: string;
+        placeholder: string;
+        error: string;
+      };
+      message: {
+        label: string;
+        placeholder: string;
+        error: string;
+      };
+    };
+    captcha: string;
+    button: string;
+    pending: string;
+    success: string;
+    benefits: string[];
   };
   footer: {
     tagline: string;
