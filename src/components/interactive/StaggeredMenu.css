@@ -317,7 +317,7 @@
 
 .sm-panel-social:hover,
 .sm-panel-social:focus-visible {
-  color: #ffffff;
+  color: var(--sm-accent, #0f3fff);
   background-color: rgba(255, 255, 255, 0.08);
   transform: scale(1.12);
   outline: none;
@@ -329,7 +329,7 @@
 
 [data-theme='light'] .sm-panel-social:hover,
 [data-theme='light'] .sm-panel-social:focus-visible {
-  color: #000000;
+  color: var(--sm-accent, #0f3fff);
   background-color: rgba(0, 0, 0, 0.06);
 }
 

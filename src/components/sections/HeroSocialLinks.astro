@@ -39,9 +39,9 @@ const socialAriaLabel = locale === 'es' ? 'Redes sociales' : 'Social media';
   [data-hero-social] a:hover,
   [data-hero-social] a:focus-visible {
     background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff !important;
+    color: var(--color-primary) !important;
     transform: scale(1.28);
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 55%, transparent));
   }
 
   [data-hero-social] a:active {
@@ -55,8 +55,8 @@ const socialAriaLabel = locale === 'es' ? 'Redes sociales' : 'Social media';
   [data-theme='light'] [data-hero-social] a:hover,
   [data-theme='light'] [data-hero-social] a:focus-visible {
     background-color: rgba(0, 0, 0, 0.06);
-    color: #000000 !important;
-    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.25));
+    color: var(--color-primary) !important;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-primary) 30%, transparent));
   }
 
   [data-theme='light'] [data-hero-social] div {
