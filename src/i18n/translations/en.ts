@@ -172,7 +172,7 @@ export const en: TranslationSchema = {
     ],
   },
   footer: {
-    headline: ['Some call it', 'immersion', 'we call it', 'HyperReality'],
+    headline: ['Ready for', 'Hyperrreality?'],
     cta: 'Get in touch',
     home: 'Home',
     officesLabel: 'Offices',

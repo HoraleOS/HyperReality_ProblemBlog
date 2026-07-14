@@ -41,8 +41,9 @@ const t = useTranslations(locale);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.26em;
-    color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
+    color: rgba(255, 255, 255, 0.72);
     white-space: nowrap;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.72);
   }
 
   .scroll-hint__mouse {
@@ -50,8 +51,11 @@ const t = useTranslations(locale);
     display: block;
     width: 1.4rem;
     height: 2.25rem;
-    border: 2px solid color-mix(in srgb, var(--color-foreground) 38%, transparent);
+    border: 2px solid rgba(255, 255, 255, 0.62);
     border-radius: 9999px;
+    box-shadow:
+      0 0 12px rgba(0, 0, 0, 0.42),
+      inset 0 0 10px rgba(255, 255, 255, 0.08);
   }
 
   .scroll-hint__mouse::after {
@@ -69,24 +73,13 @@ const t = useTranslations(locale);
 
   .scroll-hint__chevrons {
     display: block;
-    color: color-mix(in srgb, var(--color-foreground) 38%, transparent);
+    color: rgba(255, 255, 255, 0.62);
+    filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.72));
     animation: scroll-hint-bounce 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
   .scroll-hint__chevrons svg {
     display: block;
-  }
-
-  [data-theme='light'] .scroll-hint__label {
-    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
-  }
-
-  [data-theme='light'] .scroll-hint__mouse {
-    border-color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
-  }
-
-  [data-theme='light'] .scroll-hint__chevrons {
-    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
   }
 
   @keyframes scroll-hint-wheel {
