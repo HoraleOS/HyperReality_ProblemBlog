@@ -289,7 +289,8 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.8rem;
     align-items: center;
-    width: min(100%, 32rem);
+    width: fit-content;
+    max-width: min(100%, 32rem);
     margin-top: clamp(1.4rem, 4vw, 2.2rem);
     padding: clamp(0.95rem, 3vw, 1.15rem);
     border: 1px solid color-mix(in srgb, var(--color-primary) 58%, transparent);
@@ -694,7 +695,7 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
     }
 
     [data-process-insight] {
-      width: min(100%, 39rem);
+      max-width: min(100%, 39rem);
     }
 
     [data-process-insight] p {
