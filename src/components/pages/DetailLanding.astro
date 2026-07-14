@@ -117,7 +117,7 @@ const visualCards = [
       <div data-detail-video-frame aria-label={labels.video}>
         {
           video ? (
-            <video controls poster={poster} playsinline preload="metadata">
+            <video controls poster={poster} playsinline preload="metadata" data-detail-video>
               <source src={video} type="video/mp4" />
               <track kind="captions" />
             </video>
@@ -325,8 +325,21 @@ const visualCards = [
   }
 
   [data-detail-video-frame] {
+    display: grid;
+    width: 100%;
     border-radius: clamp(1rem, 5vw, 1.8rem);
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--detail-video-aspect, 16 / 9);
+    place-self: center;
+  }
+
+  [data-detail-video-frame][data-video-orientation='portrait'] {
+    width: auto;
+    height: min(68svh, 46rem);
+    max-width: min(100%, 30rem);
+  }
+
+  [data-detail-video-frame][data-video-orientation='landscape'] {
+    max-height: min(64svh, 42rem);
   }
 
   [data-detail-video-frame] video,
@@ -339,7 +352,10 @@ const visualCards = [
     display: block;
   }
 
-  [data-detail-video-frame] video,
+  [data-detail-video-frame] video {
+    object-fit: contain;
+  }
+
   [data-detail-magnetic-visual] img {
     object-fit: cover;
   }
@@ -622,6 +638,27 @@ const visualCards = [
   function initDetailLanding() {
     const page = document.querySelector<HTMLElement>('[data-detail-page]');
     if (!page) return;
+
+    const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
+    for (const video of videos) {
+      const frame = video.closest<HTMLElement>('[data-detail-video-frame]');
+      if (!frame) continue;
+
+      const applyVideoOrientation = () => {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        if (!width || !height) return;
+
+        frame.style.setProperty('--detail-video-aspect', `${width} / ${height}`);
+        frame.dataset.videoOrientation = height > width ? 'portrait' : 'landscape';
+      };
+
+      if (video.readyState >= 1) {
+        applyVideoOrientation();
+      } else {
+        video.addEventListener('loadedmetadata', applyVideoOrientation, { once: true });
+      }
+    }
 
     if (!prefersReducedMotion()) {
       const leftTargets = Array.from(
