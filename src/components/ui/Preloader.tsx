@@ -192,7 +192,7 @@ export default function Preloader() {
 
           <div className="relative grid min-h-[86px] place-items-center px-8 py-5 md:min-h-[92px] md:px-14">
             {showLoading && (
-              <div className="flex w-full items-center justify-center gap-7 text-center text-card-foreground md:gap-10">
+              <div className="flex w-full items-center justify-center gap-7 text-center text-white md:gap-10">
                 <span className="text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
                   {loadingText}
                 </span>

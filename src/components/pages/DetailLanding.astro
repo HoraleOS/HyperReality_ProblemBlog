@@ -180,20 +180,21 @@ const visualCards = [
           <figure
             data-detail-magnetic-card
             data-card-position={card.position}
-            data-follow-media
             style={`--card-tilt:${card.tilt};--card-shift:${card.shift};`}
             data-reveal={card.reveal}
           >
-            <div data-detail-magnetic-visual>
-              {poster ? (
-                <img src={poster} alt="" loading="lazy" />
-              ) : (
-                <div data-detail-device-fill aria-hidden="true">
-                  <span>{name}</span>
-                </div>
-              )}
+            <div data-detail-magnet-inner data-follow-media>
+              <div data-detail-magnetic-visual>
+                {poster ? (
+                  <img src={poster} alt="" loading="lazy" />
+                ) : (
+                  <div data-detail-device-fill aria-hidden="true">
+                    <span>{name}</span>
+                  </div>
+                )}
+              </div>
+              <figcaption>{card.label}</figcaption>
             </div>
-            <figcaption>{card.label}</figcaption>
           </figure>
         ))
       }
@@ -297,11 +298,9 @@ const visualCards = [
   }
 
   [data-detail-media-wrap],
-  [data-detail-magnetic-card] {
-    transform: perspective(900px) rotateX(calc(var(--media-y, 0) * -3deg))
-      rotateY(calc(var(--media-x, 0) * 4deg))
-      translate3d(calc(var(--media-x, 0) * 12px), calc(var(--media-y, 0) * 12px), 0);
-    transition: transform 0.18s ease-out;
+  [data-detail-magnet-inner] {
+    transform: translate3d(var(--magnet-x, 0), var(--magnet-y, 0), 0);
+    transition: var(--magnet-transition, transform 0.5s ease-in-out);
     will-change: transform;
   }
 
@@ -482,12 +481,13 @@ const visualCards = [
   }
 
   [data-detail-magnetic-card] {
+    margin: 0;
+    transform: perspective(900px) rotate(var(--card-tilt)) translateY(var(--card-shift));
+  }
+
+  [data-detail-magnet-inner] {
     display: grid;
     gap: 0.75rem;
-    margin: 0;
-    transform: perspective(900px) rotate(var(--card-tilt)) translateY(var(--card-shift))
-      rotateX(calc(var(--media-y, 0) * -7deg)) rotateY(calc(var(--media-x, 0) * 9deg))
-      translate3d(calc(var(--media-x, 0) * 26px), calc(var(--media-y, 0) * 26px), 0);
   }
 
   [data-detail-magnetic-visual] {
@@ -501,6 +501,13 @@ const visualCards = [
     font-size: clamp(1.1rem, 5vw, 1.7rem);
     line-height: 1;
     text-transform: uppercase;
+  }
+
+  [data-card-position='right'] figcaption,
+  [data-card-position='center'] figcaption {
+    justify-self: end;
+    max-width: min(100%, 18rem);
+    text-align: right;
   }
 
   [data-detail-closing] {
@@ -600,7 +607,7 @@ const visualCards = [
 
   @media (hover: none), (max-width: 759px) {
     [data-detail-media-wrap],
-    [data-detail-magnetic-card] {
+    [data-detail-magnet-inner] {
       transform: none !important;
     }
   }
@@ -625,23 +632,39 @@ const visualCards = [
       );
 
       for (const target of leftTargets) {
-        gsap.from(target, {
-          opacity: 0,
-          x: -72,
-          duration: 0.75,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: target, start: 'top 84%' },
-        });
+        gsap.fromTo(
+          target,
+          { opacity: 0, x: -72 },
+          {
+            opacity: 1,
+            x: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: target,
+              start: 'top 96%',
+              end: 'top 78%',
+              scrub: 0.8,
+            },
+          },
+        );
       }
 
       for (const target of rightTargets) {
-        gsap.from(target, {
-          opacity: 0,
-          x: 72,
-          duration: 0.75,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: target, start: 'top 84%' },
-        });
+        gsap.fromTo(
+          target,
+          { opacity: 0, x: 72 },
+          {
+            opacity: 1,
+            x: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: target,
+              start: 'top 96%',
+              end: 'top 78%',
+              scrub: 0.8,
+            },
+          },
+        );
       }
     }
 
@@ -649,54 +672,38 @@ const visualCards = [
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     if (canHover) {
-      window.addEventListener('pointermove', (event: PointerEvent) => {
+      const padding = 120;
+      const magnetStrength = 4;
+      const resetMagnet = (item: HTMLElement) => {
+        item.style.setProperty('--magnet-x', '0px');
+        item.style.setProperty('--magnet-y', '0px');
+        item.style.setProperty('--magnet-transition', 'transform 0.5s ease-in-out');
+      };
+
+      window.addEventListener('mousemove', (event: MouseEvent) => {
         for (const item of media) {
-          const rect = item.getBoundingClientRect();
+          const wrapper = item.closest<HTMLElement>('[data-detail-magnetic-card]') ?? item;
+          const rect = wrapper.getBoundingClientRect();
           const centerX = rect.left + rect.width / 2;
           const centerY = rect.top + rect.height / 2;
-          const x = Math.max(-0.5, Math.min(0.5, (event.clientX - centerX) / rect.width));
-          const y = Math.max(-0.5, Math.min(0.5, (event.clientY - centerY) / rect.height));
-          item.style.setProperty('--media-x', String(x));
-          item.style.setProperty('--media-y', String(y));
+          const distanceX = Math.abs(centerX - event.clientX);
+          const distanceY = Math.abs(centerY - event.clientY);
+
+          if (distanceX < rect.width / 2 + padding && distanceY < rect.height / 2 + padding) {
+            const offsetX = (event.clientX - centerX) / magnetStrength;
+            const offsetY = (event.clientY - centerY) / magnetStrength;
+            item.style.setProperty('--magnet-x', `${offsetX}px`);
+            item.style.setProperty('--magnet-y', `${offsetY}px`);
+            item.style.setProperty('--magnet-transition', 'transform 0.3s ease-out');
+          } else {
+            resetMagnet(item);
+          }
         }
       });
 
-      window.addEventListener('pointerleave', () => {
-        for (const item of media) {
-          item.style.setProperty('--media-x', '0');
-          item.style.setProperty('--media-y', '0');
-        }
+      window.addEventListener('mouseleave', () => {
+        for (const item of media) resetMagnet(item);
       });
-
-      for (const item of media) {
-        item.addEventListener('pointermove', (event: PointerEvent) => {
-          const rect = item.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width - 0.5;
-          const y = (event.clientY - rect.top) / rect.height - 0.5;
-          item.style.setProperty('--media-x', String(x));
-          item.style.setProperty('--media-y', String(y));
-        });
-
-        item.addEventListener('pointerleave', () => {
-          item.style.setProperty('--media-x', '0');
-          item.style.setProperty('--media-y', '0');
-        });
-      }
-    } else {
-      for (const item of media) {
-        item.addEventListener('pointermove', (event: PointerEvent) => {
-          const rect = item.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width - 0.5;
-          const y = (event.clientY - rect.top) / rect.height - 0.5;
-          item.style.setProperty('--media-x', String(x));
-          item.style.setProperty('--media-y', String(y));
-        });
-
-        item.addEventListener('pointerleave', () => {
-          item.style.setProperty('--media-x', '0');
-          item.style.setProperty('--media-y', '0');
-        });
-      }
     }
   }
 
