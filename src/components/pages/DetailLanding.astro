@@ -660,6 +660,36 @@ const visualCards = [
       }
     }
 
+    const deactivateVideo = (video: HTMLVideoElement) => {
+      video.pause();
+      video.muted = true;
+    };
+
+    if ('IntersectionObserver' in window && videos.length > 0) {
+      const videoLifecycleObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) {
+              deactivateVideo(entry.target as HTMLVideoElement);
+            }
+          }
+        },
+        { threshold: 0.15 },
+      );
+
+      for (const video of videos) {
+        videoLifecycleObserver.observe(video);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        for (const video of videos) {
+          deactivateVideo(video);
+        }
+      }
+    });
+
     if (!prefersReducedMotion()) {
       const leftTargets = Array.from(
         page.querySelectorAll<HTMLElement>('[data-reveal-left], [data-reveal="left"]'),
