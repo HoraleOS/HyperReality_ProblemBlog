@@ -77,6 +77,18 @@ const t = useTranslations(locale);
     display: block;
   }
 
+  [data-theme='light'] .scroll-hint__label {
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+  }
+
+  [data-theme='light'] .scroll-hint__mouse {
+    border-color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+  }
+
+  [data-theme='light'] .scroll-hint__chevrons {
+    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+  }
+
   @keyframes scroll-hint-wheel {
     0% {
       transform: translateY(0);

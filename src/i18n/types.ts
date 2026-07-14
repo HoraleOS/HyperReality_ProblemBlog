@@ -111,6 +111,12 @@ export interface TranslationSchema {
     benefits: string[];
   };
   footer: {
+    headline: string[];
+    cta: string;
+    home: string;
+    officesLabel: string;
+    emailLabel: string;
+    phoneLabel: string;
     tagline: string;
     rights: string;
   };

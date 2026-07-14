@@ -1,60 +1,523 @@
 ---
-import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { siteConfig } from '../../config/site';
+import { socialLinks } from '../../config/socials';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const year = new Date().getFullYear();
+const homeHref = locale === 'en' ? '/en/' : '/';
+const navItems = [
+  { label: t.footer.home, href: homeHref },
+  { label: t.navigation.products, href: '#productos' },
+  { label: t.navigation.portfolio, href: '#casos' },
+  { label: t.navigation.process, href: '#proceso' },
+  { label: t.navigation.contact, href: '#contacto' },
+];
 ---
 
-<footer data-footer-placeholder>
-  <div data-footer-inner>
-    <p data-footer-name>{siteConfig.name}</p>
-    <p data-footer-tagline>{t.footer.tagline}</p>
-    <p data-footer-rights>© {year} {siteConfig.name}. {t.footer.rights}</p>
+<footer data-site-footer>
+  <div data-footer-shell>
+    <div data-footer-main>
+      <div data-footer-brand>
+        <p data-footer-kicker>{siteConfig.name}</p>
+        <h2>
+          {
+            t.footer.headline.map((line) => (
+              <span class={line === 'HyperReality' ? 'footer-accent' : undefined}>{line}</span>
+            ))
+          }
+        </h2>
+        <a data-footer-cta href="#contacto">
+          {t.footer.cta}
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div data-footer-actions>
+        <nav data-footer-nav aria-label="Footer navigation">
+          {
+            navItems.map((item) => (
+              <a href={item.href}>
+                <span>{item.label}</span>
+              </a>
+            ))
+          }
+        </nav>
+
+        <ul data-footer-socials aria-label="Social links">
+          {
+            socialLinks.map((social) => (
+              <li>
+                <a href={social.href} target="_blank" rel="noreferrer" aria-label={social.label}>
+                  <span set:html={social.icon} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div data-footer-contact>
+      <span data-footer-lightline aria-hidden="true"></span>
+      <div data-footer-contact-grid>
+        <div data-footer-contact-item data-footer-offices>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 21s7-5.4 7-11a7 7 0 0 0-14 0c0 5.6 7 11 7 11z"></path>
+            <path d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path>
+          </svg>
+          <div>
+            <p>{t.footer.officesLabel}</p>
+            {
+              siteConfig.offices.map((office) => (
+                <a href={office.mapUrl} target="_blank" rel="noreferrer">
+                  <strong>{office.label}</strong>
+                  <span>{office.address}</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <a data-footer-contact-item href={`mailto:${siteConfig.contact.email}`}>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16v12H4V6z"></path>
+            <path d="m4 7 8 6 8-6"></path>
+          </svg>
+          <span>
+            <p>{t.footer.emailLabel}</p>
+            <strong>{siteConfig.contact.email}</strong>
+          </span>
+        </a>
+
+        <div data-footer-contact-item data-footer-phones>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6.5 5.5 9 4l3 5-2 1.4c.9 1.8 2.3 3.2 4.1 4.1L15.5 12l5 3-1.5 2.5c-.7 1.1-2 1.6-3.2 1.2-5.1-1.6-8.9-5.4-10.5-10.5-.4-1.2.1-2.5 1.2-3z"
+            ></path>
+          </svg>
+          <div>
+            <p>{t.footer.phoneLabel}</p>
+            {
+              siteConfig.offices.map((office) => (
+                <a href={`tel:${office.phone.replace(/[^\d+]/g, '')}`}>
+                  <strong>{office.label}</strong>
+                  <span>{office.phone}</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p data-footer-rights>&copy; {year} {siteConfig.name}. {t.footer.rights}</p>
   </div>
 </footer>
 
 <style>
-  [data-footer-placeholder] {
-    display: flex;
+  [data-site-footer] {
+    position: relative;
+    overflow: clip;
+    padding: clamp(4rem, 8vw, 6rem) clamp(1.25rem, 6vw, 4rem) clamp(2rem, 4vw, 3rem);
+    background: #000000;
+    color: var(--color-foreground);
+  }
+
+  [data-site-footer]::before {
+    display: none;
+  }
+
+  [data-footer-shell] {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 86rem);
+    margin-inline: auto;
+  }
+
+  [data-footer-main] {
+    display: grid;
+    gap: clamp(3rem, 8vw, 6rem);
+    align-items: start;
+  }
+
+  [data-footer-kicker] {
+    margin: 0 0 0.85rem;
+    color: var(--color-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  [data-footer-brand] h2 {
+    display: grid;
+    gap: 0.05em;
+    margin: 0;
+    max-width: 11ch;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 10vw, 5.8rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    text-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-foreground) 18%, transparent),
+      0 0 20px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+
+  [data-footer-brand] h2 span {
+    display: block;
+  }
+
+  .footer-accent {
+    color: var(--color-primary);
+  }
+
+  [data-footer-cta] {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: clamp(18rem, 40vh, 28rem);
-    padding: clamp(3rem, 8vw, 5rem) clamp(1.25rem, 6vw, 4rem);
-    background: var(--color-background);
+    gap: 0.7rem;
+    min-height: 3.05rem;
+    margin-top: clamp(1.6rem, 4vw, 2.1rem);
+    padding: 0 1.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.5rem;
+    background: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
     color: var(--color-foreground);
-    border-top: 1px solid var(--color-border);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 4px 16px rgba(15, 63, 255, 0.08);
+    overflow: hidden;
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
   }
 
-  [data-footer-inner] {
-    width: 100%;
-    max-width: 72rem;
-    margin-inline: auto;
-    text-align: center;
+  [data-footer-cta]:hover,
+  [data-footer-cta]:focus-visible {
+    background-position: 0% 0;
+    border-color: rgba(15, 63, 255, 0.7);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 4px 24px rgba(15, 63, 255, 0.28);
   }
 
-  [data-footer-name] {
+  [data-footer-cta] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  [data-footer-cta] path {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-footer-actions] {
+    display: grid;
+    gap: clamp(1.4rem, 4vw, 2rem);
+    justify-items: start;
+  }
+
+  [data-footer-socials] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.8rem, 2vw, 1.05rem);
     margin: 0;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.5rem, 6vw, 2.5rem);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    padding: 0;
+    list-style: none;
   }
 
-  [data-footer-tagline] {
-    margin: clamp(0.75rem, 2vw, 1.25rem) auto 0;
-    max-width: 34rem;
-    color: var(--color-muted-foreground);
-    font-size: clamp(0.85rem, 2.5vw, 1rem);
-    line-height: 1.5;
+  [data-footer-socials] a {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    color: color-mix(in srgb, var(--color-foreground) 88%, transparent);
+    text-decoration: none;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 30%, transparent));
+    transition:
+      color 0.22s ease,
+      transform 0.22s ease,
+      filter 0.22s ease;
+  }
+
+  [data-footer-socials] a:hover,
+  [data-footer-socials] a:focus-visible {
+    color: var(--color-primary);
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--color-primary) 70%, transparent));
+  }
+
+  [data-footer-socials] span {
+    display: grid;
+  }
+
+  [data-footer-nav] {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  [data-footer-nav] a {
+    width: fit-content;
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 5vw, 2rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-transform: uppercase;
+    text-shadow: 0 0 16px color-mix(in srgb, var(--color-foreground) 10%, transparent);
+    transition:
+      color 0.22s ease,
+      transform 0.22s ease;
+  }
+
+  [data-footer-nav] a:hover,
+  [data-footer-nav] a:focus-visible {
+    color: var(--color-primary);
+    transform: translateX(0.25rem);
+  }
+
+  [data-footer-contact] {
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  [data-footer-lightline] {
+    position: relative;
+    display: block;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-primary) 62%, transparent),
+      color-mix(in srgb, var(--color-foreground) 64%, transparent),
+      transparent
+    );
+    transform-origin: left center;
+    overflow: visible;
+  }
+
+  [data-footer-lightline]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--footer-line-progress, 0) * 100%);
+    width: clamp(4rem, 16vw, 8rem);
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-primary), #ffffff);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 72%, transparent);
+    transform: translate(-100%, -50%);
+  }
+
+  [data-footer-contact-grid] {
+    display: grid;
+    gap: clamp(1.2rem, 4vw, 2rem);
+    padding-top: clamp(1.2rem, 3vw, 1.7rem);
+  }
+
+  [data-footer-contact-item] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: start;
+    color: color-mix(in srgb, var(--color-foreground) 76%, transparent);
+    text-decoration: none;
+  }
+
+  [data-footer-contact-item] svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--color-primary);
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 62%, transparent));
+  }
+
+  [data-footer-contact-item] svg path {
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-footer-contact-item] p {
+    margin: 0 0 0.35rem;
+    color: color-mix(in srgb, var(--color-foreground) 88%, transparent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  [data-footer-contact-item] a,
+  [data-footer-contact-item] strong,
+  [data-footer-contact-item] span {
+    display: block;
+  }
+
+  [data-footer-contact-item] a {
+    margin-top: 0.45rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  [data-footer-contact-item] strong {
+    color: color-mix(in srgb, var(--color-foreground) 92%, transparent);
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  [data-footer-contact-item] span {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  [data-footer-contact-item]:is(a):hover strong,
+  [data-footer-contact-item] a:hover strong,
+  [data-footer-contact-item]:is(a):focus-visible strong,
+  [data-footer-contact-item] a:focus-visible strong {
+    color: var(--color-primary);
   }
 
   [data-footer-rights] {
-    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
-    color: var(--color-muted-foreground);
-    font-size: clamp(0.7rem, 2vw, 0.8rem);
-    letter-spacing: 0.06em;
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+    color: color-mix(in srgb, var(--color-foreground) 52%, transparent);
+    font-size: clamp(0.72rem, 2vw, 0.82rem);
+    letter-spacing: 0.04em;
+  }
+
+  [data-theme='light'] [data-site-footer] {
+    background: var(--color-background);
+  }
+
+  [data-theme='light'] [data-footer-cta] {
+    border-color: rgba(15, 63, 255, 0.2);
+    background: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 4px 16px rgba(15, 63, 255, 0.1);
+  }
+
+  [data-theme='light'] [data-footer-cta]:hover,
+  [data-theme='light'] [data-footer-cta]:focus-visible {
+    background-position: 0% 0;
+    border-color: #0f3fff;
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 4px 24px rgba(15, 63, 255, 0.3);
+  }
+
+  @media (min-width: 760px) {
+    [data-footer-main] {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-footer-actions] {
+      justify-items: end;
+      padding-top: clamp(0.6rem, 2vw, 1rem);
+    }
+
+    [data-footer-nav] {
+      justify-items: end;
+    }
+
+    [data-footer-socials] {
+      justify-content: flex-end;
+    }
+
+    [data-footer-contact-grid] {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
+    }
+
+    [data-footer-contact-item] + [data-footer-contact-item] {
+      padding-left: clamp(1rem, 3vw, 2rem);
+      border-left: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+    }
+  }
+
+  @media (max-width: 759px) {
+    [data-footer-brand] h2 {
+      max-width: 10ch;
+    }
+
+    [data-footer-contact-grid] {
+      padding-top: 1.6rem;
+    }
   }
 </style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initFooter() {
+    const footer = document.querySelector<HTMLElement>('[data-site-footer]');
+    if (!footer || prefersReducedMotion()) return;
+
+    const headlineLines = Array.from(
+      footer.querySelectorAll<HTMLElement>('[data-footer-brand] h2 span'),
+    );
+    const cta = footer.querySelector<HTMLElement>('[data-footer-cta]');
+    const navLinks = Array.from(footer.querySelectorAll<HTMLElement>('[data-footer-nav] a'));
+    const socialLinks = Array.from(footer.querySelectorAll<HTMLElement>('[data-footer-socials] a'));
+    const lightLine = footer.querySelector<HTMLElement>('[data-footer-lightline]');
+    const contactItems = Array.from(
+      footer.querySelectorAll<HTMLElement>('[data-footer-contact-item]'),
+    );
+    const rights = footer.querySelector<HTMLElement>('[data-footer-rights]');
+    const fadeTargets = [cta, ...navLinks, ...socialLinks, ...contactItems, rights].filter(
+      (target): target is HTMLElement => Boolean(target),
+    );
+
+    gsap.set(headlineLines, { autoAlpha: 0, y: 54 });
+    gsap.set(fadeTargets, { autoAlpha: 0, y: 28 });
+    if (lightLine) gsap.set(lightLine, { scaleX: 0, '--footer-line-progress': 0 });
+
+    const timeline = gsap.timeline({
+      defaults: { ease: 'power3.out' },
+      scrollTrigger: {
+        trigger: footer,
+        start: 'top 78%',
+        end: 'center 48%',
+        scrub: 0.85,
+      },
+    });
+
+    timeline
+      .to(headlineLines, { autoAlpha: 1, y: 0, duration: 0.72, stagger: 0.08 }, 0)
+      .to(cta, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.22)
+      .to(navLinks, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.055 }, 0.16)
+      .to(socialLinks, { autoAlpha: 1, y: 0, duration: 0.48, stagger: 0.045 }, 0.42)
+      .to(contactItems, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.08 }, 0.62)
+      .to(rights, { autoAlpha: 1, y: 0, duration: 0.45 }, 0.82);
+
+    if (lightLine) {
+      timeline.to(lightLine, { scaleX: 1, '--footer-line-progress': 1, duration: 0.8 }, 0.5);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFooter);
+  } else {
+    initFooter();
+  }
+</script>

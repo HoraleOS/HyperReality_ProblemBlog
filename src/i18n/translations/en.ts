@@ -172,6 +172,12 @@ export const en: TranslationSchema = {
     ],
   },
   footer: {
+    headline: ['Some call it', 'immersion', 'we call it', 'HyperReality'],
+    cta: 'Get in touch',
+    home: 'Home',
+    officesLabel: 'Offices',
+    emailLabel: 'Email',
+    phoneLabel: 'Phone',
     tagline: 'We amplify the interactions between consumers and brands.',
     rights: 'All rights reserved.',
   },
