@@ -565,26 +565,20 @@ const t = useTranslations(locale);
 
       const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
 
-      const buildTl = gsap.timeline({ defaults: { ease: 'none' } });
-      if (mobileHint) buildTl.to(mobileHint, { opacity: 0, duration: 0.05, ease: 'power2.out' }, 0);
+      const introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       if (heroLines.length)
-        buildTl.fromTo(
+        introTl.fromTo(
           heroLines,
           { opacity: 0, y: 42 },
-          { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out' },
-          0.08,
+          { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 },
+          0,
         );
       if (heroCta)
-        buildTl.fromTo(
-          heroCta,
-          { opacity: 0, y: 28 },
-          { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' },
-          0.46,
-        );
+        introTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25);
 
-      if (heroTrack) {
+      if (heroTrack && mobileHint) {
         ScrollTrigger.create({
-          animation: buildTl,
+          animation: gsap.to(mobileHint, { opacity: 0, ease: 'none' }),
           trigger: heroTrack,
           start: 'top top',
           end: 'bottom bottom',

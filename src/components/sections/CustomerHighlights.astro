@@ -490,6 +490,13 @@ const items = highlights.map((h) => ({
     }
   }
 
+  @media (max-width: 1279px) and (orientation: landscape) and (max-height: 520px) {
+    [data-highlight-media] > * {
+      width: auto;
+      height: min(74vh, 320px);
+    }
+  }
+
   [data-highlights-section].is-static {
     min-height: auto !important;
   }

@@ -79,3 +79,16 @@
 - Área afectada: Repo completo
 - Resumen: Fase A (typecheck `astro check` + Prettier), testing E2E (Playwright, 3 proyectos), Fase B (ESLint flat config + jsx-a11y), Fase C (Husky + lint-staged en pre-commit) y CI (GitHub Actions con typecheck + lint + format:check + build + e2e) implementados. Imports sin uso eliminados; queda 1 hint falso-positivo por la deprecación de la sobrecarga de `tseslint.config` (API correcta).
 - Criterio de cierre: Cumplido.
+
+### Item 8: Activar layout desktop/3D en iPad landscape (1024–1279)
+
+- Estado: Pendiente
+- Prioridad: Media
+- Área afectada: `StatueScene.tsx`, `HomeIntroScene.astro`, `Products.astro`, `CustomerHighlights.astro`, `config.ts`
+- Problema: El breakpoint desktop es 1280px. Un iPad en landscape (1024–1279) recibe la experiencia mobile (sin estatua 3D, carrusel mobile). Se solicitó activar el layout desktop/3D en ese rango.
+- Riesgo:
+  - Choca con Item 2 (TD-002): "Nunca activar en mobile sin validación de rendimiento". El modelo comprimido (2.37MB, ~67MB GPU, 130k vértices) + scroll pinneado GSAP debe validarse en iPad real.
+  - Cambio amplio y coordinado en 5 archivos: el breakpoint 1280 gobierna la estatua, el carrusel infinito con cursor custom de Products y el scroll horizontal pinneado de Portfolio, no solo el 3D.
+  - iPads son touch (`hover: none`); Products/Highlights eligen su versión mobile por `hover: none`, no solo por ancho. Bajar solo el ancho produce un híbrido inconsistente (estatua desktop + Products/Portfolio mobile). El cursor "DRAG OR CLICK" de Products está diseñado para mouse, no touch.
+- Solución recomendada: Ticket propio con (a) decisión de si el 3D aplica a touch/tablet, (b) adaptación de Products/Highlights al layout desktop en touch, (c) validación de rendimiento y scroll en iPad físico antes de bajar el breakpoint.
+- Criterio de cierre: Layout desktop/3D validado en iPad real (perf + touch) o decisión de producto de mantener mobile en ese rango.

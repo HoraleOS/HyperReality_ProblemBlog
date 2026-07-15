@@ -491,6 +491,20 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
   }
 
+  @media (max-width: 1279px) and (orientation: landscape) and (max-height: 520px) {
+    .product-card {
+      flex-basis: clamp(230px, 60vh, 330px);
+    }
+
+    .product-card__info {
+      padding: clamp(0.6rem, 2.5vh, 1rem) clamp(0.9rem, 3vw, 1.35rem);
+    }
+
+    .product-card__name {
+      font-size: clamp(1.3rem, 5vw, 2rem);
+    }
+  }
+
   [data-theme='light'] .product-card {
     border-color: rgba(0, 0, 0, 0.08);
     box-shadow:
