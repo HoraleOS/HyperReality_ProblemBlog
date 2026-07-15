@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
+import FuzzyText from './FuzzyText';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 
@@ -158,6 +159,7 @@ export default function Preloader() {
 
   const showLoading = phase === 'counting';
   const showWelcome = phase === 'welcome' || phase === 'revealing';
+  const reduceMotion = prefersReducedMotion();
   const progressWidth = `${showWelcome ? 100 : count}%`;
   const loadingContent = (
     <>
@@ -250,13 +252,22 @@ export default function Preloader() {
                 aria-label={`${welcomeText}. ${enterText}`}
               >
                 <span className="preloader-welcome-copy flex max-w-full flex-col items-center justify-center gap-1 text-white">
+                  <span className="sr-only">{welcomeText}</span>
                   {welcomeLines.map((line) => (
-                    <span
+                    <FuzzyText
                       key={line}
-                      className="block max-w-full whitespace-nowrap text-[clamp(1.75rem,2.75vw,3rem)] font-bold uppercase leading-[0.92] tracking-normal text-white drop-shadow-[0_0_14px_rgba(255,255,255,0.16)]"
+                      fontSize="clamp(1.75rem,2.75vw,3rem)"
+                      fontWeight={700}
+                      fontFamily="'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif"
+                      color="#ffffff"
+                      enableHover={false}
+                      baseIntensity={reduceMotion ? 0 : 0.08}
+                      fuzzRange={reduceMotion ? 0 : 10}
+                      fps={reduceMotion ? 12 : 30}
+                      className="preloader-fuzzy-line pointer-events-none block max-w-full"
                     >
                       {line}
-                    </span>
+                    </FuzzyText>
                   ))}
                 </span>
               </button>
@@ -294,6 +305,12 @@ export default function Preloader() {
           .preloader-marquee-text {
             font-size: clamp(9rem, 42vw, 22rem);
           }
+
+          .preloader-fuzzy-line {
+            width: auto;
+            max-width: 100%;
+            height: auto;
+          }
         }
 
         @media (max-width: 1023px) and (orientation: landscape) {
@@ -313,6 +330,10 @@ export default function Preloader() {
 
           .preloader-marquee-text {
             font-size: clamp(8rem, 30vw, 18rem);
+          }
+
+          .preloader-fuzzy-line {
+            max-height: clamp(1.55rem, 7svh, 2.45rem);
           }
         }
 
@@ -334,6 +355,12 @@ export default function Preloader() {
           .preloader-loading-count {
             font-size: clamp(0.95rem, 4.8vw, 1.2rem);
           }
+        }
+
+        .preloader-fuzzy-line {
+          max-width: 100%;
+          height: auto;
+          filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.16));
         }
       `}</style>
     </div>
