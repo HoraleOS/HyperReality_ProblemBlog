@@ -6,14 +6,6 @@ import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const year = new Date().getFullYear();
-const homeHref = locale === 'en' ? '/en/' : '/';
-const navItems = [
-  { label: t.footer.home, href: homeHref },
-  { label: t.navigation.products, href: '#productos' },
-  { label: t.navigation.portfolio, href: '#casos' },
-  { label: t.navigation.process, href: '#proceso' },
-  { label: t.navigation.contact, href: '#contacto' },
-];
 ---
 
 <footer data-site-footer>
@@ -36,16 +28,6 @@ const navItems = [
       </div>
 
       <div data-footer-actions>
-        <nav data-footer-nav aria-label="Footer navigation">
-          {
-            navItems.map((item) => (
-              <a href={item.href}>
-                <span>{item.label}</span>
-              </a>
-            ))
-          }
-        </nav>
-
         <ul data-footer-socials aria-label="Social links">
           {
             socialLinks.map((social) => (
@@ -228,62 +210,48 @@ const navItems = [
   [data-footer-socials] {
     display: flex;
     flex-wrap: wrap;
-    gap: clamp(0.8rem, 2vw, 1.05rem);
+    gap: clamp(0.35rem, 1.1vw, 0.6rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   [data-footer-socials] a {
-    display: grid;
-    width: 1.5rem;
-    height: 1.5rem;
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
     place-items: center;
-    color: color-mix(in srgb, var(--color-foreground) 88%, transparent);
+    border-radius: 9999px;
+    color: color-mix(in srgb, var(--color-foreground) 62%, transparent);
     text-decoration: none;
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 30%, transparent));
+    transform-origin: center;
     transition:
-      color 0.22s ease,
-      transform 0.22s ease,
-      filter 0.22s ease;
+      background-color 0.2s,
+      color 0.2s,
+      filter 0.2s,
+      transform 0.2s;
   }
 
   [data-footer-socials] a:hover,
   [data-footer-socials] a:focus-visible {
+    background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
     color: var(--color-primary);
-    transform: translateY(-2px);
-    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--color-primary) 70%, transparent));
+    transform: scale(1.28);
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 55%, transparent));
   }
 
   [data-footer-socials] span {
     display: grid;
   }
 
-  [data-footer-nav] {
-    display: grid;
-    gap: 0.8rem;
-  }
-
-  [data-footer-nav] a {
-    width: fit-content;
-    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
-    font-family: var(--font-display);
-    font-size: clamp(1.45rem, 5vw, 2rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0;
-    text-decoration: none;
-    text-transform: uppercase;
-    text-shadow: 0 0 16px color-mix(in srgb, var(--color-foreground) 10%, transparent);
-    transition:
-      color 0.22s ease,
-      transform 0.22s ease;
-  }
-
-  [data-footer-nav] a:hover,
-  [data-footer-nav] a:focus-visible {
-    color: var(--color-primary);
-    transform: translateX(0.25rem);
+  :global([data-footer-socials] svg) {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
   }
 
   [data-footer-contact] {
@@ -407,12 +375,9 @@ const navItems = [
     }
 
     [data-footer-actions] {
+      align-self: end;
       justify-items: end;
-      padding-top: clamp(0.6rem, 2vw, 1rem);
-    }
-
-    [data-footer-nav] {
-      justify-items: end;
+      padding-bottom: 0.4rem;
     }
 
     [data-footer-socials] {
@@ -459,14 +424,13 @@ const navItems = [
       footer.querySelectorAll<HTMLElement>('[data-footer-brand] h2 span'),
     );
     const cta = footer.querySelector<HTMLElement>('[data-footer-cta]');
-    const navLinks = Array.from(footer.querySelectorAll<HTMLElement>('[data-footer-nav] a'));
     const socialLinks = Array.from(footer.querySelectorAll<HTMLElement>('[data-footer-socials] a'));
     const lightLine = footer.querySelector<HTMLElement>('[data-footer-lightline]');
     const contactItems = Array.from(
       footer.querySelectorAll<HTMLElement>('[data-footer-contact-item]'),
     );
     const rights = footer.querySelector<HTMLElement>('[data-footer-rights]');
-    const fadeTargets = [cta, ...navLinks, ...socialLinks, ...contactItems, rights].filter(
+    const fadeTargets = [cta, ...socialLinks, ...contactItems, rights].filter(
       (target): target is HTMLElement => Boolean(target),
     );
 
@@ -487,7 +451,6 @@ const navItems = [
     timeline
       .to(headlineLines, { autoAlpha: 1, y: 0, duration: 0.72, stagger: 0.08 }, 0)
       .to(cta, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.22)
-      .to(navLinks, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.055 }, 0.16)
       .to(socialLinks, { autoAlpha: 1, y: 0, duration: 0.48, stagger: 0.045 }, 0.42)
       .to(contactItems, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.08 }, 0.62)
       .to(rights, { autoAlpha: 1, y: 0, duration: 0.45 }, 0.82);

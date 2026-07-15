@@ -326,7 +326,9 @@ const visualCards = [
 
   [data-detail-video-frame] {
     display: grid;
-    width: 100%;
+    width: min(100%, 58rem);
+    max-width: calc(100vw - 2.5rem);
+    max-height: min(68svh, 46rem);
     border-radius: clamp(1rem, 5vw, 1.8rem);
     aspect-ratio: var(--detail-video-aspect, 16 / 9);
     place-self: center;
@@ -334,12 +336,13 @@ const visualCards = [
 
   [data-detail-video-frame][data-video-orientation='portrait'] {
     width: auto;
-    height: min(68svh, 46rem);
-    max-width: min(100%, 30rem);
+    height: min(70svh, 46rem);
+    max-width: min(calc(100vw - 2.5rem), 32rem);
   }
 
   [data-detail-video-frame][data-video-orientation='landscape'] {
-    max-height: min(64svh, 42rem);
+    width: min(100%, 58rem);
+    max-height: min(66svh, 42rem);
   }
 
   [data-detail-video-frame] video,
@@ -498,7 +501,12 @@ const visualCards = [
 
   [data-detail-magnetic-card] {
     margin: 0;
-    transform: perspective(900px) rotate(var(--card-tilt)) translateY(var(--card-shift));
+    transform: perspective(900px) rotate(var(--card-tilt))
+      translateY(calc(var(--card-shift) + var(--card-extra-shift, 0%)));
+  }
+
+  [data-card-position='left'] {
+    --card-extra-shift: 5%;
   }
 
   [data-detail-magnet-inner] {
@@ -557,24 +565,24 @@ const visualCards = [
 
     [data-detail-magnetic-grid] {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: repeat(5, minmax(4.5rem, auto));
+      grid-template-rows: repeat(6, minmax(4.5rem, auto));
       align-items: center;
-      min-height: clamp(34rem, 62vw, 48rem);
-      gap: clamp(0.75rem, 2vw, 1.4rem);
+      min-height: clamp(38rem, 72vw, 57rem);
+      gap: clamp(1rem, 2.6vw, 2rem);
     }
 
     [data-card-position='right'] {
-      grid-column: 8 / 13;
+      grid-column: 9 / 13;
       grid-row: 1 / 3;
       align-self: start;
       justify-self: end;
-      width: min(100%, 33rem);
+      width: min(100%, 32rem);
       z-index: 1;
     }
 
     [data-card-position='center'] {
       grid-column: 4 / 10;
-      grid-row: 2 / 5;
+      grid-row: 3 / 6;
       align-self: center;
       justify-self: center;
       width: min(100%, 44rem);
@@ -583,11 +591,12 @@ const visualCards = [
 
     [data-card-position='left'] {
       grid-column: 1 / 6;
-      grid-row: 3 / 6;
+      grid-row: 5 / 7;
       align-self: end;
       justify-self: start;
-      width: min(100%, 34rem);
+      width: min(100%, 32rem);
       z-index: 2;
+      --card-extra-shift: 7%;
     }
 
     [data-card-position='center'] [data-detail-magnetic-visual] {
@@ -611,7 +620,123 @@ const visualCards = [
     }
   }
 
+  @media (max-width: 1023px) {
+    [data-detail-hero] {
+      min-height: auto;
+      padding-top: clamp(7rem, 18svh, 8.5rem);
+    }
+
+    [data-detail-video-frame] {
+      width: min(100%, calc(100vw - 2.5rem));
+      max-height: min(62svh, 38rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(66svh, 39rem);
+      max-width: min(calc(100vw - 2.5rem), 26rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(100%, calc(100vw - 2.5rem));
+      max-height: min(58svh, 35rem);
+    }
+
+    [data-card-position='left'] {
+      --card-extra-shift: 10%;
+    }
+  }
+
+  @media (max-width: 1023px) and (orientation: portrait) {
+    [data-detail-hero] {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 759px) {
+    [data-detail-story] {
+      padding-top: clamp(4rem, 12vw, 5.5rem);
+    }
+
+    [data-detail-magnetic-grid] {
+      gap: clamp(1.9rem, 9vw, 2.7rem);
+    }
+
+    [data-detail-magnetic-card] {
+      width: min(100%, calc(100vw - 2.25rem));
+      justify-self: center;
+    }
+
+    [data-card-position='right'],
+    [data-card-position='center'],
+    [data-card-position='left'] {
+      --card-extra-shift: 0%;
+    }
+
+    [data-card-position='left'] {
+      margin-top: clamp(1rem, 8vw, 2.25rem);
+    }
+
+    [data-card-position='right'] figcaption,
+    [data-card-position='center'] figcaption,
+    [data-card-position='left'] figcaption {
+      justify-self: end;
+      max-width: min(100%, 16rem);
+      text-align: right;
+    }
+
+    [data-detail-closing] {
+      justify-self: end;
+      max-width: min(100%, 22rem);
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 1023px) and (orientation: landscape) {
+    [data-detail-hero] {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      min-height: 100svh;
+      padding-top: clamp(5.2rem, 14svh, 7rem);
+      padding-bottom: clamp(2rem, 8svh, 3.5rem);
+    }
+
+    [data-detail-copy] h1 {
+      font-size: clamp(2.4rem, 7.5vw, 4.6rem);
+    }
+
+    [data-detail-headline] {
+      font-size: clamp(1rem, 3.1vw, 1.45rem);
+    }
+
+    [data-detail-summary] {
+      font-size: clamp(0.85rem, 2vw, 1rem);
+    }
+
+    [data-detail-video-frame] {
+      width: min(52vw, 38rem);
+      max-height: min(76svh, 30rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(78svh, 29rem);
+      max-width: min(34vw, 18rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(52vw, 38rem);
+      max-height: min(74svh, 29rem);
+    }
+  }
+
   @media (max-width: 430px) {
+    [data-detail-video-frame] {
+      max-height: min(58svh, 32rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(60svh, 34rem);
+      max-width: min(calc(100vw - 2rem), 22rem);
+    }
+
     [data-detail-video-controls] {
       grid-template-columns: auto minmax(0, 1fr) auto;
     }
