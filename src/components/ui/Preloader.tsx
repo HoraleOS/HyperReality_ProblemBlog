@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
-import FuzzyText from './FuzzyText';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 
@@ -61,14 +60,6 @@ export default function Preloader() {
   }, [phase]);
 
   useEffect(() => {
-    if (phase === 'done') return;
-    if (!prefersReducedMotion()) return;
-    document.body.style.overflow = '';
-    setPhase('done');
-    dispatchPreloaderDone();
-  }, [phase]);
-
-  useEffect(() => {
     if (phase !== 'counting') return;
 
     let pageLoaded =
@@ -82,7 +73,7 @@ export default function Preloader() {
     }
     let frame = 0;
     const startedAt = performance.now();
-    const minimumDuration = 6200;
+    const minimumDuration = prefersReducedMotion() ? 5200 : 6200;
 
     const onPageLoaded = () => {
       pageLoaded = true;
@@ -167,6 +158,17 @@ export default function Preloader() {
 
   const showLoading = phase === 'counting';
   const showWelcome = phase === 'welcome' || phase === 'revealing';
+  const progressWidth = `${showWelcome ? 100 : count}%`;
+  const loadingContent = (
+    <>
+      <span className="preloader-loading-label text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
+        {loadingText}
+      </span>
+      <span className="preloader-loading-count text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold leading-none tabular-nums">
+        {`${count}%`}
+      </span>
+    </>
+  );
 
   const startReveal = () => {
     const rect = buttonRef.current?.getBoundingClientRect();
@@ -220,19 +222,23 @@ export default function Preloader() {
         >
           <div
             className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-300 ease-out"
-            style={{ width: `${showWelcome ? 100 : count}%` }}
+            style={{ width: progressWidth }}
           />
 
           <div className="preloader-button relative grid min-h-[86px] place-items-center px-8 py-5 md:min-h-[92px] md:px-14">
             {showLoading && (
-              <div className="preloader-loading-row flex w-full items-center justify-center gap-7 text-center text-white md:gap-10">
-                <span className="preloader-loading-label text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
-                  {loadingText}
-                </span>
-                <span className="preloader-loading-count text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold leading-none tabular-nums">
-                  {`${count}%`}
-                </span>
-              </div>
+              <>
+                <div className="preloader-loading-row relative z-10 flex w-full items-center justify-center gap-7 text-center text-foreground md:gap-10">
+                  {loadingContent}
+                </div>
+                <div
+                  className="preloader-loading-row pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-7 overflow-hidden px-8 text-center text-white md:gap-10 md:px-14"
+                  style={{ clipPath: `inset(0 ${100 - (showWelcome ? 100 : count)}% 0 0)` }}
+                  aria-hidden="true"
+                >
+                  {loadingContent}
+                </div>
+              </>
             )}
 
             {showWelcome && (
@@ -243,22 +249,14 @@ export default function Preloader() {
                 className="grid h-full min-h-[46px] w-full place-items-center text-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 aria-label={`${welcomeText}. ${enterText}`}
               >
-                <span className="flex max-w-full flex-col items-center justify-center gap-1">
+                <span className="preloader-welcome-copy flex max-w-full flex-col items-center justify-center gap-1 text-white">
                   {welcomeLines.map((line) => (
-                    <FuzzyText
+                    <span
                       key={line}
-                      fontFamily="'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif"
-                      fontWeight={700}
-                      color="#ffffff"
-                      enableHover={false}
-                      baseIntensity={0.08}
-                      fuzzRange={10}
-                      letterSpacing={0}
-                      fontSize="clamp(1.75rem, 2.75vw, 3rem)"
-                      className="pointer-events-none block max-w-full"
+                      className="block max-w-full whitespace-nowrap text-[clamp(1.75rem,2.75vw,3rem)] font-bold uppercase leading-[0.92] tracking-normal text-white drop-shadow-[0_0_14px_rgba(255,255,255,0.16)]"
                     >
                       {line}
-                    </FuzzyText>
+                    </span>
                   ))}
                 </span>
               </button>
