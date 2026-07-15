@@ -15,6 +15,7 @@ import { checkWebGLSupport, getDeviceProfile, MODEL_URL } from './config';
 import { statueController } from './statueController';
 
 const MAX_STATUE_RETRIES = 1;
+const MAX_CONTEXT_RECOVERIES = 2;
 const FALLBACK_IMAGE = '/images/hero-statue-3d.png';
 
 const StatueModel = lazy(() =>
@@ -69,8 +70,10 @@ export default function StatueScene() {
   const [desktop, setDesktop] = useState(false);
   const [readyToResolve, setReadyToResolve] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [canvasKey, setCanvasKey] = useState(0);
   const [failed, setFailed] = useState(false);
   const retryRef = useRef(0);
+  const recoveryRef = useRef(0);
   const profile = useMemo(() => getDeviceProfile(), []);
   const handleModelReady = useCallback(() => notifyStatueReady('ready'), []);
 
@@ -84,6 +87,24 @@ export default function StatueScene() {
     setFailed(true);
     notifyStatueReady('error');
   }, []);
+
+  const handleContextLost = useCallback((event: Event) => {
+    event.preventDefault();
+    if (recoveryRef.current >= MAX_CONTEXT_RECOVERIES) {
+      setFailed(true);
+      notifyStatueReady('error');
+      return;
+    }
+    recoveryRef.current += 1;
+    window.setTimeout(() => setCanvasKey((key) => key + 1), 400);
+  }, []);
+
+  const handleCanvasCreated = useCallback(
+    (state: { gl: { domElement: HTMLCanvasElement } }) => {
+      state.gl.domElement.addEventListener('webglcontextlost', handleContextLost, false);
+    },
+    [handleContextLost],
+  );
 
   useEffect(() => {
     if (!checkWebGLSupport()) setSupported(false);
@@ -121,6 +142,8 @@ export default function StatueScene() {
 
   return (
     <Canvas
+      key={canvasKey}
+      onCreated={handleCanvasCreated}
       dpr={profile.dpr}
       gl={{
         alpha: true,
