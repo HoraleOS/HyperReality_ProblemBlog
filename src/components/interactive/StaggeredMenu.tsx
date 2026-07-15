@@ -27,7 +27,44 @@ const getNavigationTarget = (id: string, fallback: HTMLElement) => {
   );
 };
 
+const getElementTop = (element: HTMLElement) =>
+  window.scrollY + element.getBoundingClientRect().top;
+
+const getDesktopStoryTarget = (id: string) => {
+  if (!window.matchMedia('(min-width: 1280px)').matches) return null;
+
+  const introTrack = document.querySelector<HTMLElement>('[data-intro-track]');
+  const productsSection = document.querySelector<HTMLElement>('[data-products-section]');
+  const highlightsSection = document.querySelector<HTMLElement>('[data-highlights-section]');
+  const processSection = document.querySelector<HTMLElement>('[data-process-section]');
+
+  if ((id === 'hero-section' || id === 'nosotros') && introTrack && isVisibleElement(introTrack)) {
+    const top = getElementTop(introTrack);
+    const distance = Math.max(0, introTrack.offsetHeight - window.innerHeight);
+    const progress = id === 'hero-section' ? 0.34 : 0.92;
+
+    return Math.max(0, top + distance * progress);
+  }
+
+  if (id === 'productos' && productsSection) {
+    return Math.max(0, getElementTop(productsSection));
+  }
+
+  if (id === 'casos' && highlightsSection) {
+    return Math.max(0, getElementTop(highlightsSection));
+  }
+
+  if (id === 'proceso' && processSection) {
+    return Math.max(0, getElementTop(processSection) + processSection.offsetHeight * 0.29);
+  }
+
+  return null;
+};
+
 const getScrollTopForTarget = (id: string, element: HTMLElement) => {
+  const storyTarget = getDesktopStoryTarget(id);
+  if (storyTarget !== null) return storyTarget;
+
   const rect = element.getBoundingClientRect();
   const elementTop = window.scrollY + rect.top;
   const viewportHeight = window.innerHeight;
@@ -44,7 +81,11 @@ const getScrollTopForTarget = (id: string, element: HTMLElement) => {
   return Math.max(0, elementTop + rect.height / 2 - viewportHeight / 2);
 };
 
-const centerHashTarget = (hash: string, updateHistory: boolean) => {
+const centerHashTarget = (
+  hash: string,
+  updateHistory: boolean,
+  behavior: ScrollBehavior = 'smooth',
+) => {
   if (!hash || typeof window === 'undefined') return false;
 
   const id = decodeURIComponent(hash.replace(/^#/, ''));
@@ -54,7 +95,7 @@ const centerHashTarget = (hash: string, updateHistory: boolean) => {
   const navigationTarget = getNavigationTarget(id, target);
   const nextTop = getScrollTopForTarget(id, navigationTarget);
 
-  window.scrollTo({ top: nextTop, behavior: 'smooth' });
+  window.scrollTo({ top: nextTop, behavior });
 
   if (updateHistory) {
     window.history.pushState(null, '', `#${id}`);
@@ -421,16 +462,18 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   useEffect(() => {
     const scrollCurrentHash = () => {
       if (!window.location.hash) return;
-      centerHashTarget(window.location.hash, false);
+      centerHashTarget(window.location.hash, false, 'auto');
     };
 
-    const timeout = window.setTimeout(scrollCurrentHash, 180);
+    const timeouts = [180, 700, 1400, 2400].map((delay) =>
+      window.setTimeout(scrollCurrentHash, delay),
+    );
     window.addEventListener('hashchange', scrollCurrentHash);
     window.addEventListener('hr:preloader-done', scrollCurrentHash);
     window.addEventListener('hr:visual-ready', scrollCurrentHash);
 
     return () => {
-      window.clearTimeout(timeout);
+      timeouts.forEach((timeout) => window.clearTimeout(timeout));
       window.removeEventListener('hashchange', scrollCurrentHash);
       window.removeEventListener('hr:preloader-done', scrollCurrentHash);
       window.removeEventListener('hr:visual-ready', scrollCurrentHash);

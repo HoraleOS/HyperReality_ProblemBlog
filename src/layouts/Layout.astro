@@ -64,7 +64,10 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
         const onEn = window.location.pathname.startsWith('/en');
         if (lang === 'en' && !onEn) {
           window.location.replace(
-            '/en' + (window.location.pathname === '/' ? '' : window.location.pathname),
+            '/en' +
+              (window.location.pathname === '/' ? '' : window.location.pathname) +
+              window.location.search +
+              window.location.hash,
           );
         }
 

@@ -71,10 +71,8 @@ export default function Preloader() {
   useEffect(() => {
     if (phase !== 'counting') return;
 
-    let domContentLoaded =
-      document.readyState === 'interactive' ||
-      document.readyState === 'complete' ||
-      document.documentElement.dataset.domContentLoaded === 'true';
+    let pageLoaded =
+      document.readyState === 'complete' || document.documentElement.dataset.pageLoaded === 'true';
     let fontsReady = document.fonts.status === 'loaded';
     const hasStatueScene = Boolean(document.querySelector('[data-statue-figure]'));
     let statueReady = document.documentElement.dataset.statueReady === 'true' || !hasStatueScene;
@@ -84,11 +82,11 @@ export default function Preloader() {
     }
     let frame = 0;
     const startedAt = performance.now();
-    const minimumDuration = 3800;
+    const minimumDuration = 6200;
 
-    const onDomContentLoaded = () => {
-      domContentLoaded = true;
-      document.documentElement.dataset.domContentLoaded = 'true';
+    const onPageLoaded = () => {
+      pageLoaded = true;
+      document.documentElement.dataset.pageLoaded = 'true';
     };
     const onStatueReady = () => {
       statueReady = true;
@@ -103,15 +101,18 @@ export default function Preloader() {
       window.clearTimeout(fontsFallback);
     });
 
-    window.addEventListener('hr:dom-content-loaded', onDomContentLoaded, { once: true });
-    document.addEventListener('DOMContentLoaded', onDomContentLoaded, { once: true });
+    if (document.readyState === 'complete') {
+      onPageLoaded();
+    } else {
+      window.addEventListener('load', onPageLoaded, { once: true });
+    }
     window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
 
     const tick = (now: number) => {
       const elapsed = now - startedAt;
       const baseProgress = Math.min(elapsed / minimumDuration, 1);
       const easedProgress = 1 - Math.pow(1 - baseProgress, 2.2);
-      const canComplete = domContentLoaded && fontsReady && statueReady;
+      const canComplete = pageLoaded && fontsReady && statueReady;
       const maxAllowed = canComplete ? 100 : 96;
       const nextCount = Math.min(Math.floor(easedProgress * 100), maxAllowed);
 
@@ -130,8 +131,7 @@ export default function Preloader() {
     return () => {
       window.clearTimeout(fontsFallback);
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('hr:dom-content-loaded', onDomContentLoaded);
-      document.removeEventListener('DOMContentLoaded', onDomContentLoaded);
+      window.removeEventListener('load', onPageLoaded);
       window.removeEventListener('hr:statue-ready', onStatueReady);
     };
   }, [phase]);
