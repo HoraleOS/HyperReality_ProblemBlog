@@ -4,6 +4,7 @@ export interface TranslationSchema {
     description: string;
   };
   navigation: {
+    home: string;
     services: string;
     cases: string;
     technology: string;

@@ -6,6 +6,7 @@ export const en: TranslationSchema = {
     description: 'We create immersive experiences that connect, surprise, and generate impact.',
   },
   navigation: {
+    home: 'Home',
     services: 'Services',
     cases: 'Cases',
     technology: 'Technology',

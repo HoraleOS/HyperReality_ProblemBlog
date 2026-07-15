@@ -4,7 +4,26 @@ import FuzzyText from './FuzzyText';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 
+const PRELOADER_SESSION_KEY = 'hr-preloader-seen';
+
+function hasSeenPreloader() {
+  try {
+    return window.sessionStorage.getItem(PRELOADER_SESSION_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function markPreloaderSeen() {
+  try {
+    window.sessionStorage.setItem(PRELOADER_SESSION_KEY, 'true');
+  } catch {
+    return;
+  }
+}
+
 function dispatchPreloaderDone() {
+  markPreloaderSeen();
   document.documentElement.dataset.preloaderDone = 'true';
   window.dispatchEvent(new CustomEvent('hr:preloader-done'));
 }
@@ -22,18 +41,32 @@ export default function Preloader() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!prefersReducedMotion()) return;
+    if (!hasSeenPreloader()) return;
     document.body.style.overflow = '';
     setPhase('done');
     dispatchPreloaderDone();
   }, []);
+
+  useEffect(() => {
+    if (phase !== 'done' || document.documentElement.dataset.preloaderDone === 'true') return;
+    dispatchPreloaderDone();
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'done') return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'done') return;
+    if (!prefersReducedMotion()) return;
+    document.body.style.overflow = '';
+    setPhase('done');
+    dispatchPreloaderDone();
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== 'counting') return;

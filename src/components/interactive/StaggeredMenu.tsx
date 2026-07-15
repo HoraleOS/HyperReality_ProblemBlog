@@ -6,6 +6,44 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 const COMPACT_HEADER_SCROLL_Y = 24;
 const HERO_SOCIALS_TRANSFER_RATIO = 0.8;
 
+const isVisibleElement = (element: HTMLElement) => {
+  const rect = element.getBoundingClientRect();
+  const styles = window.getComputedStyle(element);
+
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    styles.display !== 'none' &&
+    styles.visibility !== 'hidden' &&
+    Number.parseFloat(styles.opacity || '1') > 0.01
+  );
+};
+
+const getNavigationTarget = (id: string, fallback: HTMLElement) => {
+  const candidates = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-target]'));
+  return (
+    candidates.find((element) => element.dataset.navTarget === id && isVisibleElement(element)) ??
+    fallback
+  );
+};
+
+const getScrollTopForTarget = (id: string, element: HTMLElement) => {
+  const rect = element.getBoundingClientRect();
+  const elementTop = window.scrollY + rect.top;
+  const viewportHeight = window.innerHeight;
+
+  if (id === 'hero-section') return Math.max(0, elementTop);
+
+  const viewportPadding = Math.min(Math.max(viewportHeight * 0.1, 72), 120);
+  const availableHeight = viewportHeight - viewportPadding * 2;
+
+  if (rect.height > availableHeight) {
+    return Math.max(0, elementTop - viewportPadding);
+  }
+
+  return Math.max(0, elementTop + rect.height / 2 - viewportHeight / 2);
+};
+
 const centerHashTarget = (hash: string, updateHistory: boolean) => {
   if (!hash || typeof window === 'undefined') return false;
 
@@ -13,9 +51,8 @@ const centerHashTarget = (hash: string, updateHistory: boolean) => {
   const target = document.getElementById(id);
   if (!target) return false;
 
-  const rect = target.getBoundingClientRect();
-  const targetCenter = window.scrollY + rect.top + rect.height / 2;
-  const nextTop = Math.max(0, targetCenter - window.innerHeight / 2);
+  const navigationTarget = getNavigationTarget(id, target);
+  const nextTop = getScrollTopForTarget(id, navigationTarget);
 
   window.scrollTo({ top: nextTop, behavior: 'smooth' });
 
@@ -389,10 +426,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
     const timeout = window.setTimeout(scrollCurrentHash, 180);
     window.addEventListener('hashchange', scrollCurrentHash);
+    window.addEventListener('hr:preloader-done', scrollCurrentHash);
+    window.addEventListener('hr:visual-ready', scrollCurrentHash);
 
     return () => {
       window.clearTimeout(timeout);
       window.removeEventListener('hashchange', scrollCurrentHash);
+      window.removeEventListener('hr:preloader-done', scrollCurrentHash);
+      window.removeEventListener('hr:visual-ready', scrollCurrentHash);
     };
   }, []);
 

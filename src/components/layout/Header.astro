@@ -10,6 +10,7 @@ const isHome = Astro.url.pathname === homePath;
 const sectionHref = (id: string) => (isHome ? `#${id}` : `${homePath}#${id}`);
 
 const items = [
+  { label: t.navigation.home, ariaLabel: t.navigation.home, link: sectionHref('hero-section') },
   { label: t.navigation.about, ariaLabel: t.navigation.about, link: sectionHref('nosotros') },
   {
     label: t.navigation.products,

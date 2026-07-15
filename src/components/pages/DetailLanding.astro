@@ -435,6 +435,26 @@ const visualCards = [
     object-fit: cover;
   }
 
+  [data-detail-page][data-detail-kind='portfolio']
+    [data-card-position='center']
+    [data-detail-mock-media] {
+    aspect-ratio: auto;
+    display: grid;
+    min-height: 0;
+    place-items: center;
+  }
+
+  [data-detail-page][data-detail-kind='portfolio']
+    [data-card-position='center']
+    [data-detail-mock-media]
+    img {
+    height: auto;
+    max-height: min(54svh, clamp(12rem, 32vw, 22rem));
+    max-width: 100%;
+    object-fit: contain;
+    width: auto;
+  }
+
   [data-detail-video-mock],
   [data-detail-product-visual],
   [data-detail-device-fill] {
@@ -813,9 +833,8 @@ const visualCards = [
     [data-detail-page][data-detail-kind='portfolio']
       [data-card-position='center']
       [data-detail-mock-media] {
-      aspect-ratio: 16 / 9;
       height: auto;
-      min-height: clamp(8rem, 13vw, 13rem);
+      min-height: 0;
     }
 
     [data-card-position='left'] {
