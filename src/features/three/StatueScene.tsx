@@ -5,12 +5,17 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { checkWebGLSupport, getDeviceProfile } from './config';
+import { useGLTF } from '@react-three/drei';
+import { checkWebGLSupport, getDeviceProfile, MODEL_URL } from './config';
 import { statueController } from './statueController';
+
+const MAX_STATUE_RETRIES = 1;
+const FALLBACK_IMAGE = '/images/hero-statue-3d.png';
 
 const StatueModel = lazy(() =>
   import('./StatueModel').then((module) => ({ default: module.StatueModel })),
@@ -22,7 +27,10 @@ function notifyStatueReady(status: 'ready' | 'skipped' | 'error') {
   window.dispatchEvent(new CustomEvent('hr:statue-ready', { detail: { status } }));
 }
 
-class StatueErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+class StatueErrorBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { hasError: boolean }
+> {
   state = { hasError: false };
 
   static getDerivedStateFromError() {
@@ -30,7 +38,7 @@ class StatueErrorBoundary extends Component<{ children: ReactNode }, { hasError:
   }
 
   componentDidCatch() {
-    notifyStatueReady('error');
+    this.props.onError();
   }
 
   render() {
@@ -60,8 +68,22 @@ export default function StatueScene() {
   const [supported, setSupported] = useState(true);
   const [desktop, setDesktop] = useState(false);
   const [readyToResolve, setReadyToResolve] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const retryRef = useRef(0);
   const profile = useMemo(() => getDeviceProfile(), []);
   const handleModelReady = useCallback(() => notifyStatueReady('ready'), []);
+
+  const handleModelError = useCallback(() => {
+    if (retryRef.current < MAX_STATUE_RETRIES) {
+      retryRef.current += 1;
+      useGLTF.clear(MODEL_URL);
+      setRetry(retryRef.current);
+      return;
+    }
+    setFailed(true);
+    notifyStatueReady('error');
+  }, []);
 
   useEffect(() => {
     if (!checkWebGLSupport()) setSupported(false);
@@ -80,7 +102,22 @@ export default function StatueScene() {
     if (readyToResolve && (!supported || !desktop)) notifyStatueReady('skipped');
   }, [supported, desktop, readyToResolve]);
 
+  useEffect(() => {
+    if (supported && desktop) useGLTF.preload(MODEL_URL);
+  }, [supported, desktop]);
+
   if (!supported || !desktop) return null;
+
+  if (failed) {
+    return (
+      <img
+        src={FALLBACK_IMAGE}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-contain"
+      />
+    );
+  }
 
   return (
     <Canvas
@@ -106,7 +143,7 @@ export default function StatueScene() {
       <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
       <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
       <CameraRig />
-      <StatueErrorBoundary>
+      <StatueErrorBoundary key={retry} onError={handleModelError}>
         <Suspense fallback={null}>
           <StatueModel onReady={handleModelReady} />
         </Suspense>

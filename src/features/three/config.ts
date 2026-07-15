@@ -1,5 +1,7 @@
 export type SceneQuality = 'low' | 'medium' | 'high';
 
+export const MODEL_URL = '/models/statue-humanoid.glb';
+
 export const threeConfig = {
   defaultQuality: 'high' as SceneQuality,
   maxPolygonsBudget: 150000,
@@ -12,10 +14,12 @@ export function checkWebGLSupport(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+    const context = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    const supported = !!(window.WebGLRenderingContext && context);
+    if (context && 'getExtension' in context) {
+      (context as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    return supported;
   } catch {
     return false;
   }

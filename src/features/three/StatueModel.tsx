@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Vector3, type Group } from 'three';
 import { statueController } from './statueController';
+import { MODEL_URL } from './config';
 
-const MODEL_URL = '/models/statue-humanoid.glb';
 const TARGET_HEIGHT = 2.35;
 const FLOOR_Y = -1.15;
 const BASE_ROTATION_Y = Math.PI;
@@ -15,6 +15,7 @@ type Props = {
 
 export function StatueModel({ onReady }: Props) {
   const { scene } = useGLTF(MODEL_URL);
+  const model = useMemo(() => scene.clone(true), [scene]);
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const renderScene = useThree((state) => state.scene);
@@ -25,7 +26,7 @@ export function StatueModel({ onReady }: Props) {
   useEffect(() => {
     if (!fitRef.current) return;
 
-    const box = new Box3().setFromObject(scene);
+    const box = new Box3().setFromObject(model);
     const size = new Vector3();
     box.getSize(size);
     const center = new Vector3();
@@ -53,7 +54,7 @@ export function StatueModel({ onReady }: Props) {
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };
-  }, [camera, gl, onReady, renderScene, scene]);
+  }, [camera, gl, onReady, renderScene, model]);
 
   useFrame(() => {
     if (!groupRef.current) return;
@@ -69,10 +70,8 @@ export function StatueModel({ onReady }: Props) {
   return (
     <group ref={groupRef}>
       <group ref={fitRef}>
-        <primitive object={scene} />
+        <primitive object={model} />
       </group>
     </group>
   );
 }
-
-useGLTF.preload(MODEL_URL);
