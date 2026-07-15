@@ -640,6 +640,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     if (!section || !header || !viewport || !track || !badge) return;
 
+    const sectionEl = section;
+
     const label = header.querySelector<HTMLElement>('[data-products-problem-title]');
     const copyLines = Array.from(header.querySelectorAll<HTMLElement>('[data-products-copy-line]'));
 
@@ -881,24 +883,21 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     function findCardAtPoint(clientX: number, clientY: number): HTMLElement | null {
       const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
-      const pointedCard = el?.closest<HTMLElement>('[data-product-card]') ?? null;
-      if (pointedCard) return pointedCard;
+      return el?.closest<HTMLElement>('[data-product-card]') ?? null;
+    }
 
+    function isWithinSection(clientX: number, clientY: number): boolean {
+      const rect = sectionEl.getBoundingClientRect();
       return (
-        cards.find((card) => {
-          const rect = card.getBoundingClientRect();
-          return (
-            clientX >= rect.left &&
-            clientX <= rect.right &&
-            clientY >= rect.top &&
-            clientY <= rect.bottom
-          );
-        }) ?? null
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
       );
     }
 
     function updateHoveredCard(clientX: number, clientY: number) {
-      const card = findCardAtPoint(clientX, clientY);
+      const card = isWithinSection(clientX, clientY) ? findCardAtPoint(clientX, clientY) : null;
 
       if (!card) {
         hideProductsCursor();
