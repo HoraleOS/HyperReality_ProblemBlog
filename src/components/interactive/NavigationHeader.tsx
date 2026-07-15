@@ -103,22 +103,6 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
   }, []);
 
   useEffect(() => {
-    const discoveredItems = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-nav-section][id]'),
-    ).map((section) => {
-      const label = section.dataset.navLabel?.trim() || section.id;
-      return {
-        label,
-        ariaLabel: section.dataset.navAriaLabel?.trim() || label,
-        link: `#${section.id}`,
-      };
-    });
-
-    if (discoveredItems.length > 0) {
-      setAvailableItems(discoveredItems);
-      return;
-    }
-
     const resolvedItems = items.filter((item) => {
       if (!item.link.startsWith('#')) return true;
       return Boolean(document.getElementById(item.link.slice(1)));

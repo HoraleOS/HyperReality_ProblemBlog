@@ -6,6 +6,26 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 const COMPACT_HEADER_SCROLL_Y = 24;
 const HERO_SOCIALS_TRANSFER_RATIO = 0.8;
 
+const centerHashTarget = (hash: string, updateHistory: boolean) => {
+  if (!hash || typeof window === 'undefined') return false;
+
+  const id = decodeURIComponent(hash.replace(/^#/, ''));
+  const target = document.getElementById(id);
+  if (!target) return false;
+
+  const rect = target.getBoundingClientRect();
+  const targetCenter = window.scrollY + rect.top + rect.height / 2;
+  const nextTop = Math.max(0, targetCenter - window.innerHeight / 2);
+
+  window.scrollTo({ top: nextTop, behavior: 'smooth' });
+
+  if (updateHistory) {
+    window.history.pushState(null, '', `#${id}`);
+  }
+
+  return true;
+};
+
 export interface StaggeredMenuItem {
   label: string;
   ariaLabel?: string;
@@ -346,6 +366,36 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     animateText(false);
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
+  const handleItemClick = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>, link: string) => {
+      const nextUrl = new URL(link, window.location.href);
+      const isSamePage =
+        nextUrl.origin === window.location.origin && nextUrl.pathname === window.location.pathname;
+
+      if (!nextUrl.hash || !isSamePage) return;
+
+      event.preventDefault();
+      closeMenu();
+      window.setTimeout(() => centerHashTarget(nextUrl.hash, true), 120);
+    },
+    [closeMenu],
+  );
+
+  useEffect(() => {
+    const scrollCurrentHash = () => {
+      if (!window.location.hash) return;
+      centerHashTarget(window.location.hash, false);
+    };
+
+    const timeout = window.setTimeout(scrollCurrentHash, 180);
+    window.addEventListener('hashchange', scrollCurrentHash);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('hashchange', scrollCurrentHash);
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > COMPACT_HEADER_SCROLL_Y);
     onScroll();
@@ -494,6 +544,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                     href={it.link}
                     aria-label={it.ariaLabel ?? it.label}
                     data-index={idx + 1}
+                    onClick={(event) => handleItemClick(event, it.link)}
                   >
                     <span className="sm-panel-itemLabel">{it.label}</span>
                   </a>
