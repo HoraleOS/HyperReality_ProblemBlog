@@ -109,11 +109,11 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   [data-products-tilt] {
-    --products-carousel-tilt: 4deg;
+    --products-carousel-tilt: 5deg;
     width: 100%;
     height: 100%;
     transform: rotateZ(var(--products-carousel-tilt));
-    transform-origin: 100% 50%;
+    transform-origin: 50% 50%;
     transform-style: preserve-3d;
   }
 
@@ -146,7 +146,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
-      translateZ(calc(var(--ring-radius, 620px) * -1));
+      translateZ(calc(var(--ring-radius, 620px) * -1 + 180px));
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 260ms ease,
@@ -155,7 +155,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       opacity 300ms ease;
   }
 
-  .product-card:nth-child(n + 10) {
+  .product-card:nth-child(n + 11) {
     display: none;
   }
 
@@ -235,7 +235,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   .product-card:hover,
   .product-card.is-hovered {
     transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
-      translateZ(calc(var(--ring-radius, 620px) * -1)) scale(1.2);
+      translateZ(calc(var(--ring-radius, 620px) * -1 + 180px)) scale(1.2);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.5),
@@ -247,7 +247,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
     transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
-      translateZ(calc(var(--ring-radius, 620px) * -1)) scale(0.9);
+      translateZ(calc(var(--ring-radius, 620px) * -1 + 180px)) scale(0.9);
     opacity: 0.55;
   }
 
@@ -848,7 +848,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       return;
     }
 
-    const RING_COUNT = 9;
+    const RING_COUNT = 10;
     const RING_STEP = 360 / RING_COUNT;
     const ringCards = cards.slice(0, RING_COUNT);
 
@@ -859,7 +859,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     function layoutRing() {
       const cardWidth = ringCards[0]?.offsetWidth || 480;
-      const radius = Math.round(cardWidth / (2 * Math.tan(Math.PI / RING_COUNT)) + 220);
+      const radius = Math.round(cardWidth / (2 * Math.tan(Math.PI / RING_COUNT)) + 260);
       ringCards.forEach((card, index) => {
         card.style.setProperty('--ring-angle', `${index * RING_STEP}deg`);
         card.style.setProperty('--ring-radius', `${radius}px`);
@@ -933,7 +933,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     function findCardAtPoint(clientX: number, clientY: number): HTMLElement | null {
-      const tilt = (4 * Math.PI) / 180;
+      const tilt = (5 * Math.PI) / 180;
       const cosine = Math.cos(tilt);
       const sine = Math.sin(tilt);
       const cosineDouble = Math.cos(tilt * 2);
