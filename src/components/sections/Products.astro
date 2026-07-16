@@ -89,7 +89,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     position: absolute;
     z-index: 3;
     left: 50%;
-    top: calc(50% - clamp(210px, 29vh, 310px));
+    top: calc(50% - clamp(120px, 17vh, 190px));
     margin-left: -78vw;
     width: 156vw;
     height: clamp(420px, 58vh, 620px);
@@ -99,7 +99,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     padding: clamp(1.5rem, 2.5vh, 3rem) 0;
     user-select: none;
     -webkit-user-select: none;
-    perspective: 1200px;
+    perspective: 2600px;
     mask-image: none;
     -webkit-mask-image: none;
   }
@@ -109,31 +109,33 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   [data-products-tilt] {
-    width: max-content;
-    transform: rotate(4deg) translateY(clamp(-0.75rem, -0.6vw, -0.25rem));
-    transform-origin: 8% 0%;
+    width: 100%;
+    height: 100%;
+    transform: none;
     transform-style: preserve-3d;
   }
 
   [data-products-track] {
-    display: flex;
-    align-items: flex-start;
-    gap: clamp(78px, 7vw, 150px);
-    width: max-content;
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
     will-change: transform;
-    padding: clamp(2.5rem, 4vw, 5rem) clamp(14vw, 18vw, 22rem) clamp(2.5rem, 4vw, 5rem);
     transform-style: preserve-3d;
   }
 
   .product-card {
-    position: relative;
-    flex: 0 0 clamp(340px, 28vw, 540px);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(300px, 24vw, 460px);
     border-radius: clamp(1.1rem, 1.8vw, 2.2rem);
     overflow: visible;
-    background: color-mix(in srgb, var(--color-card) 62%, transparent);
+    background: var(--color-card);
     border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
+    backface-visibility: hidden;
     cursor: none;
     color: inherit;
     text-decoration: none;
@@ -141,15 +143,18 @@ const allCards = [...productCards, ...productCards, ...productCards];
       0 16px 48px rgba(0, 0, 0, 0.42),
       0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transform: translateY(var(--card-y, 0px)) rotate(var(--card-rot, 0deg)) translateZ(0);
+    transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
+      translateZ(var(--ring-radius, 620px));
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 260ms ease,
       box-shadow 260ms ease,
       filter 300ms ease,
       opacity 300ms ease;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .product-card:nth-child(n + 8) {
+    display: none;
   }
 
   .product-card::before {
@@ -227,7 +232,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card:hover,
   .product-card.is-hovered {
-    transform: translateY(var(--card-y, 0px)) rotate(0deg) scale(1.2) translateZ(0);
+    transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
+      translateZ(var(--ring-radius, 620px)) scale(1.2);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.5),
@@ -238,7 +244,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover),
   [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
-    transform: translateY(var(--card-y, 0px)) rotate(var(--card-rot, 0deg)) scale(0.9) translateZ(0);
+    transform: translate(-50%, -50%) rotateY(var(--ring-angle, 0deg))
+      translateZ(var(--ring-radius, 620px)) scale(0.9);
     opacity: 0.55;
   }
 
@@ -417,16 +424,33 @@ const allCards = [...productCards, ...productCards, ...productCards];
       display: none;
     }
     [data-products-tilt] {
+      width: max-content;
+      height: auto;
+      transform: none;
+    }
+    [data-products-track] {
+      position: static;
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(20px, 4vw, 48px);
+      width: max-content;
+      height: auto;
+      padding: 0 clamp(1rem, 6vw, 3rem);
+      transform-style: flat;
       transform: none;
     }
     .product-card {
+      position: static;
+      left: auto;
+      top: auto;
+      width: auto;
+      flex: 0 0 clamp(300px, 76vw, 420px);
+      transform: none;
       scroll-snap-align: center;
-    }
-    [data-products-track] {
-      transform-style: flat;
-    }
-    .product-card {
       cursor: pointer;
+    }
+    .product-card:nth-child(n + 8) {
+      display: flex;
     }
     [data-products-cursor] {
       display: none;
@@ -465,6 +489,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     [data-products-problem-row] {
       grid-column: 2;
       justify-self: end;
+      margin-right: clamp(2rem, 5vw, 6rem);
       max-width: min(60rem, 100%);
       width: 100%;
     }
@@ -821,53 +846,32 @@ const allCards = [...productCards, ...productCards, ...productCards];
       return;
     }
 
-    const TOTAL_UNIQUE = 7;
-    const trackStyle = getComputedStyle(track);
-    const gap = parseFloat(trackStyle.gap) || 18;
+    const RING_COUNT = 7;
+    const RING_STEP = 360 / RING_COUNT;
+    const ringCards = cards.slice(0, RING_COUNT);
 
-    function getSetWidth(): number {
-      const uniqueCardsWidth = cards
-        .slice(0, TOTAL_UNIQUE)
-        .reduce((width, card) => width + card.offsetWidth, 0);
-      return uniqueCardsWidth + gap * TOTAL_UNIQUE;
-    }
-
-    let setW = getSetWidth();
-    gsap.set(track, { x: -setW });
-
-    function wrapX(x: number): number {
-      const lo = -(setW * 1.5);
-      const range = setW;
-      return lo + ((((x - lo) % range) + range) % range);
-    }
-
-    const scrollState = { x: -setW };
     let isDragging = false;
     let lastPointerX = -1;
     let lastPointerY = -1;
+    let ringRotation = 0;
 
-    const ARC_DROP = 70;
-    const FAN_DEG = 7;
-    function updateCurve() {
-      const centerX = window.innerWidth / 2;
-      const half = window.innerWidth / 2;
-      const rects = cards.map((card) => card.getBoundingClientRect());
-      for (let i = 0; i < cards.length; i += 1) {
-        const rect = rects[i];
-        const cardCenter = rect.left + rect.width / 2;
-        const norm = Math.max(-1, Math.min(1, (cardCenter - centerX) / half));
-        cards[i].style.setProperty('--card-y', `${(norm * norm * ARC_DROP).toFixed(1)}px`);
-        cards[i].style.setProperty('--card-rot', `${(norm * FAN_DEG).toFixed(2)}deg`);
-      }
+    function layoutRing() {
+      const cardWidth = ringCards[0]?.offsetWidth || 480;
+      const radius = Math.round(cardWidth / (2 * Math.tan(Math.PI / RING_COUNT)) + 60);
+      ringCards.forEach((card, index) => {
+        card.style.setProperty('--ring-angle', `${index * RING_STEP}deg`);
+        card.style.setProperty('--ring-radius', `${radius}px`);
+      });
     }
 
-    function applyTrackX(x: number) {
-      const wrapped = wrapX(x);
-      gsap.set(track, { x: wrapped });
-      scrollState.x = wrapped;
-      updateCurve();
+    function applyRing(rotation: number) {
+      ringRotation = rotation;
+      gsap.set(track, { rotateY: rotation });
       if (lastPointerX >= 0) updateHoveredCard(lastPointerX, lastPointerY);
     }
+
+    layoutRing();
+    applyRing(0);
 
     const productsScrollTrigger = ScrollTrigger.create({
       trigger: section,
@@ -876,33 +880,33 @@ const allCards = [...productCards, ...productCards, ...productCards];
       id: 'products-scroll',
       onUpdate(self) {
         if (isDragging) return;
-        applyTrackX(-setW - setW * 1.05 * self.progress);
+        applyRing(-self.progress * 360);
       },
     });
 
-    gsap.set(track, { x: wrapX(scrollState.x) });
-    requestAnimationFrame(updateCurve);
-
+    const dragProxy = document.createElement('div');
     let startX = 0;
+    let startRotation = 0;
 
-    Draggable.create(track, {
+    Draggable.create(dragProxy, {
+      trigger: viewport,
       type: 'x',
       inertia: true,
       onPress(this: typeof Draggable.prototype) {
         isDragging = true;
         startX = this.x;
+        startRotation = ringRotation;
       },
       onDrag(this: typeof Draggable.prototype) {
-        applyTrackX(this.x);
+        applyRing(startRotation + (this.x - startX) * 0.25);
       },
       onThrowUpdate(this: typeof Draggable.prototype) {
-        applyTrackX(this.x);
+        applyRing(startRotation + (this.x - startX) * 0.25);
       },
       onRelease(this: typeof Draggable.prototype) {
         isDragging = false;
-        if (Math.abs(this.x - startX) < 6) {
-          const card = (this.target as HTMLElement).closest<HTMLElement>('[data-product-card]');
-          const href = card?.dataset.href;
+        if (Math.abs(this.x - startX) < 6 && hoveredCard) {
+          const href = hoveredCard.dataset.href;
           if (href && href !== '#') window.location.href = href;
         }
       },
@@ -976,8 +980,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
     });
 
     window.addEventListener('resize', () => {
-      setW = getSetWidth();
-      applyTrackX(-setW - setW * 1.05 * productsScrollTrigger.progress);
+      layoutRing();
+      applyRing(-productsScrollTrigger.progress * 360);
       ScrollTrigger.refresh();
     });
   }
