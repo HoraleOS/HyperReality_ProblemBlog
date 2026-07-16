@@ -110,8 +110,9 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   [data-products-tilt] {
     width: max-content;
-    transform: rotate(7deg) translateY(clamp(-0.75rem, -0.6vw, -0.25rem));
+    transform: rotate(4deg) translateY(clamp(-0.75rem, -0.6vw, -0.25rem));
     transform-origin: 8% 0%;
+    transform-style: preserve-3d;
   }
 
   [data-products-track] {
@@ -126,7 +127,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card {
     position: relative;
-    flex: 0 0 clamp(390px, 32vw, 610px);
+    flex: 0 0 clamp(340px, 28vw, 540px);
     border-radius: clamp(1.1rem, 1.8vw, 2.2rem);
     overflow: visible;
     background: color-mix(in srgb, var(--color-card) 62%, transparent);
@@ -140,7 +141,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       0 16px 48px rgba(0, 0, 0, 0.42),
       0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transform: translateZ(0);
+    transform: translateY(var(--card-y, 0px)) rotate(var(--card-rot, 0deg)) translateZ(0);
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 260ms ease,
@@ -152,12 +153,25 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   .product-card::before {
-    display: none;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .product-card:hover::before,
+  .product-card.is-hovered::before {
+    opacity: 1;
   }
 
   .product-card__visual {
     position: relative;
-    aspect-ratio: 1.42 / 1;
+    aspect-ratio: 1.5 / 1;
     width: 100%;
     flex-shrink: 0;
     overflow: hidden;
@@ -213,7 +227,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card:hover,
   .product-card.is-hovered {
-    transform: scale(1.2) translateZ(0);
+    transform: translateY(var(--card-y, 0px)) rotate(0deg) scale(1.2) translateZ(0);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.5),
@@ -224,7 +238,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover),
   [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
-    transform: scale(0.9) translateZ(0);
+    transform: translateY(var(--card-y, 0px)) rotate(var(--card-rot, 0deg)) scale(0.9) translateZ(0);
     opacity: 0.55;
   }
 
@@ -832,10 +846,26 @@ const allCards = [...productCards, ...productCards, ...productCards];
     let lastPointerX = -1;
     let lastPointerY = -1;
 
+    const ARC_DROP = 70;
+    const FAN_DEG = 7;
+    function updateCurve() {
+      const centerX = window.innerWidth / 2;
+      const half = window.innerWidth / 2;
+      const rects = cards.map((card) => card.getBoundingClientRect());
+      for (let i = 0; i < cards.length; i += 1) {
+        const rect = rects[i];
+        const cardCenter = rect.left + rect.width / 2;
+        const norm = Math.max(-1, Math.min(1, (cardCenter - centerX) / half));
+        cards[i].style.setProperty('--card-y', `${(norm * norm * ARC_DROP).toFixed(1)}px`);
+        cards[i].style.setProperty('--card-rot', `${(norm * FAN_DEG).toFixed(2)}deg`);
+      }
+    }
+
     function applyTrackX(x: number) {
       const wrapped = wrapX(x);
       gsap.set(track, { x: wrapped });
       scrollState.x = wrapped;
+      updateCurve();
       if (lastPointerX >= 0) updateHoveredCard(lastPointerX, lastPointerY);
     }
 
@@ -851,6 +881,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     });
 
     gsap.set(track, { x: wrapX(scrollState.x) });
+    requestAnimationFrame(updateCurve);
 
     let startX = 0;
 
