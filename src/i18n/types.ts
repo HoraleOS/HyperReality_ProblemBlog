@@ -77,7 +77,9 @@ export interface TranslationSchema {
     label: string;
     title1: string;
     title2: string;
-    placeholder: string;
+    postLabel: string;
+    readMore: string;
+    empty: string;
   };
   contact: {
     label: string;

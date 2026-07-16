@@ -130,8 +130,10 @@ export const en: TranslationSchema = {
   blog: {
     label: 'Blog',
     title1: 'FROM THE',
-    title2: 'BLOG.',
-    placeholder: 'Section coming soon.',
+    title2: 'BLOG',
+    postLabel: 'Blog Post',
+    readMore: 'Read article',
+    empty: 'New stories coming soon.',
   },
   contact: {
     label: 'Contact',

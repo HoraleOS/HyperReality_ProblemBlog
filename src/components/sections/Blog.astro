@@ -1,8 +1,11 @@
 ---
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+import { getLatestPosts } from '../../features/cms/posts';
+import BlogCard from './BlogCard.astro';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+const posts = await getLatestPosts({ locale, limit: 4 });
 ---
 
 <section
@@ -11,44 +14,54 @@ const t = useTranslations(locale);
   data-nav-label={t.navigation.blog}
   data-nav-aria-label={t.navigation.blog}
   aria-label={`${t.blog.title1} ${t.blog.title2}`}
-  data-blog-placeholder
+  data-blog-section
 >
   <div data-blog-inner>
-    <p data-blog-label>{t.blog.label}</p>
-    <h2 data-blog-title>
-      {t.blog.title1}
-      <span>{t.blog.title2}</span>
-    </h2>
-    <p data-blog-note>{t.blog.placeholder}</p>
+    <header data-blog-header>
+      <h2 data-blog-title>
+        {t.blog.title1}
+        <span>{t.blog.title2}</span>
+      </h2>
+    </header>
+
+    {
+      posts.length > 0 ? (
+        <ul data-blog-grid role="list">
+          {posts.map((post, index) => (
+            <li>
+              <BlogCard
+                post={post}
+                index={index}
+                postLabel={t.blog.postLabel}
+                readMore={t.blog.readMore}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p data-blog-empty>{t.blog.empty}</p>
+      )
+    }
   </div>
 </section>
 
-<style>
-  [data-blog-placeholder] {
+<style is:global>
+  [data-blog-section] {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: clamp(38rem, 80vh, 60rem);
-    padding: clamp(4rem, 12vw, 8rem) clamp(1.25rem, 6vw, 4rem);
     background: var(--color-background);
     color: var(--color-foreground);
+    padding: clamp(3rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 4rem);
+    scroll-margin-top: clamp(5rem, 8vw, 7rem);
   }
 
   [data-blog-inner] {
     width: 100%;
-    max-width: 72rem;
+    max-width: 66rem;
     margin-inline: auto;
-    text-align: center;
   }
 
-  [data-blog-label] {
-    margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
-    color: var(--color-primary);
-    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
-    font-weight: 700;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+  [data-blog-header] {
+    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
 
   [data-blog-title] {
@@ -56,18 +69,34 @@ const t = useTranslations(locale);
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 0.95;
-    font-size: clamp(2.5rem, 10vw, 6rem);
+    font-size: clamp(2.2rem, 7vw, 3.75rem);
     text-transform: uppercase;
+    letter-spacing: -0.02em;
   }
 
   [data-blog-title] span {
     color: var(--color-primary);
   }
 
-  [data-blog-note] {
-    margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+  [data-blog-grid] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 2.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-blog-empty] {
+    margin: 0;
     color: var(--color-muted-foreground);
-    font-size: clamp(0.85rem, 2.5vw, 1rem);
-    letter-spacing: 0.04em;
+    font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+  }
+
+  @media (min-width: 768px) {
+    [data-blog-grid] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.75rem);
+    }
   }
 </style>
