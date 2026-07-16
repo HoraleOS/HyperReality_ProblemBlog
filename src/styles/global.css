@@ -1,14 +1,51 @@
-@import url('https://api.fontshare.com/v2/css?f[]=clash-grotesk@300,400,500,600,700&display=swap');
-
 @import 'tailwindcss';
-
 @import './tokens.css';
 @import './typography.css';
 @import './utilities.css';
 
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url('/fonts/clash-grotesk-300.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url('/fonts/clash-grotesk-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url('/fonts/clash-grotesk-500.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url('/fonts/clash-grotesk-600.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url('/fonts/clash-grotesk-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
-  --font-display: 'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif;
-  --font-sans: 'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif;
+  --font-display: 'Clash Grotesk', system-ui, sans-serif;
+  --font-sans: 'Clash Grotesk', system-ui, sans-serif;
 
   --color-background: var(--color-background);
   --color-foreground: var(--color-foreground);
