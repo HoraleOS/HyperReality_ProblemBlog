@@ -11,15 +11,10 @@
       "@components/*": ["src/components/*"],
       "@features/*": ["src/features/*"],
       "@config/*": ["src/config/*"],
-      "@constants/*": ["src/constants/*"],
-      "@hooks/*": ["src/hooks/*"],
       "@i18n/*": ["src/i18n/*"],
       "@layouts/*": ["src/layouts/*"],
       "@lib/*": ["src/lib/*"],
-      "@store/*": ["src/store/*"],
       "@styles/*": ["src/styles/*"],
-      "@types/*": ["src/types/*"],
-      "@utils/*": ["src/utils/*"],
       "@motion/*": ["src/shared/motion/*"]
     }
   }
