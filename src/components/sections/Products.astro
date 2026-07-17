@@ -88,13 +88,15 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-viewport] {
     position: absolute;
     z-index: 3;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    left: 50%;
+    top: calc(50% - clamp(120px, 17vh, 190px));
+    margin-left: -78vw;
+    width: 156vw;
+    height: clamp(420px, 58vh, 620px);
     overflow: visible;
     clip-path: none;
     cursor: none;
-    padding: 0;
+    padding: clamp(1.5rem, 2.5vh, 3rem) 0;
     user-select: none;
     -webkit-user-select: none;
     perspective: 2600px;
@@ -107,8 +109,11 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   [data-products-tilt] {
+    --products-carousel-tilt: 5deg;
     width: 100%;
     height: 100%;
+    transform: rotateZ(var(--products-carousel-tilt));
+    transform-origin: 50% 50%;
     transform-style: preserve-3d;
   }
 
@@ -122,11 +127,12 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   .product-card {
+    --product-organic-radius: 34% 6% 34% 6% / 52% 10% 52% 10%;
     position: absolute;
-    left: clamp(1.25rem, 3vw, 3.5rem);
-    top: clamp(7.5rem, 12vh, 10rem);
+    left: 50%;
+    top: 50%;
     width: clamp(300px, 24vw, 460px);
-    border-radius: clamp(1.1rem, 1.8vw, 2.2rem);
+    border-radius: var(--product-organic-radius);
     overflow: visible;
     background: var(--color-card);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -140,8 +146,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
       0 16px 48px rgba(0, 0, 0, 0.42),
       0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transform: translate3d(var(--flow-x, 0px), var(--flow-y, 0px), var(--flow-z, 0px));
-    transform-origin: top left;
+    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px));
+    transform-origin: center;
     transition:
       border-color 260ms ease,
       box-shadow 260ms ease,
@@ -189,8 +195,9 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card__visual::before {
     inset: 11%;
+    border-radius: 38% 7% 38% 7% / 56% 11% 56% 11%;
     border: 1px solid rgba(255, 255, 255, 0.24);
-    transform: rotate(-8deg);
+    transform: rotate(-8deg) scale(0.98);
   }
 
   .product-card__visual::after {
@@ -228,7 +235,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card:hover,
   .product-card.is-hovered {
-    transform: translate3d(var(--flow-x, 0px), var(--flow-y, 0px), var(--flow-z, 0px)) scale(1.08);
+    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
+      scale(1.08);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.5),
@@ -239,7 +247,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover),
   [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
-    transform: translate3d(var(--flow-x, 0px), var(--flow-y, 0px), var(--flow-z, 0px)) scale(0.94);
+    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
+      scale(0.94);
     opacity: 0.55;
   }
 
@@ -840,58 +849,45 @@ const allCards = [...productCards, ...productCards, ...productCards];
       return;
     }
 
-    const PRODUCT_COUNT = 7;
-    const FLOW_ENTRY_RANGE = 0.65;
-    const FLOW_EXIT_RANGE = 1.85;
-    const flowCards = cards.slice(0, PRODUCT_COUNT);
+    const ARC_CARD_COUNT = 7;
+    const ARC_EDGE_POSITION = 1.45;
+    const ARC_INITIAL_POSITION = ARC_EDGE_POSITION;
+    const ARC_FINAL_POSITION = ARC_CARD_COUNT - 1 - ARC_EDGE_POSITION;
+    const ARC_VISIBLE_RANGE = 2.35;
+    const arcCards = cards.slice(0, ARC_CARD_COUNT);
 
     let isDragging = false;
     let lastPointerX = -1;
     let lastPointerY = -1;
-    let flowPosition = 0;
+    let arcPosition = ARC_INITIAL_POSITION;
 
-    function layoutFlow(position: number) {
-      const cardWidth = flowCards[0]?.offsetWidth || 480;
-      const verticalStep = Math.min(cardWidth * 0.9, 360);
-      const horizontalStep = Math.min(cardWidth * 0.1, 52);
+    function layoutArc(position: number) {
+      const cardWidth = arcCards[0]?.offsetWidth || 480;
+      const horizontalStep = cardWidth * 1.12;
 
-      flowPosition = gsap.utils.clamp(0, PRODUCT_COUNT - 1, position);
+      arcPosition = gsap.utils.clamp(0, ARC_CARD_COUNT - 1, position);
 
-      flowCards.forEach((card, index) => {
-        const offset = flowPosition - index;
-        const entryProgress = gsap.utils.clamp(
-          0,
-          1,
-          (offset + FLOW_ENTRY_RANGE) / FLOW_ENTRY_RANGE,
-        );
-        const isVisible = offset >= -FLOW_ENTRY_RANGE && offset <= FLOW_EXIT_RANGE;
-        const horizontalOffset =
-          offset < 0 ? (1 - entryProgress) * horizontalStep * 1.6 : -offset * horizontalStep;
-        const verticalOffset =
-          offset < 0 ? -(1 - entryProgress) * verticalStep * 0.2 : offset * verticalStep;
-        const depthOffset = -Math.abs(offset) * 18;
-        const exitOpacity = gsap.utils.clamp(
-          0,
-          1,
-          1 - Math.max(0, offset - (FLOW_EXIT_RANGE - 0.35)) / 0.35,
-        );
-        const isInteractive = isVisible && entryProgress > 0.35 && exitOpacity > 0.35;
+      arcCards.forEach((card, index) => {
+        const offset = index - arcPosition;
+        const distance = Math.abs(offset);
+        const isVisible = distance <= ARC_VISIBLE_RANGE;
+        const horizontalOffset = offset * horizontalStep;
+        const depthOffset = -Math.pow(distance, 2) * 40;
 
-        card.style.setProperty('--flow-x', `${horizontalOffset}px`);
-        card.style.setProperty('--flow-y', `${verticalOffset}px`);
-        card.style.setProperty('--flow-z', `${depthOffset}px`);
-        card.style.opacity = isVisible ? String(Math.min(entryProgress, exitOpacity)) : '0';
-        card.style.pointerEvents = isInteractive ? '' : 'none';
+        card.style.setProperty('--arc-x', `${horizontalOffset}px`);
+        card.style.setProperty('--arc-z', `${depthOffset}px`);
+        card.style.opacity = isVisible ? String(Math.max(0.55, 1 - distance * 0.14)) : '0';
+        card.style.pointerEvents = isVisible ? '' : 'none';
       });
     }
 
-    function applyFlow(position: number) {
-      layoutFlow(position);
+    function applyArc(position: number) {
+      layoutArc(position);
       if (lastPointerX >= 0) updateHoveredCard(lastPointerX, lastPointerY);
     }
 
     gsap.set(track, { clearProps: 'transform' });
-    applyFlow(0);
+    applyArc(ARC_INITIAL_POSITION);
 
     const productsScrollTrigger = ScrollTrigger.create({
       trigger: section,
@@ -899,12 +895,14 @@ const allCards = [...productCards, ...productCards, ...productCards];
       end: 'bottom bottom',
       id: 'products-scroll',
       snap: {
-        snapTo: 1 / (PRODUCT_COUNT - 1),
+        snapTo: 1 / (ARC_CARD_COUNT - 3),
         duration: { min: 0.1, max: 0.35 },
       },
       onUpdate(self) {
         if (isDragging) return;
-        applyFlow(self.progress * (PRODUCT_COUNT - 1));
+        applyArc(
+          ARC_INITIAL_POSITION + self.progress * (ARC_FINAL_POSITION - ARC_INITIAL_POSITION),
+        );
       },
     });
 
@@ -919,13 +917,13 @@ const allCards = [...productCards, ...productCards, ...productCards];
       onPress(this: typeof Draggable.prototype) {
         isDragging = true;
         startX = this.x;
-        startPosition = flowPosition;
+        startPosition = arcPosition;
       },
       onDrag(this: typeof Draggable.prototype) {
-        applyFlow(startPosition - (this.x - startX) / 180);
+        applyArc(startPosition - (this.x - startX) / 180);
       },
       onThrowUpdate(this: typeof Draggable.prototype) {
-        applyFlow(startPosition - (this.x - startX) / 180);
+        applyArc(startPosition - (this.x - startX) / 180);
       },
       onRelease(this: typeof Draggable.prototype) {
         isDragging = false;
@@ -955,15 +953,20 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     function findCardAtPoint(clientX: number, clientY: number): HTMLElement | null {
-      const candidates = flowCards.filter((card) => {
+      const tilt = (5 * Math.PI) / 180;
+      const cosine = Math.cos(tilt);
+      const sine = Math.sin(tilt);
+      const cosineDouble = Math.cos(tilt * 2);
+      const candidates = arcCards.filter((card) => {
         if (card.style.pointerEvents === 'none') return false;
         const rect = card.getBoundingClientRect();
-        return (
-          clientX >= rect.left &&
-          clientX <= rect.right &&
-          clientY >= rect.top &&
-          clientY <= rect.bottom
-        );
+        const width = (rect.width * cosine - rect.height * sine) / cosineDouble;
+        const height = (rect.height * cosine - rect.width * sine) / cosineDouble;
+        const deltaX = clientX - (rect.left + rect.width / 2);
+        const deltaY = clientY - (rect.top + rect.height / 2);
+        const localX = deltaX * cosine + deltaY * sine;
+        const localY = -deltaX * sine + deltaY * cosine;
+        return Math.abs(localX) <= width / 2 && Math.abs(localY) <= height / 2;
       });
 
       if (candidates.length === 0) return null;
@@ -1038,7 +1041,10 @@ const allCards = [...productCards, ...productCards, ...productCards];
     });
 
     window.addEventListener('resize', () => {
-      applyFlow(productsScrollTrigger.progress * (PRODUCT_COUNT - 1));
+      applyArc(
+        ARC_INITIAL_POSITION +
+          productsScrollTrigger.progress * (ARC_FINAL_POSITION - ARC_INITIAL_POSITION),
+      );
       ScrollTrigger.refresh();
     });
   }
