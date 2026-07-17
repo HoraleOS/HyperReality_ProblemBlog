@@ -63,6 +63,7 @@ interface WpFeaturedMedia {
 
 interface WpTerm {
   name: string;
+  slug: string;
   taxonomy?: string;
 }
 
@@ -73,6 +74,7 @@ interface WpRestPost {
   date: string;
   title: WpRenderedText;
   excerpt: WpRenderedText;
+  rttpg_featured_image_url?: Record<string, [string, number, number, boolean]>;
   _embedded?: {
     'wp:featuredmedia'?: WpFeaturedMedia[];
     'wp:term'?: WpTerm[][];
@@ -95,11 +97,13 @@ function stripHtml(value: string): string {
 
 function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): BlogPost {
   const media = raw._embedded?.['wp:featuredmedia']?.[0];
+  const rttpgImage = raw.rttpg_featured_image_url?.full ?? raw.rttpg_featured_image_url?.large;
   const terms = (raw._embedded?.['wp:term'] ?? []).flat();
   const tags = terms
-    .filter((term) => term.taxonomy !== 'category')
+    .filter((term) => term.taxonomy !== 'category' && term.slug !== 'en' && term.slug !== 'es')
     .map((term) => term.name)
     .slice(0, 4);
+  const categoryLabel = terms.find((term) => term.taxonomy === 'category')?.name ?? 'Blog Post';
 
   return {
     id: String(raw.id),
@@ -108,26 +112,33 @@ function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): Bl
     title: stripHtml(raw.title.rendered),
     excerpt: stripHtml(raw.excerpt.rendered),
     cover: {
-      url: media?.source_url ?? '/images/about-visual.png',
+      url: rttpgImage?.[0] ?? media?.source_url ?? '/images/about-visual.png',
       alt: media?.alt_text ?? stripHtml(raw.title.rendered),
-      width: media?.media_details?.width ?? 1200,
-      height: media?.media_details?.height ?? 750,
+      width: rttpgImage?.[1] ?? media?.media_details?.width ?? 1200,
+      height: rttpgImage?.[2] ?? media?.media_details?.height ?? 750,
     },
     tags,
-    categoryLabel: 'Blog Post',
+    categoryLabel,
     publishedAt: raw.date,
     accent: accentForIndex(index),
     locale,
   };
 }
 
+function postLocale(post: WpRestPost): string | undefined {
+  return (post._embedded?.['wp:term'] ?? [])
+    .flat()
+    .find((term) => term.taxonomy === 'post_tag' && (term.slug === 'en' || term.slug === 'es'))
+    ?.slug;
+}
+
 async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Promise<BlogPost[]> {
   const endpoint = new URL('/wp-json/wp/v2/posts', baseUrl);
   endpoint.searchParams.set('_embed', 'true');
-  endpoint.searchParams.set('per_page', String(limit));
+  // Fetch extra candidates since roughly half will be filtered out by language tag below.
+  endpoint.searchParams.set('per_page', String(limit * 4));
   endpoint.searchParams.set('orderby', 'date');
   endpoint.searchParams.set('order', 'desc');
-  endpoint.searchParams.set('lang', locale);
 
   const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
   if (!response.ok) {
@@ -135,14 +146,15 @@ async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Pro
   }
 
   const raw = (await response.json()) as WpRestPost[];
-  return raw.map((post, index) => mapWpPostToBlogPost(post, index, locale));
+  const localized = raw.filter((post) => postLocale(post) === locale);
+  return localized.slice(0, limit).map((post, index) => mapWpPostToBlogPost(post, index, locale));
 }
 
 export async function getLatestPosts({
   locale,
   limit = 4,
 }: GetLatestPostsOptions): Promise<BlogPost[]> {
-  const baseUrl = process.env.WP_API_URL;
+  const baseUrl = import.meta.env.WP_API_URL;
 
   if (!baseUrl) {
     return mockPosts(locale, limit);

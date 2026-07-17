@@ -5,6 +5,12 @@ import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
+const CF7_FORM_ID = 18029;
+const baseUrl = import.meta.env.WP_API_URL;
+const cf7FeedbackUrl = baseUrl
+  ? new URL(`/wp-json/contact-form-7/v1/contact-forms/${CF7_FORM_ID}/feedback`, baseUrl).toString()
+  : '';
+
 const benefitIcons = [
   'M12 3 20 7.5v9L12 21 4 16.5v-9L12 3zM12 12l8-4.5M12 12 4 7.5M12 12v9',
   'M12 19a7 7 0 1 0-7-7M12 19a7 7 0 0 1 7-7M12 12l4-4M7 12h2M12 7v2',
@@ -34,7 +40,13 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
   aria-label={t.contact.title}
 >
   <div data-contact-inner>
-    <form data-contact-form novalidate>
+    <form
+      data-contact-form
+      novalidate
+      data-cf7-url={cf7FeedbackUrl}
+      data-cf7-id={CF7_FORM_ID}
+      data-cf7-locale={locale === 'en' ? 'en_US' : 'es_ES'}
+    >
       <h2>{t.contact.formTitle}</h2>
       <div data-contact-field>
         <label for="contact-name">{t.contact.fields.name.label}</label>
@@ -102,10 +114,6 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
         <label for="contact-company">Company</label>
         <input id="contact-company" name="company" type="text" tabindex="-1" autocomplete="off" />
       </div>
-      <div data-contact-captcha aria-disabled="true">
-        <span aria-hidden="true"></span>
-        <p>{t.contact.captcha}</p>
-      </div>
       <Button type="submit" variant="outline" class="contact-submit w-full justify-center">
         {t.contact.button}
       </Button>
@@ -113,6 +121,7 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
         data-contact-status
         data-pending-message={t.contact.pending}
         data-success-message={t.contact.success}
+        data-error-message={t.contact.error}
         aria-live="polite"
       >
       </p>
@@ -302,32 +311,6 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  [data-contact-captcha] {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    min-height: 2.75rem;
-    padding: 0.72rem 0.85rem;
-    border: 1px dashed rgba(8, 9, 13, 0.18);
-    border-radius: 0.55rem;
-    background: rgba(255, 255, 255, 0.42);
-  }
-
-  [data-contact-captcha] span {
-    width: 1rem;
-    height: 1rem;
-    border: 1px solid color-mix(in srgb, var(--color-primary) 70%, transparent);
-    border-radius: 0.22rem;
-    box-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 28%, transparent);
-  }
-
-  [data-contact-captcha] p {
-    margin: 0;
-    color: rgba(8, 9, 13, 0.58);
-    font-size: clamp(0.78rem, 2vw, 0.9rem);
-    line-height: 1.35;
   }
 
   :global(.contact-submit) {
@@ -574,6 +557,7 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     const honeypot = form.querySelector<HTMLInputElement>('[name="company"]');
     const status = form.querySelector<HTMLElement>('[data-contact-status]');
     const contactCopy = section.querySelector<HTMLElement>('[data-contact-copy]');
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 
     for (const input of inputs) {
       input.addEventListener('blur', () => validateInput(input));
@@ -582,7 +566,7 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
       });
     }
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (honeypot?.value) return;
 
@@ -593,7 +577,44 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
         return;
       }
 
+      const cf7Url = form.dataset.cf7Url;
+      const cf7Id = form.dataset.cf7Id;
+      if (!cf7Url || !cf7Id) {
+        if (status) status.textContent = status.dataset.errorMessage ?? '';
+        return;
+      }
+
+      const data = new FormData();
+      data.append('_wpcf7', cf7Id);
+      data.append('_wpcf7_version', '5.9');
+      data.append('_wpcf7_locale', form.dataset.cf7Locale ?? 'es_ES');
+      data.append('_wpcf7_unit_tag', `wpcf7-f${cf7Id}-p0-o1`);
+      data.append('_wpcf7_container_post', '0');
+      data.append('full-name', (form.elements.namedItem('name') as HTMLInputElement).value.trim());
+      data.append('email', (form.elements.namedItem('email') as HTMLInputElement).value.trim());
+      data.append('source', (form.elements.namedItem('source') as HTMLInputElement).value.trim());
+      data.append(
+        'message',
+        (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim(),
+      );
+
+      submitButton?.setAttribute('disabled', 'true');
       if (status) status.textContent = status.dataset.pendingMessage ?? '';
+
+      try {
+        const response = await fetch(cf7Url, { method: 'POST', body: data });
+        const result = await response.json();
+        if (result.status === 'mail_sent') {
+          if (status) status.textContent = status.dataset.successMessage ?? '';
+          form.reset();
+        } else {
+          if (status) status.textContent = status.dataset.errorMessage ?? '';
+        }
+      } catch {
+        if (status) status.textContent = status.dataset.errorMessage ?? '';
+      } finally {
+        submitButton?.removeAttribute('disabled');
+      }
     });
 
     if (prefersReducedMotion()) return;

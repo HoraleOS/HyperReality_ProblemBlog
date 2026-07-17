@@ -77,9 +77,9 @@ export interface TranslationSchema {
     label: string;
     title1: string;
     title2: string;
-    postLabel: string;
     readMore: string;
     empty: string;
+    viewAll: string;
   };
   contact: {
     label: string;
@@ -108,10 +108,10 @@ export interface TranslationSchema {
         error: string;
       };
     };
-    captcha: string;
     button: string;
     pending: string;
     success: string;
+    error: string;
     benefits: string[];
   };
   footer: {
