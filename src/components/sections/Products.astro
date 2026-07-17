@@ -146,7 +146,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
       0 16px 48px rgba(0, 0, 0, 0.42),
       0 6px 22px rgba(15, 63, 255, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px));
+    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
+      rotateY(var(--arc-rotate-y, 0deg));
     transform-origin: center;
     transition:
       border-color 260ms ease,
@@ -235,7 +236,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   .product-card:hover,
   .product-card.is-hovered {
     transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
-      scale(1.08);
+      rotateY(var(--arc-rotate-y, 0deg)) scale(1.08);
     border-color: rgba(15, 63, 255, 0.55);
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.5),
@@ -247,7 +248,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
     filter: blur(3px);
     transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
-      scale(0.94);
+      rotateY(var(--arc-rotate-y, 0deg)) scale(0.94);
     opacity: 0.55;
   }
 
@@ -872,9 +873,11 @@ const allCards = [...productCards, ...productCards, ...productCards];
         const isVisible = distance <= ARC_VISIBLE_RANGE;
         const horizontalOffset = offset * horizontalStep;
         const depthOffset = -Math.pow(distance, 2) * 40;
+        const perspectiveRotation = gsap.utils.clamp(-18, 18, offset * 8);
 
         card.style.setProperty('--arc-x', `${horizontalOffset}px`);
         card.style.setProperty('--arc-z', `${depthOffset}px`);
+        card.style.setProperty('--arc-rotate-y', `${perspectiveRotation}deg`);
         card.style.opacity = isVisible ? String(Math.max(0.55, 1 - distance * 0.14)) : '0';
         card.style.pointerEvents = isVisible ? '' : 'none';
       });
