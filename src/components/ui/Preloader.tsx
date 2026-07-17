@@ -36,8 +36,11 @@ export default function Preloader() {
   const [wipeOrigin, setWipeOrigin] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
-    const stored = localStorage.getItem('hr-lang');
-    if (stored === 'en') setLang('en');
+    try {
+      if (localStorage.getItem('hr-lang') === 'en') setLang('en');
+    } catch {
+      return;
+    }
   }, []);
 
   useEffect(() => {
