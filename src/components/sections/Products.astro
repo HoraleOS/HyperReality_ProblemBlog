@@ -109,7 +109,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   [data-products-tilt] {
-    --products-carousel-tilt: 5deg;
+    --products-carousel-tilt: 8deg;
     width: 100%;
     height: 100%;
     transform: rotateZ(var(--products-carousel-tilt));
@@ -873,7 +873,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         const isVisible = distance <= ARC_VISIBLE_RANGE;
         const horizontalOffset = offset * horizontalStep;
         const depthOffset = -Math.pow(distance, 2) * 40;
-        const perspectiveRotation = gsap.utils.clamp(-18, 18, offset * 8);
+        const perspectiveRotation = gsap.utils.clamp(-18, 18, -offset * 8);
 
         card.style.setProperty('--arc-x', `${horizontalOffset}px`);
         card.style.setProperty('--arc-z', `${depthOffset}px`);
