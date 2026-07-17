@@ -247,7 +247,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   @media (min-width: 1280px) {
     .product-card {
-      top: 62%;
+      top: 58%;
     }
   }
 
@@ -864,7 +864,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     function layoutArc(position: number) {
       const cardWidth = arcCards[0]?.offsetWidth || 480;
-      const horizontalStep = cardWidth * 1.17;
+      const horizontalStep = cardWidth * 1.08;
 
       arcPosition = gsap.utils.clamp(0, ARC_CARD_COUNT - 1, position);
 
@@ -873,7 +873,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         const distance = Math.abs(offset);
         const isVisible = distance <= ARC_VISIBLE_RANGE;
         const horizontalOffset = offset * horizontalStep;
-        const depthOffset = -Math.pow(distance, 2) * 12;
+        const depthOffset = 0;
         const perspectiveRotation = gsap.utils.clamp(-30, 30, -offset * 14);
         const cardScale = Math.abs(offset) < 0.85 ? 0.94 : 1;
 
@@ -881,7 +881,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         card.style.setProperty('--arc-z', `${depthOffset}px`);
         card.style.setProperty('--arc-rotate-y', `${perspectiveRotation}deg`);
         card.style.setProperty('--arc-scale', String(cardScale));
-        card.style.opacity = isVisible ? String(Math.max(0.55, 1 - distance * 0.14)) : '0';
+        card.style.opacity = isVisible ? '1' : '0';
         card.style.pointerEvents = isVisible ? '' : 'none';
       });
     }
