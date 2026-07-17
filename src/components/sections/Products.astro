@@ -127,11 +127,11 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   .product-card {
-    --product-organic-radius: 34% 6% 34% 6% / 52% 10% 52% 10%;
+    --product-organic-radius: clamp(1rem, 1.4vw, 1.5rem);
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(300px, 24vw, 460px);
+    width: clamp(330px, 26vw, 500px);
     border-radius: var(--product-organic-radius);
     overflow: visible;
     background: var(--color-card);
@@ -195,9 +195,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card__visual::before {
     inset: 11%;
-    border-radius: 38% 7% 38% 7% / 56% 11% 56% 11%;
+    border-radius: inherit;
     border: 1px solid rgba(255, 255, 255, 0.24);
-    transform: rotate(-8deg) scale(0.98);
   }
 
   .product-card__visual::after {
@@ -850,7 +849,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     const ARC_CARD_COUNT = 7;
-    const ARC_EDGE_POSITION = 1.45;
+    const ARC_EDGE_POSITION = 1.286;
     const ARC_INITIAL_POSITION = ARC_EDGE_POSITION;
     const ARC_FINAL_POSITION = ARC_CARD_COUNT - 1 - ARC_EDGE_POSITION;
     const ARC_VISIBLE_RANGE = 2.35;
