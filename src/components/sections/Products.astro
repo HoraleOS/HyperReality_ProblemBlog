@@ -127,7 +127,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   .product-card {
-    --product-organic-radius: clamp(1rem, 1.4vw, 1.5rem);
+    --product-organic-radius: clamp(1.25rem, 1.65vw, 1.75rem);
     position: absolute;
     left: 50%;
     top: 50%;
@@ -872,7 +872,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         const distance = Math.abs(offset);
         const isVisible = distance <= ARC_VISIBLE_RANGE;
         const horizontalOffset = offset * horizontalStep;
-        const depthOffset = -Math.pow(distance, 2) * 48;
+        const depthOffset = -Math.pow(distance, 2) * 12;
         const perspectiveRotation = gsap.utils.clamp(-22, 22, -offset * 10);
 
         card.style.setProperty('--arc-x', `${horizontalOffset}px`);
