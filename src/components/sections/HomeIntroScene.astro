@@ -20,6 +20,17 @@ const t = useTranslations(locale);
       display: block !important;
     }
   }
+
+  @media (orientation: landscape) and (max-width: 1279px) and (max-height: 360px) {
+    [data-mobile-hero-sticky] {
+      padding-top: 0.5rem;
+      padding-bottom: 0.25rem;
+    }
+
+    [data-mobile-scroll-hint] {
+      bottom: 0.35rem;
+    }
+  }
 </style>
 
 <section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
@@ -70,6 +81,7 @@ const t = useTranslations(locale);
   <div data-intro-mobile class="xl:hidden">
     <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
       <div
+        data-mobile-hero-sticky
         class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
       >
         <div class="w-full">
