@@ -15,6 +15,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   [data-products-section] {
     position: relative;
     z-index: 0;
+    overflow: hidden;
     overflow: clip;
     background: var(--color-background);
     min-height: 700vh;
@@ -317,8 +318,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     display: contents;
   }
 
-  .products-arrow,
-  [data-products-dots] {
+  .products-arrow {
     display: none;
   }
 
@@ -326,6 +326,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     [data-products-carousel] {
       display: block;
       position: relative;
+      isolation: isolate;
     }
 
     .products-arrow {
@@ -333,18 +334,18 @@ const allCards = [...productCards, ...productCards, ...productCards];
       align-items: center;
       justify-content: center;
       position: absolute;
-      top: 50%;
+      top: 48%;
       transform: translateY(-50%);
       z-index: 20;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       padding: 0;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(4, 9, 25, 0.78);
       color: #fff;
       cursor: pointer;
-      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       transition:
         background 0.25s ease,
         transform 0.25s ease;
@@ -365,32 +366,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
     .products-arrow svg {
       width: 20px;
       height: 20px;
-    }
-
-    [data-products-dots] {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: clamp(1.1rem, 4.5vw, 1.8rem);
-    }
-
-    [data-products-dot] {
-      width: 8px;
-      height: 8px;
-      padding: 0;
-      border: none;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--color-foreground) 28%, transparent);
-      cursor: pointer;
-      transition:
-        width 0.3s ease,
-        background 0.3s ease;
-    }
-
-    [data-products-dot][aria-current='true'] {
-      width: 24px;
-      background: var(--color-primary);
     }
 
     [data-products-section] {
@@ -416,7 +391,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       margin-left: 0;
       width: 100%;
       height: auto;
-      padding-top: clamp(2rem, 6vw, 4rem);
+      padding-top: clamp(1.5rem, 5vw, 3.25rem);
       perspective: none;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
@@ -434,10 +409,10 @@ const allCards = [...productCards, ...productCards, ...productCards];
       position: static;
       display: flex;
       align-items: flex-start;
-      gap: clamp(20px, 4vw, 48px);
+      gap: clamp(18px, 4vw, 42px);
       width: max-content;
       height: auto;
-      padding: 0 clamp(1rem, 6vw, 3rem);
+      padding: 0 max(12vw, calc((100vw - min(76vw, 26rem)) / 2));
       transform-style: flat;
       transform: none;
     }
@@ -446,7 +421,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       left: auto;
       top: auto;
       width: auto;
-      flex: 0 0 clamp(300px, 76vw, 420px);
+      flex: 0 0 min(76vw, 26rem);
       transform: none;
       scroll-snap-align: center;
       cursor: pointer;
@@ -483,7 +458,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     .product-card.is-centered .product-card__visual {
-      transform: scale(1.05);
+      transform: none;
     }
   }
 
@@ -526,7 +501,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     .product-card {
-      flex-basis: min(76vw, 22rem);
+      flex-basis: min(76vw, 24rem);
       transform: translateZ(0);
     }
 
@@ -656,18 +631,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
         </svg>
       </button>
     </div>
-    <div data-products-dots>
-      {
-        products.map((p, i) => (
-          <button
-            type="button"
-            data-products-dot
-            data-dot-index={i}
-            aria-label={`Ir a ${p.name}`}
-          />
-        ))
-      }
-    </div>
   </div>
 </section>
 
@@ -744,7 +707,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
       const prevBtn = section.querySelector<HTMLElement>('[data-products-prev]');
       const nextBtn = section.querySelector<HTMLElement>('[data-products-next]');
-      const dots = Array.from(section.querySelectorAll<HTMLElement>('[data-products-dot]'));
 
       const recenter = () => {
         if (sw > 0) viewport.scrollLeft = sw;
@@ -769,10 +731,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
           }
         }
         for (const c of cards) c.classList.toggle('is-centered', c === best);
-        if (best && dots.length > 0) {
-          const activeIdx = ((cards.indexOf(best) % UNIQUE) + UNIQUE) % UNIQUE;
-          dots.forEach((d, k) => d.setAttribute('aria-current', String(k === activeIdx)));
-        }
       };
 
       let rafId = 0;
@@ -837,15 +795,43 @@ const allCards = [...productCards, ...productCards, ...productCards];
       nextBtn?.addEventListener('click', () =>
         viewport.scrollBy({ left: stepSize(), behavior: 'smooth' }),
       );
-      dots.forEach((dot, i) => {
-        dot.addEventListener('click', () => {
-          const target = cards[UNIQUE + i];
-          if (!target) return;
-          viewport.scrollTo({
-            left: target.offsetLeft + target.offsetWidth / 2 - viewport.clientWidth / 2,
-            behavior: 'smooth',
-          });
-        });
+
+      let pointerStart: { x: number; y: number } | null = null;
+      let isSwipe = false;
+      const cardFromTarget = (target: EventTarget | null) =>
+        target instanceof Element ? target.closest<HTMLElement>('[data-product-card]') : null;
+
+      viewport.addEventListener(
+        'pointerdown',
+        (event: PointerEvent) => {
+          if (!cardFromTarget(event.target)) return;
+          pointerStart = { x: event.clientX, y: event.clientY };
+          isSwipe = false;
+        },
+        { passive: true },
+      );
+
+      viewport.addEventListener(
+        'pointermove',
+        (event: PointerEvent) => {
+          if (!pointerStart) return;
+          isSwipe ||=
+            Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 10;
+        },
+        { passive: true },
+      );
+
+      track.addEventListener('click', (event: MouseEvent) => {
+        const card = cardFromTarget(event.target);
+        if (!card) return;
+        if (isSwipe) {
+          event.preventDefault();
+          return;
+        }
+        const href = card.dataset.href;
+        if (!href) return;
+        event.preventDefault();
+        window.location.assign(href);
       });
       return;
     }

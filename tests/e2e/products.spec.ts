@@ -53,3 +53,22 @@ test('el carrusel táctil es infinito y no llega al final real', async ({ page }
   expect(res.afterForwardWrap).toBeLessThan(res.maxScroll - 1);
   expect(res.centered).toBe(1);
 });
+
+test('el carrusel tactil no muestra puntos y abre la landing al tocar una tarjeta', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const isTouch = await page.evaluate(() => window.matchMedia('(hover: none)').matches);
+  test.skip(!isTouch, 'solo aplica al carrusel tactil (mobile/tablet)');
+
+  await scrollToCarousel(page);
+  await expect(page.locator('[data-products-dots]')).toHaveCount(0);
+
+  const activeCard = page.locator('[data-product-card].is-centered');
+  await expect(activeCard).toHaveCount(1);
+  const href = await activeCard.getAttribute('href');
+  expect(href).toBeTruthy();
+
+  await activeCard.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});

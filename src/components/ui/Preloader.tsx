@@ -65,16 +65,22 @@ export default function Preloader() {
 
     let pageLoaded =
       document.readyState === 'complete' || document.documentElement.dataset.pageLoaded === 'true';
-    let fontsReady = document.fonts.status === 'loaded';
+    let fontsReady = document.fonts?.status === 'loaded';
     const hasStatueScene = Boolean(document.querySelector('[data-statue-figure]'));
-    let statueReady = document.documentElement.dataset.statueReady === 'true' || !hasStatueScene;
-    if (!hasStatueScene) {
+    const shouldWaitForStatue =
+      window.matchMedia('(min-width: 1280px)').matches && !prefersReducedMotion();
+    let statueReady =
+      document.documentElement.dataset.statueReady === 'true' ||
+      !hasStatueScene ||
+      !shouldWaitForStatue;
+    if (!hasStatueScene || !shouldWaitForStatue) {
       document.documentElement.dataset.statueReady = 'true';
       document.documentElement.dataset.statueStatus = 'skipped';
     }
     let frame = 0;
     const startedAt = performance.now();
-    const minimumDuration = prefersReducedMotion() ? 5200 : 6200;
+    const compactViewport = window.matchMedia('(max-width: 1279px), (hover: none)').matches;
+    const minimumDuration = prefersReducedMotion() ? 600 : compactViewport ? 1600 : 4200;
 
     const onPageLoaded = () => {
       pageLoaded = true;
@@ -86,12 +92,14 @@ export default function Preloader() {
 
     const fontsFallback = window.setTimeout(() => {
       fontsReady = true;
-    }, 4500);
+    }, 2500);
 
-    void document.fonts.ready.then(() => {
-      fontsReady = true;
-      window.clearTimeout(fontsFallback);
-    });
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        fontsReady = true;
+        window.clearTimeout(fontsFallback);
+      });
+    }
 
     if (document.readyState === 'complete') {
       onPageLoaded();
@@ -99,6 +107,12 @@ export default function Preloader() {
       window.addEventListener('load', onPageLoaded, { once: true });
     }
     window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
+
+    const completionFallback = window.setTimeout(() => {
+      pageLoaded = true;
+      fontsReady = true;
+      statueReady = true;
+    }, 7000);
 
     const tick = (now: number) => {
       const elapsed = now - startedAt;
@@ -122,10 +136,19 @@ export default function Preloader() {
 
     return () => {
       window.clearTimeout(fontsFallback);
+      window.clearTimeout(completionFallback);
       window.cancelAnimationFrame(frame);
       window.removeEventListener('load', onPageLoaded);
       window.removeEventListener('hr:statue-ready', onStatueReady);
     };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'welcome') return;
+    if (!window.matchMedia('(max-width: 1279px), (hover: none)').matches) return;
+
+    const autoReveal = window.setTimeout(() => setPhase('revealing'), 900);
+    return () => window.clearTimeout(autoReveal);
   }, [phase]);
 
   useEffect(() => {
@@ -258,7 +281,7 @@ export default function Preloader() {
                       key={line}
                       fontSize="clamp(1.75rem,2.75vw,3rem)"
                       fontWeight={700}
-                      fontFamily="'Clash Grotesk Variable', 'Clash Grotesk', system-ui, sans-serif"
+                      fontFamily="'Clash Grotesk', system-ui, sans-serif"
                       color="#ffffff"
                       enableHover={false}
                       baseIntensity={reduceMotion ? 0 : 0.08}
