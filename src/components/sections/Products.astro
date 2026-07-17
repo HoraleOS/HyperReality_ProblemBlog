@@ -27,7 +27,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     top: 0;
     height: 100vh;
     min-height: 720px;
-    overflow: hidden;
+    overflow: visible;
     padding: clamp(5.5rem, 7vh, 7.5rem) 0 0;
   }
 
@@ -89,14 +89,14 @@ const allCards = [...productCards, ...productCards, ...productCards];
     position: absolute;
     z-index: 3;
     left: 50%;
-    top: calc(50% - clamp(120px, 17vh, 190px));
+    top: 0;
     margin-left: -78vw;
     width: 156vw;
-    height: clamp(420px, 58vh, 620px);
-    overflow: visible;
+    height: 100%;
+    overflow: hidden;
     clip-path: none;
     cursor: none;
-    padding: clamp(1.5rem, 2.5vh, 3rem) 0;
+    padding: 0;
     user-select: none;
     -webkit-user-select: none;
     perspective: 2000px;
@@ -149,6 +149,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
       rotateY(var(--arc-rotate-y, 0deg)) scale(var(--arc-scale, 1));
     transform-origin: center;
+    transform-style: preserve-3d;
     transition:
       border-color 260ms ease,
       box-shadow 260ms ease,
@@ -166,7 +167,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     inset: 0;
     z-index: 2;
     border-radius: inherit;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.62);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -179,6 +180,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card__visual {
     position: relative;
+    z-index: 1;
     aspect-ratio: 1;
     width: 100%;
     flex-shrink: 0;
@@ -215,6 +217,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   .product-card__info {
     display: none;
+    position: relative;
+    z-index: 1;
   }
 
   .product-card__tech {
@@ -236,28 +240,15 @@ const allCards = [...productCards, ...productCards, ...productCards];
     text-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
   }
 
-  .product-card:hover,
-  .product-card.is-hovered {
-    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
-      rotateY(var(--arc-rotate-y, 0deg)) scale(var(--arc-scale, 1));
-    border-color: rgba(15, 63, 255, 0.55);
-    box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.5),
-      0 18px 56px rgba(15, 63, 255, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-
-  [data-products-track]:has([data-product-card]:hover) [data-product-card]:not(:hover),
-  [data-products-track]:has([data-product-card].is-hovered) [data-product-card]:not(.is-hovered) {
-    filter: blur(3px);
-    transform: translate(-50%, -50%) translate3d(var(--arc-x, 0px), 0, var(--arc-z, 0px))
-      rotateY(var(--arc-rotate-y, 0deg)) scale(var(--arc-scale, 1));
-    opacity: 0.55;
-  }
-
   .product-card:hover .product-card__visual,
   .product-card.is-hovered .product-card__visual {
     transform: scale(1.07);
+  }
+
+  @media (min-width: 1280px) {
+    .product-card {
+      top: 62%;
+    }
   }
 
   [data-products-cursor-label] {
@@ -567,8 +558,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
       inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  [data-theme='light'] .product-card:hover,
-  [data-theme='light'] .product-card.is-hovered,
   [data-theme='light'] .product-card.is-centered {
     border-color: rgba(15, 63, 255, 0.45);
     box-shadow:
@@ -886,7 +875,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         const horizontalOffset = offset * horizontalStep;
         const depthOffset = -Math.pow(distance, 2) * 12;
         const perspectiveRotation = gsap.utils.clamp(-30, 30, -offset * 14);
-        const cardScale = distance < 0.9 ? 0.96 : 1;
+        const cardScale = Math.abs(offset) < 0.85 ? 0.94 : 1;
 
         card.style.setProperty('--arc-x', `${horizontalOffset}px`);
         card.style.setProperty('--arc-z', `${depthOffset}px`);
