@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 export async function gotoReady(page: Page, path = '/en') {
-  await page.goto(path, { waitUntil: 'networkidle' });
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
   const enterButton = page
     .getByRole('button', { name: /welcome|bienvenido|ready for|realidad|enter|entrar/i })
     .first();
