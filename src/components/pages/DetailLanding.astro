@@ -991,6 +991,22 @@ const visualCards = [
     }
   }
 
+  @media (max-width: 1023px) and (orientation: portrait) {
+    [data-detail-video-frame],
+    [data-detail-video-frame][data-video-orientation='portrait'],
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(80vw, 340px);
+      max-width: min(80vw, 340px);
+      height: auto;
+      max-height: none;
+      aspect-ratio: 9 / 16;
+    }
+
+    [data-detail-video-frame] video {
+      object-fit: cover;
+    }
+  }
+
   @media (hover: none), (max-width: 759px) {
     [data-detail-media-wrap],
     [data-detail-magnet-inner] {

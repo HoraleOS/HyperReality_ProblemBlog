@@ -260,6 +260,10 @@
   gap: 1rem;
 }
 
+.sm-panel-top-extras {
+  display: none;
+}
+
 .sm-panel-extras {
   display: none;
   margin-top: auto;
@@ -537,6 +541,44 @@
 
   .sm-panel-extras {
     display: flex;
+  }
+
+  .sm-panel-top-extras {
+    display: flex;
+    justify-content: center;
+    margin-top: -2.5rem;
+    padding-bottom: 0;
+  }
+
+  .sm-panel-top-extras .sm-menu-controls {
+    width: 100%;
+  }
+
+  .sm-panel-list {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .sm-panel-extras {
+    margin-top: 0;
+    padding-top: 1rem;
+  }
+
+  .sm-panel-socials {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.2rem, 2vw, 0.75rem);
+    padding-top: 0.9rem;
+    padding-inline: 0;
+  }
+
+  .sm-panel-social {
+    width: clamp(1.85rem, 8vw, 2.5rem);
+    height: clamp(1.85rem, 8vw, 2.5rem);
+  }
+
+  .sm-panel-social svg {
+    width: clamp(1rem, 5.5vw, 1.35rem);
+    height: clamp(1rem, 5.5vw, 1.35rem);
   }
 }
 

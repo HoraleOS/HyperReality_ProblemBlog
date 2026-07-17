@@ -169,6 +169,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
       isFixed={true}
       closeOnClickAway={true}
       rightExtras={renderControls()}
+      panelTopExtras={renderControls()}
       panelExtras={renderPanelExtras()}
       openLabel="Menu"
       closeLabel="Close"
