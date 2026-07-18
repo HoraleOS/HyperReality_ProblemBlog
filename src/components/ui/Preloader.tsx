@@ -31,11 +31,6 @@ function dispatchPreloaderDone() {
   window.dispatchEvent(new CustomEvent('hr:preloader-done'));
 }
 
-function dispatchPreloaderUnmounted() {
-  document.documentElement.dataset.preloaderUnmounted = 'true';
-  window.dispatchEvent(new CustomEvent('hr:preloader-unmounted'));
-}
-
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
@@ -56,7 +51,6 @@ export default function Preloader() {
     document.body.style.overflow = '';
     setPhase('done');
     dispatchPreloaderDone();
-    dispatchPreloaderUnmounted();
   }, []);
 
   useEffect(() => {
@@ -183,7 +177,6 @@ export default function Preloader() {
     }, expandMs);
     const completeReveal = setTimeout(() => {
       setPhase('done');
-      dispatchPreloaderUnmounted();
     }, expandMs + contractMs);
 
     return () => {

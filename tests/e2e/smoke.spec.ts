@@ -28,20 +28,21 @@ test.describe('smoke', () => {
     expect(errors, `Errores de consola:\n${errors.join('\n')}`).toEqual([]);
   });
 
-  test('el indicador de exploraciÃ³n conserva la fuente del proyecto en ambos idiomas', async ({
+  test('el botón de bienvenida conserva la fuente del proyecto en ambos idiomas', async ({
     page,
   }) => {
-    const verifyHint = async (path: string, copy: string) => {
+    const verifyWelcome = async (path: string, line1: string, line2: string) => {
       await gotoReady(page, path);
-      const hint = page.locator('.scroll-hint__label').first();
-      await expect(hint).toHaveText(copy);
-      const fontFamily = await hint.evaluate((element) => getComputedStyle(element).fontFamily);
+      const welcome = page.locator('[data-preload-welcome]').first();
+      await expect(welcome).toContainText(line1);
+      await expect(welcome).toContainText(line2);
+      const fontFamily = await welcome.evaluate((element) => getComputedStyle(element).fontFamily);
       expect(fontFamily).toContain('Clash Grotesk');
     };
 
-    await verifyHint('/en', 'SCROLL TO EXPLORE');
+    await verifyWelcome('/en', 'READY FOR', 'HYPERREALITY?');
     await page.evaluate(() => localStorage.setItem('hr-lang', 'es'));
-    await verifyHint('/', 'DESLIZA PARA EXPLORAR');
+    await verifyWelcome('/', 'LA REALIDAD', 'YA NO BASTA!');
   });
 
   test('el preloader tÃ¡ctil siempre completa sin depender de WebGL', async ({ page }) => {
