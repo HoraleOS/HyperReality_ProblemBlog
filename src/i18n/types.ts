@@ -27,6 +27,8 @@ export interface TranslationSchema {
     subtitle: string;
     cta: string;
     scrollHint: string;
+    readyLine1: string;
+    readyLine2: string;
   };
   about: {
     label: string;

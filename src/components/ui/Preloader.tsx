@@ -1,10 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
-import FuzzyText from './FuzzyText';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
+type WipeStage = 'idle' | 'expanding' | 'contracting';
 
 const PRELOADER_SESSION_KEY = 'hr-preloader-seen';
+const WELCOME_HOLD_MS = 900;
+const WIPE_EXPAND_MS = 700;
+const WIPE_CONTRACT_MS = 600;
 
 function hasSeenPreloader() {
   try {
@@ -28,12 +31,17 @@ function dispatchPreloaderDone() {
   window.dispatchEvent(new CustomEvent('hr:preloader-done'));
 }
 
+function dispatchPreloaderUnmounted() {
+  document.documentElement.dataset.preloaderUnmounted = 'true';
+  window.dispatchEvent(new CustomEvent('hr:preloader-unmounted'));
+}
+
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
   const [lang, setLang] = useState<'es' | 'en'>('es');
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const [wipeOrigin, setWipeOrigin] = useState({ x: 50, y: 50 });
+  const [wipeStage, setWipeStage] = useState<WipeStage>('idle');
 
   useEffect(() => {
     try {
@@ -48,6 +56,7 @@ export default function Preloader() {
     document.body.style.overflow = '';
     setPhase('done');
     dispatchPreloaderDone();
+    dispatchPreloaderUnmounted();
   }, []);
 
   useEffect(() => {
@@ -148,25 +157,37 @@ export default function Preloader() {
 
   useEffect(() => {
     if (phase !== 'welcome') return;
-    if (!window.matchMedia('(max-width: 1279px), (hover: none)').matches) return;
 
-    const autoReveal = window.setTimeout(() => setPhase('revealing'), 900);
+    const autoReveal = window.setTimeout(
+      () => {
+        setWipeOrigin({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+        setWipeStage('expanding');
+        setPhase('revealing');
+      },
+      prefersReducedMotion() ? 150 : WELCOME_HOLD_MS,
+    );
     return () => window.clearTimeout(autoReveal);
   }, [phase]);
 
   useEffect(() => {
     if (phase !== 'revealing') return;
 
-    const startHero = setTimeout(() => {
+    const reduce = prefersReducedMotion();
+    const expandMs = reduce ? 1 : WIPE_EXPAND_MS;
+    const contractMs = reduce ? 1 : WIPE_CONTRACT_MS;
+
+    const contract = setTimeout(() => {
+      setWipeStage('contracting');
       document.body.style.overflow = '';
       dispatchPreloaderDone();
-    }, 520);
+    }, expandMs);
     const completeReveal = setTimeout(() => {
       setPhase('done');
-    }, 980);
+      dispatchPreloaderUnmounted();
+    }, expandMs + contractMs);
 
     return () => {
-      clearTimeout(startHero);
+      clearTimeout(contract);
       clearTimeout(completeReveal);
     };
   }, [phase]);
@@ -174,19 +195,14 @@ export default function Preloader() {
   if (phase === 'done') return null;
 
   const loadingText = lang === 'en' ? 'LOADING' : 'CARGANDO';
-  const welcomeLines =
-    lang === 'en' ? ['READY FOR', 'HYPERREALITY?'] : ['LA REALIDAD', 'YA NO BASTA!'];
-  const welcomeText = welcomeLines.join(' ');
-  const enterText = lang === 'en' ? 'Enter' : 'Entrar';
   const marqueeText =
     lang === 'en'
       ? '3D and Augmented Reality Experiences for your Brand'
       : 'Experiencias 3D y Realidad Aumentada para tu Marca';
 
-  const showLoading = phase === 'counting';
-  const showWelcome = phase === 'welcome' || phase === 'revealing';
+  const showLoading = phase === 'counting' || phase === 'welcome';
   const reduceMotion = prefersReducedMotion();
-  const progressWidth = `${showWelcome ? 100 : count}%`;
+  const progressWidth = `${phase === 'counting' ? count : 100}%`;
   const loadingContent = (
     <>
       <span className="preloader-loading-label text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
@@ -198,16 +214,15 @@ export default function Preloader() {
     </>
   );
 
-  const startReveal = () => {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (rect) {
-      setWipeOrigin({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    }
-    setPhase('revealing');
-  };
+  const circleScale = wipeStage === 'expanding' ? 1 : 0;
+  const circleDurationMs =
+    wipeStage === 'contracting'
+      ? reduceMotion
+        ? 1
+        : WIPE_CONTRACT_MS
+      : reduceMotion
+        ? 1
+        : WIPE_EXPAND_MS;
 
   return (
     <div
@@ -218,15 +233,14 @@ export default function Preloader() {
       style={{ fontFamily: 'var(--font-family-project)' }}
     >
       <div
-        className={[
-          'pointer-events-none fixed z-[1] h-[160vmax] w-[160vmax] rounded-full bg-background',
-          'transition-transform duration-[980ms] ease-[cubic-bezier(0.76,0,0.24,1)]',
-          phase === 'revealing' ? 'scale-100' : 'scale-0',
-        ].join(' ')}
+        className="pointer-events-none fixed z-[1] h-[160vmax] w-[160vmax] rounded-full bg-primary"
         style={{
           left: wipeOrigin.x,
           top: wipeOrigin.y,
-          transform: `translate(-50%, -50%) ${phase === 'revealing' ? 'scale(1)' : 'scale(0)'}`,
+          transform: `translate(-50%, -50%) scale(${circleScale})`,
+          transitionProperty: 'transform',
+          transitionDuration: `${circleDurationMs}ms`,
+          transitionTimingFunction: 'cubic-bezier(0.76,0,0.24,1)',
         }}
       />
       <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none">
@@ -261,42 +275,14 @@ export default function Preloader() {
                 </div>
                 <div
                   className="preloader-loading-row pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-7 overflow-hidden px-8 text-center text-white md:gap-10 md:px-14"
-                  style={{ clipPath: `inset(0 ${100 - (showWelcome ? 100 : count)}% 0 0)` }}
+                  style={{
+                    clipPath: `inset(0 ${100 - (phase === 'counting' ? count : 100)}% 0 0)`,
+                  }}
                   aria-hidden="true"
                 >
                   {loadingContent}
                 </div>
               </>
-            )}
-
-            {showWelcome && (
-              <button
-                ref={buttonRef}
-                type="button"
-                onClick={startReveal}
-                className="grid h-full min-h-[46px] w-full place-items-center text-center outline-none transition-transform duration-200 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                aria-label={`${welcomeText}. ${enterText}`}
-              >
-                <span className="preloader-welcome-copy flex max-w-full flex-col items-center justify-center gap-1 text-white">
-                  <span className="sr-only">{welcomeText}</span>
-                  {welcomeLines.map((line) => (
-                    <FuzzyText
-                      key={line}
-                      fontSize="clamp(1.75rem,2.75vw,3rem)"
-                      fontWeight={700}
-                      fontFamily="'Clash Grotesk', system-ui, sans-serif"
-                      color="#ffffff"
-                      enableHover={false}
-                      baseIntensity={reduceMotion ? 0 : 0.08}
-                      fuzzRange={reduceMotion ? 0 : 10}
-                      fps={reduceMotion ? 12 : 30}
-                      className="preloader-fuzzy-line pointer-events-none block max-w-full"
-                    >
-                      {line}
-                    </FuzzyText>
-                  ))}
-                </span>
-              </button>
             )}
           </div>
         </div>
@@ -331,12 +317,6 @@ export default function Preloader() {
           .preloader-marquee-text {
             font-size: clamp(9rem, 42vw, 22rem);
           }
-
-          .preloader-fuzzy-line {
-            width: auto;
-            max-width: 100%;
-            height: auto;
-          }
         }
 
         @media (max-width: 1023px) and (orientation: landscape) {
@@ -356,10 +336,6 @@ export default function Preloader() {
 
           .preloader-marquee-text {
             font-size: clamp(8rem, 30vw, 18rem);
-          }
-
-          .preloader-fuzzy-line {
-            max-height: clamp(1.55rem, 7svh, 2.45rem);
           }
         }
 
@@ -381,12 +357,6 @@ export default function Preloader() {
           .preloader-loading-count {
             font-size: clamp(0.95rem, 4.8vw, 1.2rem);
           }
-        }
-
-        .preloader-fuzzy-line {
-          max-width: 100%;
-          height: auto;
-          filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.16));
         }
       `}</style>
     </div>

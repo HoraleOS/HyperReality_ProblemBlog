@@ -29,6 +29,8 @@ export const es: TranslationSchema = {
     subtitle: 'Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.',
     cta: 'VER EXPERIENCIAS',
     scrollHint: 'DESLIZA PARA EXPLORAR',
+    readyLine1: 'LA REALIDAD',
+    readyLine2: 'YA NO BASTA!',
   },
   about: {
     label: 'Nosotros',

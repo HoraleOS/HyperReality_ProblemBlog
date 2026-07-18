@@ -71,8 +71,22 @@ const t = useTranslations(locale);
       <About variant="desktop" />
 
       <div
-        class="pointer-events-none absolute left-1/2 top-[56%] z-30 origin-center -translate-x-1/2 -translate-y-1/2 scale-[1.32]"
+        data-preload-welcome
+        class="pointer-events-none absolute left-1/2 top-[56%] z-30 flex origin-center -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center opacity-0"
       >
+        <span
+          class="block text-[clamp(1rem,1.7vw,1.7rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+        >
+          {t.hero.readyLine1}
+        </span>
+        <span
+          class="block text-[clamp(1rem,1.7vw,1.7rem)] font-bold uppercase leading-[1.05] tracking-tight text-primary"
+        >
+          {t.hero.readyLine2}
+        </span>
+      </div>
+
+      <div data-preload-hint class="pointer-events-none absolute bottom-10 right-10 z-30">
         <ScrollHint />
       </div>
     </div>
@@ -89,10 +103,28 @@ const t = useTranslations(locale);
         </div>
 
         <div
-          data-mobile-scroll-hint
-          class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 landscape:bottom-3"
+          data-preload-welcome
+          class="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1 text-center opacity-0 landscape:bottom-3"
         >
-          <ScrollHint />
+          <span
+            class="block text-[clamp(1.3rem,6vw,2.1rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+          >
+            {t.hero.readyLine1}
+          </span>
+          <span
+            class="block text-[clamp(1.3rem,6vw,2.1rem)] font-bold uppercase leading-[1.05] tracking-tight text-primary"
+          >
+            {t.hero.readyLine2}
+          </span>
+        </div>
+
+        <div data-preload-hint>
+          <div
+            data-mobile-scroll-hint
+            class="pointer-events-none absolute bottom-6 right-4 z-30 landscape:bottom-3"
+          >
+            <ScrollHint />
+          </div>
         </div>
       </div>
     </div>
@@ -678,6 +710,54 @@ const t = useTranslations(locale);
   } else {
     window.addEventListener('hr:preloader-done', startIntroScene, { once: true });
   }
+
+  function setupPreloadWelcome() {
+    let isFirstVisit = true;
+    try {
+      isFirstVisit = window.sessionStorage.getItem('hr-preloader-seen') !== 'true';
+    } catch {
+      isFirstVisit = true;
+    }
+
+    if (!isFirstVisit) return;
+
+    const welcomeEls = Array.from(document.querySelectorAll<HTMLElement>('[data-preload-welcome]'));
+    const hintEls = Array.from(document.querySelectorAll<HTMLElement>('[data-preload-hint]'));
+    if (!welcomeEls.length || !hintEls.length) return;
+
+    welcomeEls.forEach((el) => {
+      el.style.opacity = '1';
+    });
+    hintEls.forEach((el) => {
+      el.style.opacity = '0';
+    });
+
+    const crossfade = () => {
+      if (prefersReducedMotion()) {
+        gsap.set(welcomeEls, { opacity: 0 });
+        gsap.set(hintEls, { opacity: 1 });
+        return;
+      }
+      gsap.to(welcomeEls, { opacity: 0, duration: 0.45, ease: 'power2.out' });
+      gsap.to(hintEls, { opacity: 1, duration: 0.55, ease: 'power2.out', delay: 0.12 });
+    };
+
+    const revealWelcomeThenCrossfade = () => {
+      if (prefersReducedMotion()) {
+        crossfade();
+        return;
+      }
+      window.setTimeout(crossfade, 650);
+    };
+
+    if (document.documentElement.dataset.preloaderUnmounted === 'true') {
+      revealWelcomeThenCrossfade();
+    } else {
+      window.addEventListener('hr:preloader-unmounted', revealWelcomeThenCrossfade, { once: true });
+    }
+  }
+
+  setupPreloadWelcome();
 
   const ENABLE_DEV_TUNER = false;
   if (

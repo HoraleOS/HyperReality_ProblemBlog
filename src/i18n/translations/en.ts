@@ -29,6 +29,8 @@ export const en: TranslationSchema = {
     subtitle: 'We create immersive experiences that connect, surprise, and generate impact.',
     cta: 'SEE EXPERIENCES',
     scrollHint: 'SCROLL TO EXPLORE',
+    readyLine1: 'READY FOR',
+    readyLine2: 'HYPERREALITY?',
   },
   about: {
     label: 'About Us',
