@@ -72,18 +72,22 @@ const t = useTranslations(locale);
 
       <div
         data-preload-welcome
-        class="pointer-events-none absolute left-1/2 top-[56%] z-30 flex origin-center -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center opacity-0"
+        class="pointer-events-none absolute left-1/2 top-[56%] z-30 origin-center -translate-x-1/2 -translate-y-1/2 opacity-0"
       >
-        <span
-          class="block text-[clamp(1rem,1.7vw,1.7rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+        <div
+          class="flex flex-col items-center gap-1 rounded-full border border-primary/85 bg-primary px-8 py-4 text-center shadow-[0_0_40px_rgba(15,63,255,0.32)]"
         >
-          {t.hero.readyLine1}
-        </span>
-        <span
-          class="block text-[clamp(1rem,1.7vw,1.7rem)] font-bold uppercase leading-[1.05] tracking-tight text-primary"
-        >
-          {t.hero.readyLine2}
-        </span>
+          <span
+            class="block text-[clamp(0.85rem,1.5vw,1.5rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+          >
+            {t.hero.readyLine1}
+          </span>
+          <span
+            class="block text-[clamp(0.85rem,1.5vw,1.5rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+          >
+            {t.hero.readyLine2}
+          </span>
+        </div>
       </div>
 
       <div data-preload-hint class="pointer-events-none absolute bottom-10 right-10 z-30">
@@ -104,18 +108,22 @@ const t = useTranslations(locale);
 
         <div
           data-preload-welcome
-          class="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1 text-center opacity-0 landscape:bottom-3"
+          class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 opacity-0 landscape:bottom-3"
         >
-          <span
-            class="block text-[clamp(1.3rem,6vw,2.1rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+          <div
+            class="flex flex-col items-center gap-1 rounded-full border border-primary/85 bg-primary px-8 py-4 text-center shadow-[0_0_40px_rgba(15,63,255,0.32)]"
           >
-            {t.hero.readyLine1}
-          </span>
-          <span
-            class="block text-[clamp(1.3rem,6vw,2.1rem)] font-bold uppercase leading-[1.05] tracking-tight text-primary"
-          >
-            {t.hero.readyLine2}
-          </span>
+            <span
+              class="block text-[clamp(1.1rem,5vw,1.8rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+            >
+              {t.hero.readyLine1}
+            </span>
+            <span
+              class="block text-[clamp(1.1rem,5vw,1.8rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
+            >
+              {t.hero.readyLine2}
+            </span>
+          </div>
         </div>
 
         <div data-preload-hint>
@@ -486,11 +494,15 @@ const t = useTranslations(locale);
       gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
 
       const scrollHint = track.querySelector<HTMLElement>('[data-scroll-hint]');
+      const desktopWelcome = track.querySelector<HTMLElement>('[data-preload-welcome]');
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
-      if (scrollHint)
-        timeline.to(scrollHint, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
+      const hintFadeTargets = [scrollHint, desktopWelcome].filter((el): el is HTMLElement =>
+        Boolean(el),
+      );
+      if (hintFadeTargets.length)
+        timeline.to(hintFadeTargets, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
 
       gsap.set(statueFigure, { opacity: 1, scale: 1 });
 
@@ -608,6 +620,10 @@ const t = useTranslations(locale);
       const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
 
       const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
+      const mobileWelcome = mobile.querySelector<HTMLElement>('[data-preload-welcome]');
+      const mobileHintFadeTargets = [mobileHint, mobileWelcome].filter((el): el is HTMLElement =>
+        Boolean(el),
+      );
 
       const introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       if (heroLines.length)
@@ -620,9 +636,9 @@ const t = useTranslations(locale);
       if (heroCta)
         introTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25);
 
-      if (heroTrack && mobileHint) {
+      if (heroTrack && mobileHintFadeTargets.length) {
         ScrollTrigger.create({
-          animation: gsap.to(mobileHint, { opacity: 0, ease: 'none' }),
+          animation: gsap.to(mobileHintFadeTargets, { opacity: 0, ease: 'none' }),
           trigger: heroTrack,
           start: 'top top',
           end: 'bottom bottom',
