@@ -3,6 +3,7 @@ import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
 import StatueScene from '@features/three/StatueScene';
+import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -73,20 +74,12 @@ const t = useTranslations(locale);
         data-preload-welcome
         class="pointer-events-none absolute left-1/2 top-[56%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
-        <div
-          class="flex flex-col items-center gap-1 rounded-lg bg-primary px-6 py-3 text-center shadow-[0_0_40px_rgba(15,63,255,0.32)]"
-        >
-          <span
-            class="block text-[clamp(0.85rem,1.5vw,1.5rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
-          >
-            {t.hero.readyLine1}
-          </span>
-          <span
-            class="block text-[clamp(0.85rem,1.5vw,1.5rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
-          >
-            {t.hero.readyLine2}
-          </span>
-        </div>
+        <PreloadWelcome
+          client:load
+          line1={t.hero.readyLine1}
+          line2={t.hero.readyLine2}
+          fontSize="clamp(1.3rem,2.2vw,2.2rem)"
+        />
       </div>
     </div>
   </div>
@@ -106,20 +99,12 @@ const t = useTranslations(locale);
           data-mobile-scroll-hint
           class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 landscape:bottom-3"
         >
-          <div
-            class="flex flex-col items-center gap-1 rounded-lg bg-primary px-6 py-3 text-center shadow-[0_0_40px_rgba(15,63,255,0.32)]"
-          >
-            <span
-              class="block text-[clamp(1.1rem,5vw,1.8rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
-            >
-              {t.hero.readyLine1}
-            </span>
-            <span
-              class="block text-[clamp(1.1rem,5vw,1.8rem)] font-bold uppercase leading-[1.05] tracking-tight text-white"
-            >
-              {t.hero.readyLine2}
-            </span>
-          </div>
+          <PreloadWelcome
+            client:load
+            line1={t.hero.readyLine1}
+            line2={t.hero.readyLine2}
+            fontSize="clamp(1.6rem,7vw,2.6rem)"
+          />
         </div>
       </div>
     </div>
