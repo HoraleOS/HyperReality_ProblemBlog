@@ -10,20 +10,22 @@
 >
   <span class="scroll-indicator__mouse"></span>
   <span class="scroll-indicator__chevrons">
-    <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
-      <path
-        d="M3 3.5 11 10l8-6.5"
-        stroke="currentColor"
-        stroke-width="2.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"></path>
-      <path
-        d="M3 10.5 11 17l8-6.5"
-        stroke="currentColor"
-        stroke-width="2.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"></path>
-    </svg>
+    <span class="scroll-indicator__chevrons-icon">
+      <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+        <path
+          d="M3 3.5 11 10l8-6.5"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+        <path
+          d="M3 10.5 11 17l8-6.5"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </span>
   </span>
 </div>
 
@@ -68,6 +70,10 @@
     animation: scroll-indicator-bounce 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
+  .scroll-indicator__chevrons-icon {
+    display: block;
+  }
+
   .scroll-indicator__chevrons svg {
     display: block;
   }
@@ -76,13 +82,16 @@
     flex-direction: column-reverse;
   }
 
+  [data-scroll-indicator][data-direction='up'] .scroll-indicator__mouse {
+    transform: rotate(180deg);
+  }
+
   [data-scroll-indicator][data-direction='up'] .scroll-indicator__mouse::after {
     top: auto;
     bottom: 0.42rem;
-    animation-name: scroll-indicator-wheel-up;
   }
 
-  [data-scroll-indicator][data-direction='up'] .scroll-indicator__chevrons {
+  [data-scroll-indicator][data-direction='up'] .scroll-indicator__chevrons-icon {
     transform: rotate(180deg);
   }
 
@@ -99,23 +108,6 @@
     }
     100% {
       transform: translateY(0.72rem);
-      opacity: 0;
-    }
-  }
-
-  @keyframes scroll-indicator-wheel-up {
-    0% {
-      transform: translateY(0);
-      opacity: 0;
-    }
-    25% {
-      opacity: 1;
-    }
-    70% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-0.72rem);
       opacity: 0;
     }
   }
@@ -192,13 +184,36 @@
   const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
 
-  if (indicator && footer && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        indicator.dataset.direction = entry.isIntersecting ? 'up' : 'down';
-      },
-      { rootMargin: '0px 0px -40% 0px' },
-    );
-    observer.observe(footer);
+  if (indicator) {
+    if (footer && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) indicator.dataset.direction = 'up';
+        },
+        { rootMargin: '0px 0px -40% 0px' },
+      );
+      observer.observe(footer);
+    }
+
+    const TOP_THRESHOLD = 4;
+    const DELTA_THRESHOLD = 6;
+    let lastScrollY = window.scrollY;
+
+    const updateDirection = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY <= TOP_THRESHOLD) {
+        indicator.dataset.direction = 'down';
+      } else if (currentScrollY > lastScrollY + DELTA_THRESHOLD) {
+        indicator.dataset.direction = 'down';
+      } else if (currentScrollY < lastScrollY - DELTA_THRESHOLD) {
+        indicator.dataset.direction = 'up';
+      }
+
+      lastScrollY = currentScrollY;
+    };
+
+    updateDirection();
+    window.addEventListener('scroll', updateDirection, { passive: true });
   }
 </script>
