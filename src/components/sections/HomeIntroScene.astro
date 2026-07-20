@@ -74,12 +74,14 @@ const t = useTranslations(locale);
         data-preload-welcome
         class="pointer-events-none absolute left-1/2 top-[52%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
-        <PreloadWelcome
-          client:load
-          line1={t.hero.readyLine1}
-          line2={t.hero.readyLine2}
-          fontSize="clamp(1.6rem,2.8vw,2.8rem)"
-        />
+        <div class="rounded-full bg-primary px-10 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32)]">
+          <PreloadWelcome
+            client:load
+            line1={t.hero.readyLine1}
+            line2={t.hero.readyLine2}
+            fontSize="clamp(1.6rem,2.8vw,2.8rem)"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -99,12 +101,14 @@ const t = useTranslations(locale);
           data-mobile-scroll-hint
           class="pointer-events-none absolute bottom-10 left-1/2 z-30 -translate-x-1/2 landscape:bottom-5"
         >
-          <PreloadWelcome
-            client:load
-            line1={t.hero.readyLine1}
-            line2={t.hero.readyLine2}
-            fontSize="clamp(1.9rem,8vw,3.1rem)"
-          />
+          <div class="rounded-full bg-primary px-8 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32)]">
+            <PreloadWelcome
+              client:load
+              line1={t.hero.readyLine1}
+              line2={t.hero.readyLine2}
+              fontSize="clamp(1.9rem,8vw,3.1rem)"
+            />
+          </div>
         </div>
       </div>
     </div>

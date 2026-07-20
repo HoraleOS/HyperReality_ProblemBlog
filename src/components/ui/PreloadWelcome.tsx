@@ -17,14 +17,14 @@ export default function PreloadWelcome({ line1, line2, fontSize }: PreloadWelcom
         <FuzzyText
           key={line}
           fontSize={fontSize}
-          fontWeight={700}
+          fontWeight={400}
           fontFamily="'Clash Grotesk', system-ui, sans-serif"
-          color="#0F3FFF"
+          color="#ffffff"
           enableHover={false}
           baseIntensity={reduceMotion ? 0 : 0.08}
           fuzzRange={reduceMotion ? 0 : 10}
           fps={reduceMotion ? 12 : 30}
-          className="block max-w-full drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]"
+          className="block max-w-full"
         >
           {line}
         </FuzzyText>
