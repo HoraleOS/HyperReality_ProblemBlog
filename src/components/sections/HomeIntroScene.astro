@@ -2,6 +2,7 @@
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
+import ScrollHint from '../ui/ScrollHint.astro';
 import StatueScene from '@features/three/StatueScene';
 import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
@@ -74,7 +75,9 @@ const t = useTranslations(locale);
         data-preload-welcome
         class="pointer-events-none absolute left-1/2 top-[52%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
-        <div class="rounded-full bg-primary px-10 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32)]">
+        <div
+          class="rounded-full bg-primary px-10 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
+        >
           <PreloadWelcome
             client:load
             line1={t.hero.readyLine1}
@@ -82,6 +85,10 @@ const t = useTranslations(locale);
             fontSize="clamp(1.6rem,2.8vw,2.8rem)"
           />
         </div>
+      </div>
+
+      <div data-scroll-hint-wrapper class="pointer-events-none absolute bottom-10 right-10 z-30">
+        <ScrollHint />
       </div>
     </div>
   </div>
@@ -98,10 +105,11 @@ const t = useTranslations(locale);
 
         <div
           data-preload-welcome
-          data-mobile-scroll-hint
-          class="pointer-events-none absolute bottom-10 left-1/2 z-30 -translate-x-1/2 landscape:bottom-5"
+          class="pointer-events-none absolute bottom-28 left-1/2 z-30 -translate-x-1/2 landscape:bottom-16"
         >
-          <div class="rounded-full bg-primary px-8 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32)]">
+          <div
+            class="rounded-full bg-primary px-8 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
+          >
             <PreloadWelcome
               client:load
               line1={t.hero.readyLine1}
@@ -109,6 +117,13 @@ const t = useTranslations(locale);
               fontSize="clamp(1.9rem,8vw,3.1rem)"
             />
           </div>
+        </div>
+
+        <div
+          data-mobile-scroll-hint
+          class="pointer-events-none absolute bottom-6 right-4 z-30 landscape:bottom-3"
+        >
+          <ScrollHint />
         </div>
       </div>
     </div>
@@ -470,11 +485,14 @@ const t = useTranslations(locale);
       gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
 
       const desktopWelcome = track.querySelector<HTMLElement>('[data-preload-welcome]');
+      const scrollHint = track.querySelector<HTMLElement>('[data-scroll-hint]');
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
       if (desktopWelcome)
         timeline.to(desktopWelcome, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
+      if (scrollHint)
+        timeline.to(scrollHint, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
 
       gsap.set(statueFigure, { opacity: 1, scale: 1 });
 
@@ -592,6 +610,10 @@ const t = useTranslations(locale);
       const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
 
       const mobileWelcome = mobile.querySelector<HTMLElement>('[data-preload-welcome]');
+      const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
+      const mobileFadeTargets = [mobileWelcome, mobileHint].filter((el): el is HTMLElement =>
+        Boolean(el),
+      );
 
       const introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       if (heroLines.length)
@@ -604,9 +626,9 @@ const t = useTranslations(locale);
       if (heroCta)
         introTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25);
 
-      if (heroTrack && mobileWelcome) {
+      if (heroTrack && mobileFadeTargets.length) {
         ScrollTrigger.create({
-          animation: gsap.to(mobileWelcome, { opacity: 0, ease: 'none' }),
+          animation: gsap.to(mobileFadeTargets, { opacity: 0, ease: 'none' }),
           trigger: heroTrack,
           start: 'top top',
           end: 'bottom bottom',

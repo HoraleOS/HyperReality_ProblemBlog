@@ -26,7 +26,7 @@ const t = useTranslations(locale);
   </span>
 </div>
 
-<style>
+<style is:global>
   .scroll-hint {
     pointer-events: none;
     display: flex;
@@ -81,6 +81,23 @@ const t = useTranslations(locale);
 
   .scroll-hint__chevrons svg {
     display: block;
+  }
+
+  [data-theme='light'] .scroll-hint__label {
+    color: rgba(0, 0, 0, 0.65);
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  }
+
+  [data-theme='light'] .scroll-hint__mouse {
+    border-color: rgba(0, 0, 0, 0.55);
+    box-shadow:
+      0 0 12px rgba(255, 255, 255, 0.5),
+      inset 0 0 10px rgba(0, 0, 0, 0.06);
+  }
+
+  [data-theme='light'] .scroll-hint__chevrons {
+    color: rgba(0, 0, 0, 0.55);
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
   }
 
   @keyframes scroll-hint-wheel {
