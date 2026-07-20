@@ -14,9 +14,16 @@ const year = new Date().getFullYear();
       <div data-footer-brand>
         <h2>
           {
-            t.footer.headline.map((line, index) => (
-              <span class={index === 1 ? 'footer-accent' : undefined}>{line}</span>
-            ))
+            t.footer.headline.map((line, index) =>
+              index === 1 ? (
+                <span class="footer-accent">
+                  <span class="footer-accent-light">{line.slice(0, 5)}</span>
+                  {line.slice(5)}
+                </span>
+              ) : (
+                <span>{line}</span>
+              ),
+            )
           }
         </h2>
         <a data-footer-cta href="#contacto">
@@ -150,6 +157,10 @@ const year = new Date().getFullYear();
 
   .footer-accent {
     color: var(--color-primary);
+  }
+
+  .footer-accent-light {
+    font-weight: 400;
   }
 
   [data-footer-cta] {

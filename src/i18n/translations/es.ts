@@ -29,8 +29,8 @@ export const es: TranslationSchema = {
     subtitle: 'Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.',
     cta: 'VER EXPERIENCIAS',
     scrollHint: 'DESLIZA PARA EXPLORAR',
-    readyLine1: 'LA REALIDAD',
-    readyLine2: 'YA NO BASTA!',
+    readyLine1: 'READY FOR',
+    readyLine2: 'HYPERREALITY?',
   },
   about: {
     label: 'Nosotros',
@@ -178,7 +178,7 @@ export const es: TranslationSchema = {
     ],
   },
   footer: {
-    headline: ['La realidad', 'ya no basta!'],
+    headline: ['Ready for', 'Hyperreality?'],
     cta: 'Contactanos',
     home: 'Inicio',
     officesLabel: 'Oficinas',
