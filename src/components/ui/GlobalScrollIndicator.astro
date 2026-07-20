@@ -72,6 +72,10 @@
     display: block;
   }
 
+  [data-scroll-indicator][data-direction='up'] {
+    flex-direction: column-reverse;
+  }
+
   [data-scroll-indicator][data-direction='up'] .scroll-indicator__mouse::after {
     top: auto;
     bottom: 0.42rem;
