@@ -1,0 +1,40 @@
+---
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+---
+
+<span data-scroll-hint-label class="scroll-hint-label" aria-hidden="true">{t.hero.scrollHint}</span>
+
+<style is:global>
+  .scroll-hint-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.72);
+  }
+
+  [data-theme='light'] .scroll-hint-label {
+    color: rgba(0, 0, 0, 0.65);
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  }
+
+  @media (min-width: 1280px) {
+    .scroll-hint-label {
+      font-size: 0.82rem;
+      letter-spacing: 0.3em;
+    }
+  }
+
+  @media (orientation: landscape) and (max-width: 1279px) and (max-height: 360px) {
+    .scroll-hint-label {
+      display: none;
+    }
+  }
+</style>
