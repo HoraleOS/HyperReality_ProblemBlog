@@ -24,7 +24,7 @@ export default function PreloadWelcome({ line1, line2, fontSize }: PreloadWelcom
           baseIntensity={reduceMotion ? 0 : 0.08}
           fuzzRange={reduceMotion ? 0 : 10}
           fps={reduceMotion ? 12 : 30}
-          className="block max-w-full drop-shadow-[0_0_16px_rgba(255,255,255,0.65)]"
+          className="block max-w-full drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]"
         >
           {line}
         </FuzzyText>

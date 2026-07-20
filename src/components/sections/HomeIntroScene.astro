@@ -72,13 +72,13 @@ const t = useTranslations(locale);
 
       <div
         data-preload-welcome
-        class="pointer-events-none absolute left-1/2 top-[56%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
+        class="pointer-events-none absolute left-1/2 top-[52%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
         <PreloadWelcome
           client:load
           line1={t.hero.readyLine1}
           line2={t.hero.readyLine2}
-          fontSize="clamp(1.3rem,2.2vw,2.2rem)"
+          fontSize="clamp(1.6rem,2.8vw,2.8rem)"
         />
       </div>
     </div>
@@ -97,13 +97,13 @@ const t = useTranslations(locale);
         <div
           data-preload-welcome
           data-mobile-scroll-hint
-          class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 landscape:bottom-3"
+          class="pointer-events-none absolute bottom-10 left-1/2 z-30 -translate-x-1/2 landscape:bottom-5"
         >
           <PreloadWelcome
             client:load
             line1={t.hero.readyLine1}
             line2={t.hero.readyLine2}
-            fontSize="clamp(1.6rem,7vw,2.6rem)"
+            fontSize="clamp(1.9rem,8vw,3.1rem)"
           />
         </div>
       </div>
