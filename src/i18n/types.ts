@@ -13,6 +13,7 @@ export interface TranslationSchema {
     products: string;
     portfolio: string;
     process: string;
+    clients: string;
     blog: string;
     contact: string;
   };
@@ -140,6 +141,11 @@ export interface TranslationSchema {
       'turismo-realestate-ciudad': string;
       industrial: string;
     };
+  };
+  clients: {
+    titleLead: string;
+    titleAccent: string;
+    subtitle: string;
   };
   errors: {
     generic: string;

@@ -15,6 +15,7 @@ export const en: TranslationSchema = {
     products: 'Products',
     portfolio: 'Industries',
     process: 'Process',
+    clients: 'Clients',
     blog: 'Blog',
     contact: 'Contact',
   },
@@ -209,6 +210,11 @@ export const en: TranslationSchema = {
       industrial:
         'Hyper View, Hyper Build, and AI simulators to visualize industrial processes before building them.',
     },
+  },
+  clients: {
+    titleLead: 'OUR',
+    titleAccent: 'CLIENTS',
+    subtitle: 'Brands that trusted us to create immersive experiences.',
   },
   errors: {
     generic: 'An unexpected error occurred.',

@@ -1,0 +1,590 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { clients } from '../../config/clients';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const publicDir = path.resolve(process.cwd(), 'public');
+const GROUP_SIZE = 9;
+
+const fileExists = (assetPath: string) => fs.existsSync(path.join(publicDir, assetPath));
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const pool = clients.map((client, index) => {
+  const group = Math.floor(index / GROUP_SIZE);
+  const position = index % GROUP_SIZE;
+  const groupSize = Math.min(GROUP_SIZE, clients.length - group * GROUP_SIZE);
+  const center = (groupSize - 1) / 2;
+
+  return {
+    ...client,
+    group,
+    position,
+    fanOffset: position - center,
+    fanRotate: +((position - center) * 1.25).toFixed(2),
+    hasLogo: fileExists(client.logo),
+    initials: initials(client.name),
+  };
+});
+
+const splitWords = (text: string) => text.split(/\s+/).filter(Boolean);
+const titleLeadWords = splitWords(t.clients.titleLead);
+const titleAccentWords = splitWords(t.clients.titleAccent);
+---
+
+<section
+  id="clientes"
+  data-clients-section
+  data-nav-section
+  data-nav-target="clientes"
+  data-nav-label={t.navigation.clients}
+  data-nav-aria-label={t.navigation.clients}
+  aria-label={`${t.clients.titleLead} ${t.clients.titleAccent}`}
+>
+  <header data-clients-header>
+    <h2 data-clients-title>
+      {titleLeadWords.map((word) => <span data-clients-title-word>{word}</span>)}{' '}
+      <span data-clients-title-accent>
+        {titleAccentWords.map((word) => <span data-clients-title-word>{word}</span>)}
+      </span>
+    </h2>
+    <p data-clients-subtitle>{t.clients.subtitle}</p>
+  </header>
+
+  <div data-clients-viewport>
+    <ul data-clients-track role="list">
+      {
+        pool.map((client) => (
+          <li
+            data-client-card
+            data-client-group={client.group}
+            data-client-position={client.position}
+            data-fan-rotate={client.fanRotate}
+            style={`--accent:${client.accent}; --client-surface:${client.surface ?? '#fafafa'}; --fan-z:${client.position + 1};`}
+          >
+            <div data-client-fan>
+              <button
+                type="button"
+                data-client-trigger
+                aria-label={client.name}
+                aria-pressed="false"
+              >
+                <span data-client-face aria-hidden="true">
+                  <img
+                    data-client-logo
+                    src={client.hasLogo ? client.logo : undefined}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    hidden={!client.hasLogo}
+                  />
+                  <span data-client-placeholder hidden={client.hasLogo}>
+                    {client.initials}
+                  </span>
+                </span>
+              </button>
+              <span data-client-badge aria-hidden="true">
+                {client.name}
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  [data-clients-section] {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    align-content: center;
+    min-height: min(92svh, 52rem);
+    background: var(--color-background);
+    overflow: clip;
+    scroll-margin-top: clamp(5rem, 8vw, 7rem);
+    padding: clamp(2rem, 5vw, 3.25rem) 0;
+  }
+
+  [data-clients-header] {
+    padding: 0 clamp(1.25rem, 6vw, 2rem);
+    margin-bottom: clamp(0.8rem, 2.5vw, 1.4rem);
+    text-align: center;
+  }
+
+  [data-clients-title] {
+    margin: 0;
+    max-width: 100%;
+    font-size: clamp(1.7rem, 5.2vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+    overflow-wrap: break-word;
+  }
+
+  [data-clients-title-accent] {
+    color: var(--color-primary);
+  }
+
+  [data-clients-title-word] {
+    display: inline-block;
+    margin-right: 0.18em;
+    will-change: opacity, transform;
+  }
+
+  [data-clients-subtitle] {
+    margin: clamp(0.65rem, 1.8vw, 0.9rem) auto 0;
+    max-width: 42ch;
+    color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
+    font-size: clamp(0.92rem, 2.2vw, 1.05rem);
+    line-height: 1.55;
+    will-change: opacity, transform;
+  }
+
+  [data-clients-viewport] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(14rem, 29vw, 23rem);
+    padding: 0 clamp(0.75rem, 4vw, 2rem);
+  }
+
+  [data-clients-track] {
+    position: relative;
+    width: 100%;
+    max-width: 86rem;
+    height: clamp(13rem, 28vw, 22rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    --client-card-width: clamp(4.35rem, 20.5vw, 6.5rem);
+  }
+
+  [data-client-card] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--client-card-width);
+    aspect-ratio: 6 / 5;
+    margin-top: calc(var(--client-card-width) * -5 / 12);
+    margin-left: calc(var(--client-card-width) / -2);
+    z-index: var(--fan-z);
+    will-change: opacity, transform, z-index;
+  }
+
+  [data-client-card].is-active {
+    z-index: 60;
+  }
+
+  [data-client-fan] {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-client-card].is-active [data-client-fan] {
+    transform: translateY(-0.65rem) scale(1.07);
+  }
+
+  [data-client-trigger] {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: clamp(0.7rem, 1.4vw, 1rem);
+    background: var(--client-surface);
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    cursor: pointer;
+  }
+
+  [data-client-trigger]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  [data-client-face] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14%;
+  }
+
+  [data-client-placeholder] {
+    display: grid;
+    width: 42%;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 18%, #fff);
+    color: #111;
+    font-size: clamp(0.65rem, 2.2vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  [data-client-logo] {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  [data-client-badge] {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 50%;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-size: clamp(0.66rem, 1.15vw, 0.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -4px);
+    transition:
+      opacity 260ms ease,
+      transform 260ms ease;
+  }
+
+  [data-client-card].is-active [data-client-badge] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  [data-theme='light'] [data-client-trigger] {
+    box-shadow:
+      0 14px 26px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  [data-theme='light'] [data-client-badge] {
+    box-shadow: 0 9px 18px rgba(0, 0, 0, 0.1);
+  }
+
+  @media (min-width: 640px) {
+    [data-clients-track] {
+      --client-card-width: clamp(6.25rem, 16vw, 9rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-clients-track] {
+      --client-card-width: clamp(8.5rem, 13.5vw, 12.5rem);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const CARD_DWELL = 2600;
+
+  function initClients() {
+    const section = document.querySelector<HTMLElement>('[data-clients-section]');
+    if (!section || section.dataset.clientsReady === 'true') return;
+
+    section.dataset.clientsReady = 'true';
+
+    const track = section.querySelector<HTMLElement>('[data-clients-track]');
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-client-card]'));
+    const titleWords = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-clients-title-word]'),
+    );
+    const subtitle = section.querySelector<HTMLElement>('[data-clients-subtitle]');
+    if (!track || cards.length === 0) return;
+
+    const buttons = cards.map((card) =>
+      card.querySelector<HTMLButtonElement>('[data-client-trigger]'),
+    );
+    const groups = new Map<number, HTMLElement[]>();
+
+    cards.forEach((card) => {
+      const group = Number(card.dataset.clientGroup ?? 0);
+      groups.set(group, [...(groups.get(group) ?? []), card]);
+    });
+
+    const groupNumbers = Array.from(groups.keys()).sort((a, b) => a - b);
+    const reduced = prefersReducedMotion();
+    let currentGroup = groupNumbers[0] ?? 0;
+    let activePosition = 0;
+    let playbackTimer: number | undefined;
+    let autoplayStarted = false;
+
+    const groupCards = (group = currentGroup) => groups.get(group) ?? [];
+
+    const fanState = (card: HTMLElement, visibleCards: HTMLElement[]) => {
+      const cardWidth = card.getBoundingClientRect().width || 0;
+      const position = Number(card.dataset.clientPosition ?? 0);
+      const center = (visibleCards.length - 1) / 2;
+      const offset = position - center;
+      const maxOffset = Math.max(center, 1);
+      const rotation = Number(card.dataset.fanRotate ?? 0);
+      const availableSpread = Math.max(
+        0,
+        (track.clientWidth - cardWidth) / Math.max(1, visibleCards.length - 1),
+      );
+      const spread = Math.min(cardWidth * 0.62, availableSpread);
+
+      return {
+        x: offset * spread,
+        y: Math.pow(Math.abs(offset) / maxOffset, 2) * cardWidth * 0.05,
+        rotate: rotation,
+      };
+    };
+
+    const setCardInteractivity = (enabled: boolean) => {
+      cards.forEach((card, index) => {
+        const isVisible = Number(card.dataset.clientGroup ?? 0) === currentGroup;
+        const interactive = enabled && isVisible;
+        card.toggleAttribute('aria-hidden', !interactive);
+        const button = buttons[index];
+        if (!button) return;
+        button.disabled = !interactive;
+        button.tabIndex = interactive ? 0 : -1;
+      });
+    };
+
+    const setActive = (position: number) => {
+      activePosition = position;
+      cards.forEach((card, index) => {
+        const isActive =
+          Number(card.dataset.clientGroup ?? 0) === currentGroup &&
+          Number(card.dataset.clientPosition ?? 0) === activePosition;
+        card.classList.toggle('is-active', isActive);
+        buttons[index]?.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    const clearPlayback = () => {
+      if (playbackTimer === undefined) return;
+      window.clearTimeout(playbackTimer);
+      playbackTimer = undefined;
+    };
+
+    const scheduleAdvance = () => {
+      clearPlayback();
+      if (!autoplayStarted || reduced) return;
+      playbackTimer = window.setTimeout(() => {
+        const visibleCards = groupCards();
+        if (visibleCards.length === 0) return;
+
+        if (activePosition < visibleCards.length - 1) {
+          setActive(activePosition + 1);
+          scheduleAdvance();
+          return;
+        }
+
+        if (groupNumbers.length === 1) {
+          setActive(0);
+          scheduleAdvance();
+          return;
+        }
+
+        const currentGroupIndex = groupNumbers.indexOf(currentGroup);
+        const nextGroup = groupNumbers[(currentGroupIndex + 1) % groupNumbers.length];
+        showGroup(nextGroup, true);
+      }, CARD_DWELL);
+    };
+
+    const showGroup = (group: number, animate: boolean) => {
+      clearPlayback();
+      const outgoingCards = groupCards();
+      const incomingCards = groupCards(group);
+      currentGroup = group;
+      activePosition = 0;
+      setActive(activePosition);
+      setCardInteractivity(false);
+
+      const incomingState = (index: number) => fanState(incomingCards[index], incomingCards);
+
+      if (reduced || !animate) {
+        gsap.set(cards, { autoAlpha: 0, x: 0, y: 0, rotate: 0, scale: 1 });
+        gsap.set(incomingCards, {
+          autoAlpha: 1,
+          x: (index) => incomingState(index).x,
+          y: (index) => incomingState(index).y,
+          rotate: (index) => incomingState(index).rotate,
+          scale: 1,
+        });
+        setCardInteractivity(true);
+        scheduleAdvance();
+        return;
+      }
+
+      gsap.killTweensOf([...outgoingCards, ...incomingCards]);
+      gsap.to(outgoingCards, {
+        autoAlpha: 0,
+        y: -track.clientHeight * 0.18,
+        scale: 0.9,
+        duration: 0.32,
+        ease: 'power2.in',
+      });
+      gsap.set(incomingCards, {
+        autoAlpha: 0,
+        x: 0,
+        y: () => Math.max(track.clientHeight * 0.86, window.innerHeight * 0.28),
+        rotate: 0,
+        scale: 0.86,
+      });
+      gsap.to(incomingCards, {
+        autoAlpha: 1,
+        x: (index) => incomingState(index).x,
+        y: (index) => incomingState(index).y,
+        rotate: (index) => incomingState(index).rotate,
+        scale: 1,
+        duration: 0.56,
+        stagger: 0.07,
+        ease: 'power3.out',
+        onComplete: () => {
+          setCardInteractivity(true);
+          scheduleAdvance();
+        },
+      });
+    };
+
+    cards.forEach((card, index) => {
+      const button = buttons[index];
+      if (!button) return;
+
+      const activateFromInteraction = () => {
+        if (Number(card.dataset.clientGroup ?? 0) !== currentGroup) return;
+        setActive(Number(card.dataset.clientPosition ?? 0));
+        scheduleAdvance();
+      };
+
+      button.addEventListener('pointerenter', (event) => {
+        if ((event as PointerEvent).pointerType !== 'touch') activateFromInteraction();
+      });
+      button.addEventListener('focus', activateFromInteraction);
+      button.addEventListener('click', activateFromInteraction);
+    });
+
+    if (reduced) {
+      gsap.set(titleWords, { opacity: 1, y: 0 });
+      if (subtitle) gsap.set(subtitle, { opacity: 1, y: 0 });
+      showGroup(currentGroup, false);
+      return;
+    }
+
+    gsap.set(titleWords, { opacity: 0, y: -30 });
+    if (subtitle) gsap.set(subtitle, { opacity: 0, y: -16 });
+    gsap.set(cards, {
+      autoAlpha: 0,
+      x: 0,
+      y: () => Math.max(track.clientHeight * 1.05, window.innerHeight * 0.4),
+      rotate: 0,
+      scale: 0.8,
+    });
+    setCardInteractivity(false);
+
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 78%',
+          toggleActions: 'play none none reverse',
+        },
+      })
+      .to(titleWords, {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        stagger: 0.035,
+        ease: 'power3.out',
+      })
+      .to(subtitle, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, '-=0.3');
+
+    const initialCards = groupCards();
+    const heroCard = initialCards[initialCards.length - 1];
+    const stackedCards = initialCards.slice(0, -1);
+
+    if (!heroCard) return;
+
+    gsap.set(heroCard, { autoAlpha: 1, rotate: 5 });
+
+    let completedInitialReveal = false;
+
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: '+=82%',
+          pin: true,
+          scrub: 0.85,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate(self) {
+            if (self.progress < 0.98 || completedInitialReveal) return;
+            completedInitialReveal = true;
+            setCardInteractivity(true);
+            setActive(0);
+            autoplayStarted = true;
+            scheduleAdvance();
+          },
+        },
+      })
+      .to(heroCard, { y: 0, rotate: 0, scale: 1, duration: 0.38, ease: 'power3.out' })
+      .to(
+        stackedCards,
+        {
+          autoAlpha: 1,
+          y: 0,
+          rotate: 0,
+          scale: 0.93,
+          duration: 0.19,
+          stagger: 0.025,
+          ease: 'power2.out',
+        },
+        0.33,
+      )
+      .to(
+        initialCards,
+        {
+          x: (index) => fanState(initialCards[index], initialCards).x,
+          y: (index) => fanState(initialCards[index], initialCards).y,
+          rotate: (index) => fanState(initialCards[index], initialCards).rotate,
+          scale: 1,
+          duration: 0.4,
+          ease: 'power3.out',
+        },
+        0.53,
+      )
+      .to({}, { duration: 0.18 });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initClients);
+  } else {
+    initClients();
+  }
+</script>
