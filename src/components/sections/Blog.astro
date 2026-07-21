@@ -84,6 +84,7 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
     font-size: clamp(1.9rem, 9vw, 4rem);
     text-transform: uppercase;
     letter-spacing: -0.02em;
+    will-change: opacity, transform;
   }
 
   [data-blog-title] span {
@@ -124,3 +125,42 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
     }
   }
 </style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initBlog() {
+    const section = document.querySelector<HTMLElement>('[data-blog-section]');
+    const title = section?.querySelector<HTMLElement>('[data-blog-title]');
+    if (!section || !title || section.dataset.blogReady === 'true') return;
+
+    section.dataset.blogReady = 'true';
+
+    if (prefersReducedMotion()) {
+      gsap.set(title, { opacity: 1, y: 0 });
+      return;
+    }
+
+    gsap.set(title, { opacity: 0, y: 36 });
+    gsap.to(title, {
+      opacity: 1,
+      y: 0,
+      duration: 0.62,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top 78%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBlog);
+  } else {
+    initBlog();
+  }
+</script>

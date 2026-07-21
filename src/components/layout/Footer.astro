@@ -405,9 +405,16 @@ const year = new Date().getFullYear();
     }
   }
 
+  @media (max-width: 1023px) {
+    [data-footer-brand] h2 {
+      max-width: 100%;
+      font-size: clamp(2rem, 8vw, 4.5rem);
+    }
+  }
+
   @media (max-width: 759px) {
     [data-footer-brand] h2 {
-      max-width: 10ch;
+      font-size: clamp(2rem, 11vw, 4rem);
     }
 
     [data-footer-contact-grid] {
