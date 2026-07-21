@@ -168,7 +168,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
   [data-clients-track] {
     position: relative;
     width: 100%;
-    max-width: 94rem;
+    max-width: 100rem;
     height: clamp(15rem, 31vw, 28rem);
     margin: 0;
     padding: 0;
@@ -329,7 +329,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
 
   @media (min-width: 1024px) {
     [data-clients-track] {
-      --client-card-width: clamp(13rem, 21vw, 19rem);
+      --client-card-width: clamp(13rem, 20vw, 18rem);
     }
   }
 </style>
@@ -382,11 +382,17 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       const offset = position - center;
       const maxOffset = Math.max(center, 1);
       const rotation = Number(card.dataset.fanRotate ?? 0);
-      const availableSpread = Math.max(
+      const trackSpread = Math.max(
         0,
         (track.clientWidth - cardWidth) / Math.max(1, visibleCards.length - 1),
       );
-      const spread = Math.min(cardWidth * 0.62, availableSpread);
+      const viewportInset = Math.min(112, Math.max(16, window.innerWidth * 0.05));
+      const viewportSpread = Math.max(
+        0,
+        (window.innerWidth - cardWidth - viewportInset * 2) / Math.max(1, visibleCards.length - 1),
+      );
+      const desiredSpread = cardWidth * (visibleCards.length < 9 ? 0.78 : 0.68);
+      const spread = Math.min(desiredSpread, Math.max(trackSpread, viewportSpread));
 
       return {
         x: offset * spread,
