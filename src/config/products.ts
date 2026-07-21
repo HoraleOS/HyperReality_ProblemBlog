@@ -1,18 +1,11 @@
 import type { Locale } from '../i18n/types';
 
 export type ProductSlug =
-  | 'hyper-fit'
-  | 'hyper-avatar-ai'
-  | 'hyper-menu'
-  | 'hyper-play'
-  | 'hyper-view'
-  | 'hyper-build'
-  | 'hyper-beauty';
+  '3d-cgi' | 'augmented-reality' | 'virtual-reality' | 'artificial-intelligence';
 
 export interface ProductCard {
   slug: ProductSlug;
   name: string;
-  technology: string;
   gradient: string;
 }
 
@@ -34,65 +27,155 @@ export interface ProductLanding extends ProductCard {
 
 export const products: ProductLanding[] = [
   {
-    slug: 'hyper-fit',
-    name: 'Hyper Fit',
-    technology: 'Augmented Reality',
+    slug: '3d-cgi',
+    name: '3D + CGI',
     gradient:
-      'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #0a2aaa 100%)',
+      'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
     landing: {
       es: {
-        eyebrow: 'Virtual Try-On',
-        headline: 'Prueba productos en AR antes de comprar.',
+        eyebrow: 'Contenido 3D',
+        headline: 'Contenido 3D y CGI que da vida a cualquier idea.',
         summary:
-          'Una maqueta para experiencias de probador virtual que conectan catálogo, visualización 3D y decisiones de compra más rápidas.',
-        tags: ['AR Commerce', 'Retail', '3D Fit'],
+          'Renders, animaciones y assets 3D de alta calidad para campañas, productos y experiencias que necesitan verse impecables en cualquier pantalla.',
+        tags: ['3D Render', 'CGI', 'Animation'],
         sections: [
           {
-            kicker: 'Experiencia',
-            title: 'Una prueba digital clara y memorable',
-            body: 'El usuario puede explorar tallas, color, proporción y presencia visual del producto desde el navegador o una activación móvil.',
+            kicker: 'Producción',
+            title: 'De la idea al render final',
+            body: 'Modelado, texturizado, iluminación y animación 3D pensados para comunicar producto, marca o concepto con precisión visual.',
           },
           {
-            kicker: 'Resultado',
-            title: 'Menos fricción antes de la compra',
-            body: 'La landing muestra cómo se puede reducir incertidumbre con visuales interactivos, CTA directos y una narrativa de producto simple.',
+            kicker: 'Aplicación',
+            title: 'Contenido listo para cualquier canal',
+            body: 'Los assets 3D se adaptan a video, redes, e-commerce, AR/VR y presentaciones, manteniendo consistencia visual en todos los formatos.',
           },
         ],
       },
       en: {
-        eyebrow: 'Virtual Try-On',
-        headline: 'Try products in AR before buying.',
+        eyebrow: '3D Content',
+        headline: '3D and CGI content that brings any idea to life.',
         summary:
-          'A mockup for virtual fitting experiences that connect catalog browsing, 3D visualization, and faster buying decisions.',
-        tags: ['AR Commerce', 'Retail', '3D Fit'],
+          'High-quality 3D renders, animations, and assets for campaigns, products, and experiences that need to look flawless on any screen.',
+        tags: ['3D Render', 'CGI', 'Animation'],
         sections: [
           {
-            kicker: 'Experience',
-            title: 'A clear and memorable digital try-on',
-            body: 'Users can explore size, color, proportion, and product presence directly from the browser or a mobile activation.',
+            kicker: 'Production',
+            title: 'From concept to final render',
+            body: 'Modeling, texturing, lighting, and 3D animation built to communicate product, brand, or concept with visual precision.',
           },
           {
-            kicker: 'Outcome',
-            title: 'Less friction before purchase',
-            body: 'The landing shows how interactive visuals, direct CTAs, and simple product storytelling can reduce uncertainty.',
+            kicker: 'Application',
+            title: 'Content ready for any channel',
+            body: '3D assets adapt to video, social, e-commerce, AR/VR, and presentations while keeping visual consistency across formats.',
           },
         ],
       },
     },
   },
   {
-    slug: 'hyper-avatar-ai',
-    name: 'Hyper Avatar AI',
-    technology: 'Artificial Intelligence',
+    slug: 'augmented-reality',
+    name: 'Augmented Reality',
     gradient:
-      'radial-gradient(circle at 72% 18%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
+      'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
     landing: {
       es: {
-        eyebrow: 'AI Experience',
-        headline: 'Avatares inteligentes para atención y contenido.',
+        eyebrow: 'Realidad Aumentada',
+        headline: 'Experiencias de AR que conectan lo físico con lo digital.',
         summary:
-          'Una maqueta para presentar asistentes visuales, voceros digitales y experiencias conversacionales diseñadas para marca.',
-        tags: ['AI Avatar', 'Conversational UX', 'Brand Voice'],
+          'Activaciones, probadores virtuales y capas interactivas en AR que transforman productos, espacios y campañas en experiencias memorables.',
+        tags: ['AR Commerce', 'Activaciones', 'Retail'],
+        sections: [
+          {
+            kicker: 'Experiencia',
+            title: 'Interacción inmediata desde cualquier dispositivo',
+            body: 'El usuario puede explorar productos, espacios o contenido en AR directamente desde el navegador o una app, sin fricción.',
+          },
+          {
+            kicker: 'Resultado',
+            title: 'Más atención, más conversión',
+            body: 'La capa aumentada agrega contexto y valor real al momento de decisión, ideal para retail, eventos y campañas de marca.',
+          },
+        ],
+      },
+      en: {
+        eyebrow: 'Augmented Reality',
+        headline: 'AR experiences that connect the physical and the digital.',
+        summary:
+          'Activations, virtual try-ons, and interactive AR layers that turn products, spaces, and campaigns into memorable experiences.',
+        tags: ['AR Commerce', 'Activations', 'Retail'],
+        sections: [
+          {
+            kicker: 'Experience',
+            title: 'Instant interaction from any device',
+            body: 'Users can explore products, spaces, or content in AR directly from the browser or an app, with zero friction.',
+          },
+          {
+            kicker: 'Outcome',
+            title: 'More attention, more conversion',
+            body: 'The augmented layer adds real context and value at the moment of decision, ideal for retail, events, and brand campaigns.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'virtual-reality',
+    name: 'Virtual Reality',
+    gradient:
+      'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
+    landing: {
+      es: {
+        eyebrow: 'Realidad Virtual',
+        headline: 'Mundos virtuales inmersivos para contar historias distintas.',
+        summary:
+          'Experiencias en VR que transportan a la audiencia a espacios, productos y narrativas imposibles de replicar en el mundo físico.',
+        tags: ['VR Experience', 'Inmersión', 'Storytelling'],
+        sections: [
+          {
+            kicker: 'Inmersión',
+            title: 'Un espacio diseñado para explorar',
+            body: 'Cada experiencia en VR se construye para que el usuario sienta presencia real dentro del entorno de marca.',
+          },
+          {
+            kicker: 'Impacto',
+            title: 'Historias que se recuerdan',
+            body: 'La inmersión total convierte un mensaje simple en una experiencia memorable, ideal para eventos, showrooms y lanzamientos.',
+          },
+        ],
+      },
+      en: {
+        eyebrow: 'Virtual Reality',
+        headline: 'Immersive virtual worlds that tell different stories.',
+        summary:
+          'VR experiences that transport audiences into spaces, products, and narratives impossible to replicate in the physical world.',
+        tags: ['VR Experience', 'Immersion', 'Storytelling'],
+        sections: [
+          {
+            kicker: 'Immersion',
+            title: 'A space designed to explore',
+            body: 'Every VR experience is built so users feel real presence inside the brand environment.',
+          },
+          {
+            kicker: 'Impact',
+            title: 'Stories that stay with you',
+            body: 'Full immersion turns a simple message into a memorable experience, ideal for events, showrooms, and launches.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'artificial-intelligence',
+    name: 'Artificial Intelligence',
+    gradient:
+      'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
+    landing: {
+      es: {
+        eyebrow: 'Inteligencia Artificial',
+        headline: 'IA aplicada a contenido, atención y experiencias de marca.',
+        summary:
+          'Avatares inteligentes, generación de contenido y experiencias conversacionales que escalan la presencia de marca en cualquier punto de contacto.',
+        tags: ['AI Avatar', 'Conversational UX', 'Automatización'],
         sections: [
           {
             kicker: 'Interacción',
@@ -102,16 +185,16 @@ export const products: ProductLanding[] = [
           {
             kicker: 'Escala',
             title: 'Consistencia de marca en cada punto',
-            body: 'La estructura permite mostrar casos de uso para retail, eventos, formación, soporte y campañas personalizadas.',
+            body: 'La IA permite mostrar casos de uso para retail, eventos, formación, soporte y campañas personalizadas.',
           },
         ],
       },
       en: {
-        eyebrow: 'AI Experience',
-        headline: 'Intelligent avatars for support and content.',
+        eyebrow: 'Artificial Intelligence',
+        headline: 'AI applied to content, support, and brand experiences.',
         summary:
-          'A mockup for presenting visual assistants, digital spokespeople, and branded conversational experiences.',
-        tags: ['AI Avatar', 'Conversational UX', 'Brand Voice'],
+          'Intelligent avatars, content generation, and conversational experiences that scale brand presence across every touchpoint.',
+        tags: ['AI Avatar', 'Conversational UX', 'Automation'],
         sections: [
           {
             kicker: 'Interaction',
@@ -121,242 +204,7 @@ export const products: ProductLanding[] = [
           {
             kicker: 'Scale',
             title: 'Brand consistency at every touchpoint',
-            body: 'The structure supports retail, events, training, support, and personalized campaign use cases.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-menu',
-    name: 'Hyper Menu',
-    technology: 'AR + 3D',
-    gradient:
-      'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Food & Retail',
-        headline: 'Menús 3D que hacen visible el antojo.',
-        summary:
-          'Una maqueta para restaurantes, food courts y marcas de consumo que quieren transformar platos en experiencias explorables.',
-        tags: ['3D Menu', 'Food AR', 'Conversion'],
-        sections: [
-          {
-            kicker: 'Visualización',
-            title: 'El producto se entiende antes de pedir',
-            body: 'Los platos pueden mostrarse en escala, detalle y contexto para que el usuario tome decisiones con más confianza.',
-          },
-          {
-            kicker: 'Activación',
-            title: 'Del QR a una experiencia de marca',
-            body: 'El flujo puede iniciar desde mesa, empaque, vitrina o campaña social y terminar en orden, reserva o captura de leads.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Food & Retail',
-        headline: '3D menus that make cravings visible.',
-        summary:
-          'A mockup for restaurants, food courts, and consumer brands that want to turn dishes into explorable experiences.',
-        tags: ['3D Menu', 'Food AR', 'Conversion'],
-        sections: [
-          {
-            kicker: 'Visualization',
-            title: 'The product is clear before ordering',
-            body: 'Dishes can be shown in scale, detail, and context so users make decisions with more confidence.',
-          },
-          {
-            kicker: 'Activation',
-            title: 'From QR to branded experience',
-            body: 'The flow can start from a table, package, display, or social campaign and end in an order, booking, or lead capture.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-play',
-    name: 'Hyper Play',
-    technology: 'AR Gaming',
-    gradient:
-      'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Interactive Campaign',
-        headline: 'Juegos de marca que convierten atención en participación.',
-        summary:
-          'Una maqueta para campañas gamificadas, activaciones en punto de venta y experiencias AR con mecánicas simples.',
-        tags: ['AR Game', 'Engagement', 'Activation'],
-        sections: [
-          {
-            kicker: 'Mecánica',
-            title: 'Interacción inmediata y fácil de compartir',
-            body: 'La experiencia puede usar retos, recompensas, filtros o dinámicas por tiempo para aumentar participación.',
-          },
-          {
-            kicker: 'Campaña',
-            title: 'Una capa interactiva para eventos y lanzamientos',
-            body: 'El formato permite extender campañas físicas y digitales con medición, contenido social y llamadas a la acción.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Interactive Campaign',
-        headline: 'Brand games that turn attention into participation.',
-        summary:
-          'A mockup for gamified campaigns, point-of-sale activations, and AR experiences with simple mechanics.',
-        tags: ['AR Game', 'Engagement', 'Activation'],
-        sections: [
-          {
-            kicker: 'Mechanic',
-            title: 'Immediate interaction that is easy to share',
-            body: 'The experience can use challenges, rewards, filters, or timed dynamics to increase participation.',
-          },
-          {
-            kicker: 'Campaign',
-            title: 'An interactive layer for events and launches',
-            body: 'The format extends physical and digital campaigns with measurement, social content, and clear calls to action.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-view',
-    name: 'Hyper View',
-    technology: '3D Visualization',
-    gradient:
-      'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.4), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Product Visualization',
-        headline: 'Modelos 3D para explicar productos complejos.',
-        summary:
-          'Una maqueta para catálogos interactivos, lanzamientos y demostraciones donde el detalle visual vende la idea.',
-        tags: ['3D Viewer', 'Catalog', 'Product Demo'],
-        sections: [
-          {
-            kicker: 'Detalle',
-            title: 'Explorar, rotar y entender',
-            body: 'La experiencia puede mostrar materiales, escala, configuraciones y puntos clave sin depender solo de fotografía.',
-          },
-          {
-            kicker: 'Ventas',
-            title: 'Una demo disponible en cualquier pantalla',
-            body: 'Ideal para equipos comerciales, e-commerce, ferias y presentaciones donde el producto debe explicarse rápido.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Product Visualization',
-        headline: '3D models for explaining complex products.',
-        summary:
-          'A mockup for interactive catalogs, launches, and demos where visual detail sells the idea.',
-        tags: ['3D Viewer', 'Catalog', 'Product Demo'],
-        sections: [
-          {
-            kicker: 'Detail',
-            title: 'Explore, rotate, and understand',
-            body: 'The experience can show materials, scale, configurations, and key points without relying only on photography.',
-          },
-          {
-            kicker: 'Sales',
-            title: 'A demo available on any screen',
-            body: 'Built for sales teams, e-commerce, events, and presentations where the product needs to be explained quickly.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-build',
-    name: 'Hyper Build',
-    technology: 'AR + 3D',
-    gradient:
-      'radial-gradient(circle at 76% 28%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #e85d04 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Spatial Preview',
-        headline: 'Visualiza espacios, stands y arquitectura antes de construir.',
-        summary:
-          'Una maqueta para mostrar proyectos inmobiliarios, arquitectura efímera y espacios comerciales con claridad visual.',
-        tags: ['Spatial AR', 'Architecture', 'Preview'],
-        sections: [
-          {
-            kicker: 'Planeación',
-            title: 'Decidir con contexto espacial',
-            body: 'El usuario puede entender dimensiones, recorrido, presencia y materiales antes de pasar a producción.',
-          },
-          {
-            kicker: 'Aprobación',
-            title: 'Menos ambigüedad entre equipos',
-            body: 'La landing plantea un flujo para ventas, aprobación interna y presentación a clientes con visuales concretos.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Spatial Preview',
-        headline: 'Preview spaces, booths, and architecture before building.',
-        summary:
-          'A mockup for real estate, temporary architecture, and commercial spaces that need visual clarity.',
-        tags: ['Spatial AR', 'Architecture', 'Preview'],
-        sections: [
-          {
-            kicker: 'Planning',
-            title: 'Decide with spatial context',
-            body: 'Users can understand dimensions, flow, presence, and materials before moving into production.',
-          },
-          {
-            kicker: 'Approval',
-            title: 'Less ambiguity between teams',
-            body: 'The landing supports sales, internal approval, and client presentations with concrete visuals.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-beauty',
-    name: 'Hyper Beauty',
-    technology: 'Virtual Try-On',
-    gradient:
-      'radial-gradient(circle at 34% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #c77dff 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Beauty Tech',
-        headline: 'Prueba tonos y estilos con una experiencia inmersiva.',
-        summary:
-          'Una maqueta para cosmética, skincare y cuidado personal con visualización interactiva y enfoque mobile first.',
-        tags: ['Beauty AR', 'Try-On', 'Personalization'],
-        sections: [
-          {
-            kicker: 'Personalización',
-            title: 'El usuario encuentra su versión ideal',
-            body: 'La experiencia puede explorar tonos, acabados, combinaciones y recomendaciones de forma rápida y visual.',
-          },
-          {
-            kicker: 'Compra',
-            title: 'Del descubrimiento a la acción',
-            body: 'La landing muestra un camino de decisión simple: probar, comparar, guardar y avanzar hacia compra o contacto.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Beauty Tech',
-        headline: 'Try shades and styles through an immersive experience.',
-        summary:
-          'A mockup for cosmetics, skincare, and personal care with interactive visualization and a mobile-first focus.',
-        tags: ['Beauty AR', 'Try-On', 'Personalization'],
-        sections: [
-          {
-            kicker: 'Personalization',
-            title: 'Users find their ideal version',
-            body: 'The experience can explore shades, finishes, combinations, and recommendations quickly and visually.',
-          },
-          {
-            kicker: 'Purchase',
-            title: 'From discovery to action',
-            body: 'The landing shows a simple decision path: try, compare, save, and move toward purchase or contact.',
+            body: 'AI supports retail, events, training, support, and personalized campaign use cases.',
           },
         ],
       },
