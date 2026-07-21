@@ -128,11 +128,11 @@ const allCards = [...productCards, ...productCards, ...productCards];
   }
 
   .product-card {
-    --product-organic-radius: clamp(2rem, 2.6vw, 3rem);
+    --product-organic-radius: clamp(2.25rem, 3vw, 3.5rem);
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(300px, 22vw, 420px);
+    width: clamp(380px, 34vw, 620px);
     border-radius: var(--product-organic-radius);
     overflow: hidden;
     background: var(--color-card);
@@ -182,7 +182,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   .product-card__visual {
     position: relative;
     z-index: 1;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 4 / 3;
     width: 100%;
     flex-shrink: 0;
     overflow: hidden;
