@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { StaggeredMenu } from './StaggeredMenu';
 import type { StaggeredMenuItem } from './StaggeredMenu';
 import { socialLinks } from '@config/socials';
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function ThemeToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
   return (
@@ -86,14 +88,9 @@ interface NavigationHeaderProps {
 
 export default function NavigationHeader({ logoUrl, items, locale }: NavigationHeaderProps) {
   const [availableItems, setAvailableItems] = useState<StaggeredMenuItem[]>([]);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const stored = localStorage.getItem('hr-theme');
-    const current = document.documentElement.getAttribute('data-theme');
-    return (stored ?? current ?? 'dark') !== 'light';
-  });
+  const [isDark, setIsDark] = useState(true);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const stored = localStorage.getItem('hr-theme');
     const current = document.documentElement.getAttribute('data-theme');
     const resolved = stored ?? current ?? 'dark';

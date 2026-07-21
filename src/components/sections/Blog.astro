@@ -32,7 +32,12 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
         <ul data-blog-grid role="list">
           {posts.map((post, index) => (
             <li>
-              <BlogCard post={post} index={index} readMore={t.blog.readMore} />
+              <BlogCard
+                post={post}
+                index={index}
+                openInNewTab={t.blog.openInNewTab}
+                tagsLabel={t.blog.tagsLabel}
+              />
             </li>
           ))}
         </ul>

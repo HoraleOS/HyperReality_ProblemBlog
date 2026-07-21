@@ -81,6 +81,9 @@ export interface TranslationSchema {
     title1: string;
     title2: string;
     readMore: string;
+    openInNewTab: string;
+    tagsLabel: string;
+    tagContent3d: string;
     empty: string;
     viewAll: string;
   };

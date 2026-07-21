@@ -1,4 +1,5 @@
 import type { Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
 import { blogPostSeeds, type BlogPostImage } from '../../config/blogPosts';
 import { logger } from '../../lib/logger';
 
@@ -67,6 +68,11 @@ interface WpTerm {
   taxonomy?: string;
 }
 
+interface WpRestTag {
+  id: number;
+  slug: string;
+}
+
 interface WpRestPost {
   id: number;
   slug: string;
@@ -99,9 +105,10 @@ function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): Bl
   const media = raw._embedded?.['wp:featuredmedia']?.[0];
   const rttpgImage = raw.rttpg_featured_image_url?.full ?? raw.rttpg_featured_image_url?.large;
   const terms = (raw._embedded?.['wp:term'] ?? []).flat();
+  const { tagContent3d } = useTranslations(locale).blog;
   const tags = terms
-    .filter((term) => term.taxonomy !== 'category' && term.slug !== 'en' && term.slug !== 'es')
-    .map((term) => term.name)
+    .filter((term) => term.taxonomy === 'post_tag' && term.slug !== 'en' && term.slug !== 'es')
+    .map((term) => (term.slug === 'contenido-3d' ? tagContent3d : term.name))
     .slice(0, 4);
   const categoryLabel = terms.find((term) => term.taxonomy === 'category')?.name ?? 'Blog Post';
 
@@ -125,18 +132,38 @@ function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): Bl
   };
 }
 
-function postLocale(post: WpRestPost): string | undefined {
-  return (post._embedded?.['wp:term'] ?? [])
+function postLocale(post: WpRestPost): Locale | undefined {
+  const localeTags = (post._embedded?.['wp:term'] ?? [])
     .flat()
-    .find((term) => term.taxonomy === 'post_tag' && (term.slug === 'en' || term.slug === 'es'))
-    ?.slug;
+    .filter((term) => term.taxonomy === 'post_tag')
+    .map((term) => term.slug)
+    .filter((slug): slug is Locale => slug === 'en' || slug === 'es');
+
+  return localeTags.length === 1 ? localeTags[0] : undefined;
+}
+
+async function fetchLocaleTagId(baseUrl: string, locale: Locale): Promise<number | undefined> {
+  const endpoint = new URL('/wp-json/wp/v2/tags', baseUrl);
+  endpoint.searchParams.set('slug', locale);
+  endpoint.searchParams.set('per_page', '1');
+
+  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+  if (!response.ok) {
+    throw new Error(`WordPress tags responded ${response.status}`);
+  }
+
+  const tags = (await response.json()) as WpRestTag[];
+  return tags.find((tag) => tag.slug === locale)?.id;
 }
 
 async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Promise<BlogPost[]> {
+  const localeTagId = await fetchLocaleTagId(baseUrl, locale);
+  if (!localeTagId) return [];
+
   const endpoint = new URL('/wp-json/wp/v2/posts', baseUrl);
   endpoint.searchParams.set('_embed', 'true');
-  // Fetch extra candidates since roughly half will be filtered out by language tag below.
-  endpoint.searchParams.set('per_page', String(limit * 4));
+  endpoint.searchParams.set('tags', String(localeTagId));
+  endpoint.searchParams.set('per_page', String(limit));
   endpoint.searchParams.set('orderby', 'date');
   endpoint.searchParams.set('order', 'desc');
 
@@ -161,10 +188,9 @@ export async function getLatestPosts({
   }
 
   try {
-    const posts = await fetchWpPosts(baseUrl, locale, limit);
-    return posts.length > 0 ? posts : mockPosts(locale, limit);
+    return await fetchWpPosts(baseUrl, locale, limit);
   } catch (error) {
     logger.error('CMS: Failed to fetch latest blog posts', error);
-    return mockPosts(locale, limit);
+    return [];
   }
 }
