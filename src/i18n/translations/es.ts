@@ -13,7 +13,7 @@ export const es: TranslationSchema = {
     about: 'Nosotros',
     problem: 'El Problema',
     products: 'Productos',
-    portfolio: 'Portfolio',
+    portfolio: 'Industrias',
     process: 'Proceso',
     blog: 'Blog',
     contact: 'Contacto',
@@ -188,24 +188,26 @@ export const es: TranslationSchema = {
     rights: 'All rights reserved.',
   },
   highlights: {
-    titleLead: 'Experiencias',
-    titleAccent: 'Interactivas',
+    titleLead: 'Nuestras',
+    titleAccent: 'Industrias',
     seeMore: 'Ver mas',
     items: {
-      cantonesa:
-        'Elevamos el antojo con un FOOH dinámico y delicioso que resalta la esencia de Cantonesa con textura, color y sabor.',
-      cayala:
-        'Creamos una instalación interactiva que combina 3D, motion y ambientación para transformar el espacio físico en una experiencia memorable.',
-      distefano:
-        'Creamos un FOOH que llevó una épica batalla de Evangelion a la ciudad, integrando un FOOH para un momento urbano inolvidable.',
-      dominos:
-        'Desarrollamos un FOOH monumental para “Cinco Quesos”, integrando 3D y motion tracking para un delivery a lo grande.',
-      parqueLasAmericas:
-        'Recreamos el centro comercial en Minecraft, dando vida a su espacio con ambientación creativa y una composición visual única.',
-      oaklandPlace:
-        'Transformamos Oakland Place con un FOOH de naranjas gigantes en el rooftop, realizando un FOOH para generar impacto y viralidad.',
-      portales:
-        'Desatamos una invasión jurásica con un FOOH inmersivo: un T-Rex y rapaces recorrieron el centro comercial para una experiencia única.',
+      'agencias-marketing':
+        'Ponemos FOOH, AR, VR e IA al servicio de cualquier campaña que tu agencia necesite crear para sus clientes.',
+      salud:
+        'Simuladores de laboratorio, avatares de IA y minijuegos en AR que acercan marcas de salud a pacientes y profesionales.',
+      'consumo-masivo':
+        'Empaques y productos que cobran vida en mundos 3D, minijuegos y ecosistemas promocionales con IA.',
+      automotriz:
+        'Simuladores en VR, AR y avatares de IA que permiten vivir la experiencia de manejo antes del test drive.',
+      'educacion-universidades':
+        'Laboratorios, campus y procesos técnicos que se exploran en AR y VR antes de vivirlos.',
+      'moda-lujo-ropa':
+        'Hyper Mirror, AR de promociones y experiencias en VR que convierten cada colección en un mundo de marca.',
+      'turismo-realestate-ciudad':
+        'Gemelos digitales, recorridos 360° y mapas interactivos para explorar destinos, proyectos y ciudades a distancia.',
+      industrial:
+        'Hyper View, Hyper Build y simuladores con IA para visualizar procesos industriales antes de construirlos.',
     },
   },
   errors: {

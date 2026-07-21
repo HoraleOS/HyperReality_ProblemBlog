@@ -43,7 +43,7 @@ const items = highlights.map((h) => ({
               <span data-highlight-divider aria-hidden="true" />
               <div data-highlight-text>
                 <span data-highlight-index>{String(i + 1).padStart(2, '0')}</span>
-                <h3 data-highlight-name>{h.name}</h3>
+                <h3 data-highlight-name>{h.name[locale]}</h3>
                 <p data-highlight-desc>{t.highlights.items[h.slug]}</p>
                 <div data-highlight-cta>
                   <Button href={h.href} variant="outline">
@@ -71,7 +71,7 @@ const items = highlights.map((h) => ({
                       loop
                       playsinline
                       preload="none"
-                      aria-label={h.name}
+                      aria-label={h.name[locale]}
                     >
                       <source src={h.video} type="video/mp4" />
                     </video>
@@ -113,7 +113,7 @@ const items = highlights.map((h) => ({
                   </div>
                 ) : (
                   <div data-highlight-frame data-highlight-placeholder aria-hidden="true">
-                    <span>{h.name}</span>
+                    <span>{h.name[locale]}</span>
                   </div>
                 )}
               </div>

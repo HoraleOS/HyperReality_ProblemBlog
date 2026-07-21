@@ -131,13 +131,14 @@ export interface TranslationSchema {
     titleAccent: string;
     seeMore: string;
     items: {
-      cantonesa: string;
-      cayala: string;
-      distefano: string;
-      dominos: string;
-      parqueLasAmericas: string;
-      oaklandPlace: string;
-      portales: string;
+      'agencias-marketing': string;
+      salud: string;
+      'consumo-masivo': string;
+      automotriz: string;
+      'educacion-universidades': string;
+      'moda-lujo-ropa': string;
+      'turismo-realestate-ciudad': string;
+      industrial: string;
     };
   };
   errors: {
