@@ -243,10 +243,19 @@ const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
 
   .blog-card__window--portrait {
     width: clamp(6.25rem, 38%, 12rem);
+    height: calc(100% - clamp(6rem, 18vw, 7.75rem));
+    display: flex;
+    flex-direction: column;
   }
 
   .blog-card__window--portrait .blog-card__media {
-    aspect-ratio: var(--blog-media-ratio);
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: unset;
+  }
+
+  .blog-card__window--portrait .blog-card__media img {
+    object-fit: cover;
   }
 
   @media (hover: hover) {
