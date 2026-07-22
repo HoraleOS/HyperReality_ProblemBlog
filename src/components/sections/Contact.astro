@@ -160,13 +160,11 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     align-items: center;
     min-height: clamp(48rem, 100vh, 68rem);
     padding: clamp(4.5rem, 10vw, 7rem) clamp(1.25rem, 6vw, 4rem);
-    background:
-      radial-gradient(
-        circle at 66% 48%,
-        color-mix(in srgb, var(--color-primary) 12%, transparent),
-        transparent 28rem
-      ),
-      linear-gradient(180deg, var(--color-background), var(--color-background));
+    background: radial-gradient(
+      circle at 66% 48%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      transparent 28rem
+    );
     color: var(--color-foreground);
     scroll-margin-top: 0;
   }

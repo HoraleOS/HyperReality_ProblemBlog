@@ -274,9 +274,11 @@ const visualCards = [
 
 <style>
   [data-detail-page] {
+    position: relative;
+    z-index: 0;
     min-height: 100vh;
     overflow: clip;
-    background: var(--color-background);
+    background: transparent;
     color: var(--color-foreground);
     --detail-mock-surface: color-mix(in srgb, var(--color-foreground) 92%, var(--color-background));
     --detail-mock-ink: var(--color-background);
@@ -539,13 +541,11 @@ const visualCards = [
     display: grid;
     gap: clamp(2.2rem, 8vw, 4rem);
     padding: clamp(4.5rem, 14vw, 8rem) clamp(1.25rem, 6vw, 4rem) clamp(5rem, 16vw, 9rem);
-    background:
-      radial-gradient(
-        circle at 50% 36%,
-        color-mix(in srgb, var(--detail-accent) 12%, transparent),
-        transparent 34rem
-      ),
-      var(--color-background);
+    background: radial-gradient(
+      circle at 50% 36%,
+      color-mix(in srgb, var(--detail-accent) 12%, transparent),
+      transparent 34rem
+    );
   }
 
   [data-detail-story-copy] {

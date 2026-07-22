@@ -16,7 +16,6 @@ import { StatueModel } from './StatueModel';
 
 const MAX_STATUE_RETRIES = 1;
 const MAX_CONTEXT_RECOVERIES = 2;
-const FALLBACK_IMAGE = '/images/hero-statue-3d.png';
 
 function notifyStatueReady(status: 'ready' | 'skipped' | 'error') {
   document.documentElement.dataset.statueReady = 'true';
@@ -129,59 +128,41 @@ export default function StatueScene() {
 
   if (!supported || !desktop) return null;
 
-  if (failed) {
-    return (
-      <img
-        src={FALLBACK_IMAGE}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-contain"
-      />
-    );
-  }
+  if (failed) return null;
 
   return (
-    <>
-      <img
-        src={FALLBACK_IMAGE}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-300"
-        style={{ opacity: modelReady ? 0 : 1 }}
-      />
-      <Canvas
-        key={canvasKey}
-        onCreated={handleCanvasCreated}
-        dpr={profile.dpr}
-        gl={{
-          alpha: true,
-          antialias: profile.antialias,
-          powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
-        }}
-        camera={{ fov: 32, position: [0, 0.4, 5.5] }}
-        style={{
-          position: 'absolute',
-          top: 'calc(50% - 40vw)',
-          left: '-25%',
-          width: '150%',
-          height: '80vw',
-          opacity: modelReady ? 1 : 0,
-          pointerEvents: 'none',
-          transition: 'opacity 300ms ease-out',
-        }}
-      >
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[3, 5, 4]} intensity={1.8} />
-        <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
-        <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
-        <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
-        <CameraRig />
-        <StatueErrorBoundary key={retry} onError={handleModelError}>
-          <Suspense fallback={null}>
-            <StatueModel onReady={handleModelReady} />
-          </Suspense>
-        </StatueErrorBoundary>
-      </Canvas>
-    </>
+    <Canvas
+      key={canvasKey}
+      onCreated={handleCanvasCreated}
+      dpr={profile.dpr}
+      gl={{
+        alpha: true,
+        antialias: profile.antialias,
+        powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
+      }}
+      camera={{ fov: 32, position: [0, 0.4, 5.5] }}
+      style={{
+        position: 'absolute',
+        top: 'calc(50% - 40vw)',
+        left: '-25%',
+        width: '150%',
+        height: '80vw',
+        opacity: modelReady ? 1 : 0,
+        pointerEvents: 'none',
+        transition: 'opacity 300ms ease-out',
+      }}
+    >
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[3, 5, 4]} intensity={1.8} />
+      <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
+      <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
+      <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
+      <CameraRig />
+      <StatueErrorBoundary key={retry} onError={handleModelError}>
+        <Suspense fallback={null}>
+          <StatueModel onReady={handleModelReady} />
+        </Suspense>
+      </StatueErrorBoundary>
+    </Canvas>
   );
 }

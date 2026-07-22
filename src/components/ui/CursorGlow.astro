@@ -1,0 +1,88 @@
+---
+
+---
+
+<div data-cursor-glow aria-hidden="true"></div>
+
+<style is:global>
+  [data-cursor-glow] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: clamp(26rem, 46vw, 58rem);
+    height: clamp(26rem, 46vw, 58rem);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-primary) 85%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary) 40%, transparent) 45%,
+      transparent 74%
+    );
+    filter: blur(clamp(36px, 4vw, 78px));
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: opacity 0.5s ease;
+  }
+
+  [data-theme='light'] [data-cursor-glow] {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-primary) 46%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary) 18%, transparent) 45%,
+      transparent 74%
+    );
+    mix-blend-mode: multiply;
+  }
+
+  @media (prefers-reduced-motion: reduce), (hover: none) {
+    [data-cursor-glow] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  function initCursorGlow() {
+    const glow = document.querySelector<HTMLElement>('[data-cursor-glow]');
+    if (!glow) return;
+    if (prefersReducedMotion()) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    gsap.set(glow, { xPercent: -50, yPercent: -50 });
+
+    const moveX = gsap.quickTo(glow, 'x', { duration: 0.75, ease: 'power3.out' });
+    const moveY = gsap.quickTo(glow, 'y', { duration: 0.75, ease: 'power3.out' });
+
+    let visible = false;
+
+    window.addEventListener(
+      'pointermove',
+      (event: PointerEvent) => {
+        moveX(event.clientX);
+        moveY(event.clientY);
+        if (!visible) {
+          visible = true;
+          gsap.to(glow, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+        }
+      },
+      { passive: true },
+    );
+
+    document.addEventListener('mouseleave', () => {
+      visible = false;
+      gsap.to(glow, { opacity: 0, duration: 0.4, ease: 'power2.out' });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCursorGlow);
+  } else {
+    initCursorGlow();
+  }
+</script>

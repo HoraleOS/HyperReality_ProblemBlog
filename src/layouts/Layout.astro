@@ -4,6 +4,7 @@ import { defaultLocale } from '../i18n/config';
 import type { Locale } from '../i18n/types';
 import Preloader from '../components/ui/Preloader';
 import GlobalScrollIndicator from '../components/ui/GlobalScrollIndicator.astro';
+import CursorGlow from '../components/ui/CursorGlow.astro';
 
 interface Props {
   title?: string;
@@ -107,6 +108,7 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring"
   >
     {showPreloader ? <Preloader client:load /> : null}
+    <CursorGlow />
     <slot />
     <GlobalScrollIndicator />
   </body>

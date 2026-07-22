@@ -30,7 +30,7 @@ const t = useTranslations(locale);
   }
 </style>
 
-<section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
+<section id="hero-section" class="relative z-0 bg-transparent" aria-label={t.hero.label}>
   <span
     id="nosotros"
     class="pointer-events-none absolute left-0 top-[63%] h-px w-px"
@@ -40,7 +40,7 @@ const t = useTranslations(locale);
     aria-hidden="true"></span>
 
   <div data-intro-track class="relative hidden min-h-[220vh] xl:block">
-    <div class="sticky top-0 h-screen overflow-hidden bg-background">
+    <div class="sticky top-0 h-screen overflow-hidden bg-transparent">
       <div
         data-statue-group
         class="absolute inset-x-0 bottom-0 z-10 flex h-full w-full items-end justify-center will-change-transform"
@@ -93,7 +93,7 @@ const t = useTranslations(locale);
     <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
       <div
         data-mobile-hero-sticky
-        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-transparent px-4 pt-16 landscape:pt-14"
       >
         <div class="w-full">
           <Hero variant="mobile" />
@@ -123,7 +123,7 @@ const t = useTranslations(locale);
 
     <div data-mobile-about-track class="relative min-h-[185vh]" aria-label={t.about.label}>
       <div
-        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-transparent px-4 pt-16 landscape:pt-14"
       >
         <div class="w-full">
           <About variant="mobile" />
