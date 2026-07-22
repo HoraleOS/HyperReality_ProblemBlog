@@ -3,6 +3,7 @@ import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
+import GlobalScrollIndicator from '../ui/GlobalScrollIndicator.astro';
 import StatueScene from '@features/three/StatueScene';
 import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
@@ -90,6 +91,31 @@ const t = useTranslations(locale);
   </div>
 
   <div data-intro-mobile class="xl:hidden">
+    <section
+      data-mobile-welcome-section
+      class="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 pb-32 pt-20 landscape:min-h-[20rem] landscape:pb-20"
+    >
+      <div data-preload-welcome class="pointer-events-none">
+        <div
+          class="rounded-full bg-primary px-8 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
+        >
+          <PreloadWelcome
+            client:load
+            line1={t.hero.readyLine1}
+            line2={t.hero.readyLine2}
+            fontSize="clamp(1.9rem,8vw,3.1rem)"
+          />
+        </div>
+      </div>
+
+      <div
+        class="pointer-events-none absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 landscape:bottom-4"
+      >
+        <ScrollHintLabel />
+        <GlobalScrollIndicator inline />
+      </div>
+    </section>
+
     <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
       <div
         data-mobile-hero-sticky
@@ -97,26 +123,6 @@ const t = useTranslations(locale);
       >
         <div class="w-full">
           <Hero variant="mobile" />
-        </div>
-
-        <div
-          data-preload-welcome
-          class="pointer-events-none absolute bottom-28 left-1/2 z-30 -translate-x-1/2 landscape:bottom-16"
-        >
-          <div
-            class="rounded-full bg-primary px-8 py-5 shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
-          >
-            <PreloadWelcome
-              client:load
-              line1={t.hero.readyLine1}
-              line2={t.hero.readyLine2}
-              fontSize="clamp(1.9rem,8vw,3.1rem)"
-            />
-          </div>
-        </div>
-
-        <div class="pointer-events-none absolute bottom-12 right-12 z-30 landscape:bottom-3">
-          <ScrollHintLabel />
         </div>
       </div>
     </div>
@@ -595,18 +601,11 @@ const t = useTranslations(locale);
     if (!mobile) return;
 
     const ctx = gsap.context(() => {
-      const heroTrack = mobile.querySelector<HTMLElement>('[data-mobile-hero-track]');
       const heroPanel = mobile.querySelector<HTMLElement>('[data-hero-panel]');
       const heroLines = heroPanel
         ? Array.from(heroPanel.querySelectorAll<HTMLElement>('[data-hero-line]'))
         : [];
       const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
-
-      const mobileWelcome = mobile.querySelector<HTMLElement>('[data-preload-welcome]');
-      const mobileHintLabel = mobile.querySelector<HTMLElement>('[data-scroll-hint-label]');
-      const mobileFadeTargets = [mobileWelcome, mobileHintLabel].filter((el): el is HTMLElement =>
-        Boolean(el),
-      );
 
       const introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       if (heroLines.length)
@@ -618,17 +617,6 @@ const t = useTranslations(locale);
         );
       if (heroCta)
         introTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25);
-
-      if (heroTrack && mobileFadeTargets.length) {
-        ScrollTrigger.create({
-          animation: gsap.to(mobileFadeTargets, { opacity: 0, ease: 'none' }),
-          trigger: heroTrack,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1,
-          invalidateOnRefresh: true,
-        });
-      }
 
       const aboutTrack = mobile.querySelector<HTMLElement>('[data-mobile-about-track]');
       const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');

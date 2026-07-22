@@ -524,6 +524,16 @@
 }
 
 @media (max-width: 1279px) {
+  .staggered-menu-header {
+    justify-content: flex-start;
+    padding: max(0.65rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.65rem
+      max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .sm-logo {
+    display: none;
+  }
+
   .staggered-menu-panel,
   .sm-prelayers {
     width: 100%;
@@ -533,6 +543,22 @@
 
   .sm-header-right {
     gap: 0;
+  }
+
+  .sm-toggle {
+    gap: 0.35rem;
+    padding: 0.55rem 0.25rem;
+  }
+
+  .staggered-menu-wrapper[data-scrolled] .sm-toggle {
+    gap: 0.35rem;
+  }
+
+  .staggered-menu-wrapper[data-scrolled] .sm-toggle-textWrap {
+    max-width: 120px;
+    margin: 0;
+    overflow: visible;
+    opacity: 1;
   }
 
   .sm-header-right .sm-menu-controls {
