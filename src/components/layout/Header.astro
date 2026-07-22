@@ -6,7 +6,8 @@ import NavigationHeader from '../interactive/NavigationHeader';
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const homePath = locale === 'en' ? '/en/' : '/';
-const isHome = Astro.url.pathname === homePath;
+const normalizePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+const isHome = normalizePath(Astro.url.pathname) === normalizePath(homePath);
 const sectionHref = (id: string) => (isHome ? `#${id}` : `${homePath}#${id}`);
 
 const items = [

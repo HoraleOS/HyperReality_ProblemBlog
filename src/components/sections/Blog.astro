@@ -145,8 +145,18 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
 
     section.dataset.blogReady = 'true';
 
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-blog-grid] > li'));
+    const cta = section.querySelector<HTMLElement>('[data-blog-cta]');
+
     if (prefersReducedMotion()) {
-      gsap.set(title, { opacity: 1, y: 0 });
+      gsap.set(
+        [title, ...cards, cta].filter((el): el is HTMLElement => Boolean(el)),
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+        },
+      );
       return;
     }
 
@@ -162,6 +172,37 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
         toggleActions: 'play none none reverse',
       },
     });
+
+    cards.forEach((card, index) => {
+      const fromX = index % 2 === 0 ? -64 : 64;
+      gsap.set(card, { opacity: 0, x: fromX });
+      gsap.to(card, {
+        opacity: 1,
+        x: 0,
+        duration: 0.65,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      });
+    });
+
+    if (cta) {
+      gsap.set(cta, { opacity: 0, y: 40 });
+      gsap.to(cta, {
+        opacity: 1,
+        y: 0,
+        duration: 0.55,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: cta,
+          start: 'top 92%',
+          toggleActions: 'play none none reverse',
+        },
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

@@ -30,6 +30,8 @@ const getNavigationTarget = (id: string, fallback: HTMLElement) => {
 const getElementTop = (element: HTMLElement) =>
   window.scrollY + element.getBoundingClientRect().top;
 
+const normalizePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+
 const getDesktopStoryTarget = (id: string) => {
   if (!window.matchMedia('(min-width: 1280px)').matches) return null;
 
@@ -37,11 +39,14 @@ const getDesktopStoryTarget = (id: string) => {
   const productsSection = document.querySelector<HTMLElement>('[data-products-section]');
   const highlightsSection = document.querySelector<HTMLElement>('[data-highlights-section]');
   const processSection = document.querySelector<HTMLElement>('[data-process-section]');
+  const clientsSection = document.querySelector<HTMLElement>('[data-clients-section]');
+  const contactSection = document.querySelector<HTMLElement>('[data-contact-section]');
+  const blogSection = document.querySelector<HTMLElement>('[data-blog-section]');
 
   if ((id === 'hero-section' || id === 'nosotros') && introTrack && isVisibleElement(introTrack)) {
     const top = getElementTop(introTrack);
     const distance = Math.max(0, introTrack.offsetHeight - window.innerHeight);
-    const progress = id === 'hero-section' ? 0.34 : 0.92;
+    const progress = id === 'hero-section' ? 0.34 : 0.97;
 
     return Math.max(0, top + distance * progress);
   }
@@ -55,7 +60,22 @@ const getDesktopStoryTarget = (id: string) => {
   }
 
   if (id === 'proceso' && processSection) {
-    return Math.max(0, getElementTop(processSection) + processSection.offsetHeight * 0.29);
+    return Math.max(0, getElementTop(processSection) + processSection.offsetHeight * 0.33);
+  }
+
+  if (id === 'clientes' && clientsSection) {
+    return Math.max(0, getElementTop(clientsSection) + window.innerHeight * 0.82 * 0.99);
+  }
+
+  if (id === 'contacto' && contactSection) {
+    const rect = contactSection.getBoundingClientRect();
+    const centerY = window.scrollY + rect.top + rect.height / 2;
+    return Math.max(0, centerY - window.innerHeight * 0.42);
+  }
+
+  if (id === 'blog' && blogSection) {
+    const viewportPadding = Math.min(Math.max(window.innerHeight * 0.1, 72), 120);
+    return Math.max(0, getElementTop(blogSection) - viewportPadding);
   }
 
   return null;
@@ -450,7 +470,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     (event: React.MouseEvent<HTMLAnchorElement>, link: string) => {
       const nextUrl = new URL(link, window.location.href);
       const isSamePage =
-        nextUrl.origin === window.location.origin && nextUrl.pathname === window.location.pathname;
+        nextUrl.origin === window.location.origin &&
+        normalizePath(nextUrl.pathname) === normalizePath(window.location.pathname);
 
       if (!nextUrl.hash || !isSamePage) return;
 
