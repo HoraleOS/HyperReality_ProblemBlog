@@ -73,6 +73,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
             data-fan-rotate={client.fanRotate}
             data-bubble-tail={client.bubbleTail}
             style={`--accent:${client.accent}; --client-surface:${client.surface ?? '#e0e5f2'}; --fan-z:${client.position + 1};`}
+            data-invert-logo={client.invertLogo ? '' : undefined}
           >
             <div data-client-fan>
               <button
@@ -251,6 +252,10 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  [data-client-card][data-invert-logo] [data-client-logo] {
+    filter: invert(1);
   }
 
   [data-client-badge] {

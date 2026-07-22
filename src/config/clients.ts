@@ -4,6 +4,7 @@ export interface Client {
   logo: string;
   accent: string;
   surface?: string;
+  invertLogo?: boolean;
 }
 
 export const clients: Client[] = [
@@ -56,13 +57,12 @@ export const clients: Client[] = [
     name: 'Adoc',
     logo: '/logos/clients/adoc.png',
     accent: '#d71920',
-    surface: '#171717',
+    invertLogo: true,
   },
   {
     slug: 'ufm',
     name: 'Universidad Francisco Marroquín',
     logo: '/logos/clients/ufm.png',
     accent: '#767676',
-    surface: '#171717',
   },
 ];
