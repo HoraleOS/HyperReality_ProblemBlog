@@ -169,27 +169,6 @@ const contactTitleAccent = locale === 'en' ? contactTitleWords[contactTitleWords
     scroll-margin-top: 0;
   }
 
-  [data-contact-section]::before,
-  [data-contact-section]::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    z-index: 1;
-    width: 100%;
-    height: clamp(5rem, 12vw, 8rem);
-    pointer-events: none;
-  }
-
-  [data-contact-section]::before {
-    top: 0;
-    background: linear-gradient(180deg, var(--color-background), transparent);
-  }
-
-  [data-contact-section]::after {
-    bottom: 0;
-    background: linear-gradient(0deg, var(--color-background), transparent);
-  }
-
   [data-contact-inner] {
     position: relative;
     z-index: 2;

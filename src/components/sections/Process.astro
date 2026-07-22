@@ -177,37 +177,6 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
     scroll-margin-top: clamp(5rem, 8vw, 7rem);
   }
 
-  [data-process-section]::before,
-  [data-process-section]::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    z-index: 1;
-    width: 100%;
-    height: clamp(5rem, 12vw, 9rem);
-    pointer-events: none;
-  }
-
-  [data-process-section]::before {
-    top: 0;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-background) 100%, transparent),
-      color-mix(in srgb, var(--color-primary) 7%, transparent),
-      transparent
-    );
-  }
-
-  [data-process-section]::after {
-    bottom: 0;
-    background: linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--color-background) 100%, transparent),
-      color-mix(in srgb, var(--color-primary) 7%, transparent),
-      transparent
-    );
-  }
-
   [data-process-stage] {
     position: relative;
     width: min(100%, 88rem);
