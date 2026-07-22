@@ -87,7 +87,6 @@ interface NavigationHeaderProps {
 }
 
 export default function NavigationHeader({ logoUrl, items, locale }: NavigationHeaderProps) {
-  const [availableItems, setAvailableItems] = useState<StaggeredMenuItem[]>([]);
   const [isDark, setIsDark] = useState(true);
 
   useIsomorphicLayoutEffect(() => {
@@ -98,14 +97,6 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
     setIsDark(dark);
     document.documentElement.setAttribute('data-theme', resolved);
   }, []);
-
-  useEffect(() => {
-    const resolvedItems = items.filter((item) => {
-      if (!item.link.startsWith('#')) return true;
-      return Boolean(document.getElementById(item.link.slice(1)));
-    });
-    setAvailableItems(resolvedItems);
-  }, [items]);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -153,7 +144,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
   return (
     <StaggeredMenu
       position="right"
-      items={availableItems}
+      items={items}
       logoUrl={logoUrl}
       logoLabel={logoLabel}
       colors={isDark ? ['#0a0a12', '#0F3FFF'] : ['#f0f0f0', '#0F3FFF']}
