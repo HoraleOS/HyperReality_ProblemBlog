@@ -104,3 +104,40 @@ test('la distribución del menú conserva la simetría en una tablet vertical', 
   expect(layout.socialCount).toBe(6);
   expect(layout.centered).toBeLessThanOrEqual(1);
 });
+
+test('las landings tienen un regreso determinista a su sección de origen', async ({ page }) => {
+  await page.goto('/en/products/3d-cgi', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-detail-back]')).toHaveAttribute('href', '/en/#productos');
+
+  await page.goto('/en/portfolio/agencias-marketing', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-detail-back]')).toHaveAttribute('href', '/en/#casos');
+});
+
+test('el indicador móvil pasa a la esquina inferior derecha tras el primer scroll', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a móvil y tablet');
+
+  await page.evaluate(() => window.scrollTo(0, 24));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.mobileScrollIndicatorActive === 'true'),
+    )
+    .toBe(true);
+
+  const visibility = await page.evaluate(() => {
+    const global = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const inline = document.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
+    return {
+      globalDisplay: global ? getComputedStyle(global).display : '',
+      inlineVisibility: inline ? getComputedStyle(inline).visibility : '',
+    };
+  });
+
+  expect(visibility.globalDisplay).toBe('flex');
+  expect(visibility.inlineVisibility).toBe('hidden');
+});

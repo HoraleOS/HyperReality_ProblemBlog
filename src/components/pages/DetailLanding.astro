@@ -80,6 +80,7 @@ const labels = {
 
 const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
+const backHref = `${homePath}#${kind === 'product' ? 'productos' : 'casos'}`;
 
 const primarySection = sections[0];
 const secondarySection = sections[1] ?? sections[0];
@@ -279,7 +280,7 @@ const visualCards = [
   </section>
 </main>
 
-<button type="button" data-detail-back aria-label={labels.back}>
+<a data-detail-back href={backHref} aria-label={labels.back}>
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path
       d="M20 12H4M4 12l6-6M4 12l6 6"
@@ -288,7 +289,7 @@ const visualCards = [
       stroke-linecap="round"
       stroke-linejoin="round"></path>
   </svg>
-</button>
+</a>
 
 <a data-detail-contact-cta href={contactHref}>
   {labels.getInTouch}
@@ -1103,15 +1104,6 @@ const visualCards = [
   function initDetailLanding() {
     const page = document.querySelector<HTMLElement>('[data-detail-page]');
     if (!page) return;
-
-    const backButton = document.querySelector<HTMLButtonElement>('[data-detail-back]');
-    backButton?.addEventListener('click', () => {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = document.referrer || '/';
-      }
-    });
 
     const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
     for (const video of videos) {

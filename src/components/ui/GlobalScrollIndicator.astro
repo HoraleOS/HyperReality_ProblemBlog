@@ -58,6 +58,19 @@ const { inline = false } = Astro.props;
     position: relative;
   }
 
+  @media (max-width: 1279px) {
+    html[data-mobile-scroll-indicator-active] .scroll-indicator--global {
+      right: max(1rem, env(safe-area-inset-right));
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      display: flex;
+    }
+
+    html[data-mobile-scroll-indicator-active] [data-mobile-scroll-hint] {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
   .scroll-indicator__mouse {
     position: relative;
     display: block;
@@ -231,6 +244,7 @@ const { inline = false } = Astro.props;
 <script>
   const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
+  const mobileWelcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
 
   if (indicator) {
     if (footer && 'IntersectionObserver' in window) {
@@ -250,6 +264,12 @@ const { inline = false } = Astro.props;
     const updateDirection = () => {
       const currentScrollY = window.scrollY;
 
+      if (mobileWelcome && window.matchMedia('(max-width: 1279px)').matches && currentScrollY > 8) {
+        document.documentElement.dataset.mobileScrollIndicatorActive = 'true';
+      } else {
+        delete document.documentElement.dataset.mobileScrollIndicatorActive;
+      }
+
       if (currentScrollY <= TOP_THRESHOLD) {
         indicator.dataset.direction = 'down';
       } else if (currentScrollY > lastScrollY + DELTA_THRESHOLD) {
@@ -263,5 +283,6 @@ const { inline = false } = Astro.props;
 
     updateDirection();
     window.addEventListener('scroll', updateDirection, { passive: true });
+    window.addEventListener('resize', updateDirection, { passive: true });
   }
 </script>

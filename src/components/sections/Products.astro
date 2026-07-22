@@ -417,12 +417,16 @@ const allCards = [...productCards, ...productCards, ...productCards];
     .product-card__info {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      align-items: center;
+      justify-content: center;
+      min-block-size: clamp(5.5rem, 19vw, 7.5rem);
       padding: clamp(0.9rem, 3.5vw, 1.35rem) clamp(1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.6rem);
+      text-align: center;
     }
     .product-card__name {
       color: #ffffff;
       font-size: clamp(1.5rem, 6.5vw, 2.4rem);
+      max-width: 12ch;
       text-shadow:
         0 2px 12px rgba(0, 0, 0, 0.9),
         0 1px 4px rgba(0, 0, 0, 0.9);
@@ -496,6 +500,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     .product-card__info {
+      min-block-size: clamp(4.25rem, 20vh, 5.5rem);
       padding: clamp(0.6rem, 2.5vh, 1rem) clamp(0.9rem, 3vw, 1.35rem);
     }
 
@@ -768,13 +773,27 @@ const allCards = [...productCards, ...productCards, ...productCards];
         viewport.addEventListener('pointercancel', endDrag);
       }
 
-      const stepSize = () => cards[0].offsetWidth + g;
-      prevBtn?.addEventListener('click', () =>
-        viewport.scrollBy({ left: -stepSize(), behavior: 'smooth' }),
-      );
-      nextBtn?.addEventListener('click', () =>
-        viewport.scrollBy({ left: stepSize(), behavior: 'smooth' }),
-      );
+      const moveToAdjacentCard = (direction: -1 | 1) => {
+        const step = cards[0].offsetWidth + g;
+        viewport.style.scrollSnapType = 'none';
+        viewport.scrollLeft += direction * step;
+        wrapScroll();
+        markCentered();
+        requestAnimationFrame(() => {
+          viewport.style.scrollSnapType = '';
+        });
+      };
+
+      prevBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        moveToAdjacentCard(-1);
+      });
+      nextBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        moveToAdjacentCard(1);
+      });
 
       let pointerStart: { x: number; y: number } | null = null;
       let isSwipe = false;
@@ -806,6 +825,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         if (!card) return;
         if (isSwipe) {
           event.preventDefault();
+          isSwipe = false;
           return;
         }
         const href = card.dataset.href;

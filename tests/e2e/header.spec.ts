@@ -20,11 +20,6 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoReady(page, '/en');
-  const compactViewport = await page.evaluate(
-    () => window.matchMedia('(max-width: 1279px)').matches,
-  );
-  test.skip(compactViewport, 'el encabezado compacto mantiene visible el control de menú');
-
   const initialAttr = await page.evaluate(() =>
     document.querySelector('.staggered-menu-wrapper')?.getAttribute('data-scrolled'),
   );
@@ -57,7 +52,7 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
   expect(restored.textWrap).toBeGreaterThan(0.95);
 });
 
-test('header compacto mantiene Menu y Close alineados al borde superior izquierdo', async ({
+test('header compacto conserva logo a la izquierda y Menu a la derecha antes de colapsar', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -72,28 +67,40 @@ test('header compacto mantiene Menu y Close alineados al borde superior izquierd
     const text = document.querySelector<HTMLElement>('.sm-toggle-textWrap');
     const logo = document.querySelector<HTMLElement>('.sm-logo');
     const box = toggle?.getBoundingClientRect();
+    const logoBox = logo?.getBoundingClientRect();
     return {
-      left: box?.left ?? Number.POSITIVE_INFINITY,
+      toggleRight: box?.right ?? 0,
       top: box?.top ?? Number.POSITIVE_INFINITY,
       textOpacity: text ? Number.parseFloat(getComputedStyle(text).opacity) : 0,
       logoDisplay: logo ? getComputedStyle(logo).display : '',
+      logoLeft: logoBox?.left ?? Number.POSITIVE_INFINITY,
+      logoRight: logoBox?.right ?? 0,
+      labelOpacity: logo
+        ? Number.parseFloat(
+            getComputedStyle(logo.querySelector<HTMLElement>('.sm-logo-label')!).opacity,
+          )
+        : 0,
     };
   };
 
   const initial = await page.evaluate(readCompactHeader);
-  expect(initial.left).toBeLessThanOrEqual(16);
+  expect(initial.logoLeft).toBeLessThanOrEqual(20);
+  expect(initial.logoRight).toBeLessThan(initial.toggleRight);
+  expect(initial.toggleRight).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) - 20);
   expect(initial.top).toBeLessThanOrEqual(16);
   expect(initial.textOpacity).toBeGreaterThan(0.95);
-  expect(initial.logoDisplay).toBe('none');
+  expect(initial.labelOpacity).toBeGreaterThan(0.95);
+  expect(initial.logoDisplay).toBe('flex');
 
   await page.evaluate(() => window.scrollTo(0, 64));
   await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
   const scrolled = await page.evaluate(readCompactHeader);
-  expect(scrolled.textOpacity).toBeGreaterThan(0.95);
+  expect(scrolled.textOpacity).toBeLessThan(0.1);
+  expect(scrolled.labelOpacity).toBeLessThan(0.1);
 
   await page.locator('.sm-toggle').click();
   await expect(page.locator('.sm-toggle')).toHaveAttribute('aria-expanded', 'true');
   const opened = await page.evaluate(readCompactHeader);
-  expect(opened.left).toBeLessThanOrEqual(16);
+  expect(opened.logoLeft).toBeLessThanOrEqual(20);
   expect(opened.top).toBeLessThanOrEqual(16);
 });

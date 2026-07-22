@@ -162,14 +162,14 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
   [data-clients-header] {
     width: 100%;
     max-width: 40rem;
-    margin: 0 0 clamp(1.75rem, 5vw, 2.75rem);
+    margin: 0 0 clamp(3.25rem, 10vw, 5rem);
     text-align: left;
   }
 
   [data-clients-title] {
     margin: 0;
     max-width: 100%;
-    font-size: clamp(1.7rem, 5.2vw, 3.6rem);
+    font-size: clamp(2rem, 6.8vw, 4rem);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -192,7 +192,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     margin: clamp(0.65rem, 1.8vw, 0.9rem) 0 0;
     max-width: 42ch;
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
-    font-size: clamp(0.92rem, 2.2vw, 1.05rem);
+    font-size: clamp(1.05rem, 2.6vw, 1.25rem);
     line-height: 1.55;
     will-change: opacity, transform;
   }
@@ -293,15 +293,15 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     bottom: calc(100% + clamp(0.6rem, 1vw, 0.85rem));
     left: 50%;
     z-index: 2;
-    min-inline-size: 58%;
-    max-inline-size: min(78vw, 18rem);
-    padding: clamp(0.5rem, 0.8vw, 0.75rem) clamp(0.9rem, 1.25vw, 1.35rem);
+    min-inline-size: 46%;
+    max-inline-size: min(64vw, 14rem);
+    padding: clamp(0.35rem, 0.6vw, 0.55rem) clamp(0.65rem, 0.9vw, 0.95rem);
     border: 1px solid color-mix(in srgb, var(--color-primary) 78%, #fff);
     border-radius: clamp(0.8rem, 1.7vw, 1.25rem);
     background: var(--color-primary);
     color: var(--color-primary-foreground);
-    font-size: clamp(0.72rem, 1vw, 1rem);
-    font-weight: 700;
+    font-size: clamp(0.62rem, 0.82vw, 0.84rem);
+    font-weight: 400;
     line-height: 1.15;
     text-align: center;
     white-space: nowrap;
@@ -341,8 +341,8 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     transform: skewX(-12deg);
   }
 
-  @media (max-width: 639px) {
-    [data-client-card] [data-client-badge]::after {
+  @media (max-width: 1279px) {
+    [data-client-card][data-bubble-tail] [data-client-badge]::after {
       right: auto;
       left: 50%;
       clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -392,21 +392,20 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       max-width: none;
       margin: 0;
       place-content: center;
-      padding: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3rem);
-      border-radius: clamp(1rem, 1.6vw, 1.5rem);
-      background: color-mix(in srgb, var(--color-background) 80%, transparent);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      padding: clamp(0.75rem, 1.5vw, 1.25rem);
+      background: transparent;
       text-align: center;
       pointer-events: none;
     }
 
     [data-clients-title] {
+      font-size: clamp(2.5rem, 4.8vw, 5.8rem);
       text-align: center;
     }
 
     [data-clients-subtitle] {
+      max-width: 50ch;
+      font-size: clamp(1.05rem, 1.25vw, 1.4rem);
       margin-inline: auto;
       text-align: center;
     }
@@ -458,6 +457,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       section.querySelectorAll<HTMLElement>('[data-clients-title-word]'),
     );
     const subtitle = section.querySelector<HTMLElement>('[data-clients-subtitle]');
+    const intro = section.querySelector<HTMLElement>('[data-clients-intro]');
     if (cards.length === 0) return;
 
     const buttons = cards.map((card) =>
@@ -526,6 +526,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     if (reduced) {
       gsap.set(titleWords, { opacity: 1, y: 0 });
       if (subtitle) gsap.set(subtitle, { opacity: 1, y: 0 });
+      if (intro) gsap.set(intro, { autoAlpha: 1, y: 0, scale: 1 });
       gsap.set(cards, { autoAlpha: 1, y: 0, scale: 1 });
       startAutoplay();
       return;
@@ -536,7 +537,21 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     mm.add('(min-width: 1280px)', () => {
       gsap.set(titleWords, { opacity: 0, y: -24 });
       if (subtitle) gsap.set(subtitle, { opacity: 0, y: -14 });
-      gsap.set(cards, { autoAlpha: 0, y: 46, scale: 0.82 });
+      if (intro) gsap.set(intro, { autoAlpha: 0, y: 24, scale: 0.96 });
+      const getCollapsedOffset = (card: HTMLElement) => {
+        const sectionBox = section.getBoundingClientRect();
+        const cardBox = card.getBoundingClientRect();
+        return {
+          x: sectionBox.left + sectionBox.width / 2 - (cardBox.left + cardBox.width / 2),
+          y: sectionBox.top + sectionBox.height / 2 - (cardBox.top + cardBox.height / 2) + 42,
+        };
+      };
+      gsap.set(cards, {
+        autoAlpha: 0,
+        scale: 0.82,
+        x: (_, target) => getCollapsedOffset(target as HTMLElement).x,
+        y: (_, target) => getCollapsedOffset(target as HTMLElement).y,
+      });
       setCardInteractivity(false);
 
       let completed = false;
@@ -561,16 +576,18 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       timeline
         .to(cards, {
           autoAlpha: 1,
+          x: 0,
           y: 0,
           scale: 1,
           duration: 1,
           stagger: 0.06,
           ease: 'power3.out',
         })
+        .to(intro, { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out' })
         .to(
           titleWords,
           { opacity: 1, y: 0, duration: 0.4, stagger: 0.03, ease: 'power3.out' },
-          '-=0.2',
+          '-=0.12',
         )
         .to(subtitle, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, '-=0.25');
 
