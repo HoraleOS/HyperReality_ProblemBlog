@@ -10,6 +10,8 @@ interface Props {
 
 const { post, index, openInNewTab, tagsLabel } = Astro.props;
 const displayIndex = String(index + 1).padStart(2, '0');
+const isPortrait = post.cover.height > post.cover.width;
+const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
 ---
 
 <article class="blog-card" style={`--accent:${post.accent}`}>
@@ -41,13 +43,17 @@ const displayIndex = String(index + 1).padStart(2, '0');
   >
     <div class="blog-card__gradient">
       <p class="blog-card__excerpt">{post.excerpt}</p>
-      <div class="blog-card__window">
+      <div class:list={['blog-card__window', { 'blog-card__window--portrait': isPortrait }]}>
         <div class="blog-card__dots">
           <span></span>
           <span></span>
           <span></span>
         </div>
-        <div class="blog-card__media">
+        <div
+          class="blog-card__media"
+          data-image-orientation={isPortrait ? 'portrait' : 'landscape'}
+          style={`--blog-media-ratio:${mediaRatio}`}
+        >
           <img
             src={post.cover.url}
             alt={post.cover.alt}
@@ -231,6 +237,22 @@ const displayIndex = String(index + 1).padStart(2, '0');
     object-fit: contain;
     object-position: center;
     display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .blog-card__window--portrait {
+    width: clamp(6.25rem, 38%, 12rem);
+  }
+
+  .blog-card__window--portrait .blog-card__media {
+    aspect-ratio: var(--blog-media-ratio);
+  }
+
+  @media (hover: hover) {
+    .blog-card__frame:hover .blog-card__media img {
+      transform: scale(1.025);
+    }
   }
 
   .blog-card__tags {

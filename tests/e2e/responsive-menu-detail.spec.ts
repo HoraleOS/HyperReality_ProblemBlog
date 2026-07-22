@@ -65,7 +65,7 @@ test('el video de una landing usa el marco vertical del video principal en móvi
     'solo aplica a viewport vertical móvil/tablet',
   );
 
-  await page.goto('/portfolio/cantonesa', { waitUntil: 'domcontentloaded' });
+  await page.goto('/portfolio/agencias-marketing', { waitUntil: 'domcontentloaded' });
 
   const frame = page.locator('[data-detail-video-frame]');
   await expect(frame).toBeVisible();

@@ -1,6 +1,5 @@
 import {
   Component,
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -13,14 +12,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { checkWebGLSupport, getDeviceProfile, MODEL_URL } from './config';
 import { statueController } from './statueController';
+import { StatueModel } from './StatueModel';
 
 const MAX_STATUE_RETRIES = 1;
 const MAX_CONTEXT_RECOVERIES = 2;
 const FALLBACK_IMAGE = '/images/hero-statue-3d.png';
-
-const StatueModel = lazy(() =>
-  import('./StatueModel').then((module) => ({ default: module.StatueModel })),
-);
 
 function notifyStatueReady(status: 'ready' | 'skipped' | 'error') {
   document.documentElement.dataset.statueReady = 'true';
@@ -72,10 +68,14 @@ export default function StatueScene() {
   const [retry, setRetry] = useState(0);
   const [canvasKey, setCanvasKey] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
   const retryRef = useRef(0);
   const recoveryRef = useRef(0);
   const profile = useMemo(() => getDeviceProfile(), []);
-  const handleModelReady = useCallback(() => notifyStatueReady('ready'), []);
+  const handleModelReady = useCallback(() => {
+    setModelReady(true);
+    notifyStatueReady('ready');
+  }, []);
 
   const handleModelError = useCallback(() => {
     if (retryRef.current < MAX_STATUE_RETRIES) {
@@ -141,36 +141,47 @@ export default function StatueScene() {
   }
 
   return (
-    <Canvas
-      key={canvasKey}
-      onCreated={handleCanvasCreated}
-      dpr={profile.dpr}
-      gl={{
-        alpha: true,
-        antialias: profile.antialias,
-        powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
-      }}
-      camera={{ fov: 32, position: [0, 0.4, 5.5] }}
-      style={{
-        position: 'absolute',
-        top: 'calc(50% - 40vw)',
-        left: '-25%',
-        width: '150%',
-        height: '80vw',
-        pointerEvents: 'none',
-      }}
-    >
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[3, 5, 4]} intensity={1.8} />
-      <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
-      <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
-      <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
-      <CameraRig />
-      <StatueErrorBoundary key={retry} onError={handleModelError}>
-        <Suspense fallback={null}>
-          <StatueModel onReady={handleModelReady} />
-        </Suspense>
-      </StatueErrorBoundary>
-    </Canvas>
+    <>
+      <img
+        src={FALLBACK_IMAGE}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-300"
+        style={{ opacity: modelReady ? 0 : 1 }}
+      />
+      <Canvas
+        key={canvasKey}
+        onCreated={handleCanvasCreated}
+        dpr={profile.dpr}
+        gl={{
+          alpha: true,
+          antialias: profile.antialias,
+          powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
+        }}
+        camera={{ fov: 32, position: [0, 0.4, 5.5] }}
+        style={{
+          position: 'absolute',
+          top: 'calc(50% - 40vw)',
+          left: '-25%',
+          width: '150%',
+          height: '80vw',
+          opacity: modelReady ? 1 : 0,
+          pointerEvents: 'none',
+          transition: 'opacity 300ms ease-out',
+        }}
+      >
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[3, 5, 4]} intensity={1.8} />
+        <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
+        <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
+        <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
+        <CameraRig />
+        <StatueErrorBoundary key={retry} onError={handleModelError}>
+          <Suspense fallback={null}>
+            <StatueModel onReady={handleModelReady} />
+          </Suspense>
+        </StatueErrorBoundary>
+      </Canvas>
+    </>
   );
 }

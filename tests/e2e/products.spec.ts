@@ -14,9 +14,9 @@ async function scrollToCarousel(page: import('@playwright/test').Page) {
   await page.waitForTimeout(700);
 }
 
-test('renderiza el set triplicado (21 tarjetas)', async ({ page }) => {
+test('renderiza el set triplicado (12 tarjetas)', async ({ page }) => {
   await gotoReady(page, '/en');
-  await expect(page.locator('[data-product-card]')).toHaveCount(21);
+  await expect(page.locator('[data-product-card]')).toHaveCount(12);
 });
 
 test('el carrusel táctil es infinito y no llega al final real', async ({ page }) => {
@@ -32,7 +32,7 @@ test('el carrusel táctil es infinito y no llega al final real', async ({ page }
     const track = document.querySelector<HTMLElement>('[data-products-track]')!;
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     const g = parseFloat(getComputedStyle(track).gap) || 18;
-    const sw = cards.slice(0, 7).reduce((a, c) => a + c.offsetWidth, 0) + g * 7;
+    const sw = cards.slice(0, 4).reduce((a, c) => a + c.offsetWidth, 0) + g * 4;
 
     vp.scrollLeft = 2.4 * sw;
     vp.dispatchEvent(new Event('scroll'));

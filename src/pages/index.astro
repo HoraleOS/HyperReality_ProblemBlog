@@ -15,7 +15,12 @@ import { defaultLocale } from '../i18n/config';
 const t = useTranslations(defaultLocale);
 ---
 
-<Layout title={t.common.title} description={t.common.description} lang={defaultLocale}>
+<Layout
+  title={t.common.title}
+  description={t.common.description}
+  lang={defaultLocale}
+  preloadStatueModel
+>
   <Header />
   <main>
     <HomeIntroScene />

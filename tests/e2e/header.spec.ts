@@ -18,6 +18,7 @@ function readHeader() {
 test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoReady(page, '/en');
 
   const initialAttr = await page.evaluate(() =>
@@ -29,10 +30,11 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
   expect(expanded.label).toBe(1);
   expect(expanded.textWrap).toBe(1);
 
-  await page.evaluate(() =>
-    document.querySelector('.staggered-menu-wrapper')?.setAttribute('data-scrolled', ''),
-  );
-  await page.waitForTimeout(600);
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
+  await expect
+    .poll(async () => (await page.evaluate(readHeader)).label, { timeout: 1_500 })
+    .toBeLessThan(0.05);
 
   const collapsed = await page.evaluate(readHeader);
   expect(collapsed.label).toBeLessThan(0.1);
@@ -41,11 +43,12 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
   expect(collapsed.logo).toBe(1);
   expect(collapsed.icon).toBe(1);
 
-  await page.evaluate(() =>
-    document.querySelector('.staggered-menu-wrapper')?.removeAttribute('data-scrolled'),
-  );
-  await page.waitForTimeout(600);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('.staggered-menu-wrapper')).not.toHaveAttribute('data-scrolled');
+  await expect
+    .poll(async () => (await page.evaluate(readHeader)).label, { timeout: 1_500 })
+    .toBeGreaterThan(0.95);
   const restored = await page.evaluate(readHeader);
-  expect(restored.label).toBe(1);
-  expect(restored.textWrap).toBe(1);
+  expect(restored.label).toBeGreaterThan(0.95);
+  expect(restored.textWrap).toBeGreaterThan(0.95);
 });

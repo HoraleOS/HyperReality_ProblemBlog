@@ -31,8 +31,10 @@ test.describe('smoke', () => {
   test('el botón de bienvenida conserva el mismo texto y fuente en ambos idiomas', async ({
     page,
   }) => {
-    const verifyWelcome = async (path: string) => {
-      await gotoReady(page, path);
+    const verifyWelcome = async (path: string, locale: 'en' | 'es') => {
+      await page.goto('/en', { waitUntil: 'domcontentloaded' });
+      await page.evaluate((value) => localStorage.setItem('hr-lang', value), locale);
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
       const welcome = page.locator('[data-preload-welcome]').first();
       await expect(welcome).toContainText('READY FOR');
       await expect(welcome).toContainText('HYPERREALITY?');
@@ -40,8 +42,8 @@ test.describe('smoke', () => {
       expect(fontFamily).toContain('Clash Grotesk');
     };
 
-    await verifyWelcome('/en');
-    await verifyWelcome('/');
+    await verifyWelcome('/en', 'en');
+    await verifyWelcome('/', 'es');
   });
 
   test('el preloader tÃ¡ctil siempre completa sin depender de WebGL', async ({ page }) => {

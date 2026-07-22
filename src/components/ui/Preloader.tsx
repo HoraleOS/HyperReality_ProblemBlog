@@ -31,6 +31,22 @@ function dispatchPreloaderDone() {
   window.dispatchEvent(new CustomEvent('hr:preloader-done'));
 }
 
+function getWelcomeOrigin() {
+  const welcome = Array.from(document.querySelectorAll<HTMLElement>('[data-preload-welcome]')).find(
+    (element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    },
+  );
+
+  if (!welcome) {
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+
+  const rect = welcome.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('counting');
   const [count, setCount] = useState(0);
@@ -154,7 +170,7 @@ export default function Preloader() {
 
     const autoReveal = window.setTimeout(
       () => {
-        setWipeOrigin({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+        setWipeOrigin(getWelcomeOrigin());
         setWipeStage('expanding');
         setPhase('revealing');
       },

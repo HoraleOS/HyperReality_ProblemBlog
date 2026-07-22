@@ -12,6 +12,7 @@ interface Props {
   canonical?: string;
   theme?: 'dark' | 'light';
   showPreloader?: boolean;
+  preloadStatueModel?: boolean;
 }
 
 const {
@@ -21,6 +22,7 @@ const {
   canonical,
   theme = 'dark',
   showPreloader = true,
+  preloadStatueModel = false,
 } = Astro.props;
 
 const siteUrl = Astro.site || Astro.url.origin;
@@ -33,6 +35,18 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    {
+      preloadStatueModel ? (
+        <link
+          rel="preload"
+          href="/models/statue-humanoid.glb"
+          as="fetch"
+          type="model/gltf-binary"
+          crossorigin="anonymous"
+          media="(min-width: 1280px)"
+        />
+      ) : null
+    }
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
