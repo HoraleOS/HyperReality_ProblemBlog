@@ -1,0 +1,36 @@
+---
+interface Props {
+  name: string;
+  aboutLabel: string;
+  craftLabel: string;
+  impactLabel: string;
+  tags: string[];
+  poster?: string;
+}
+
+const { name, aboutLabel, craftLabel, impactLabel, tags, poster } = Astro.props;
+---
+
+<div data-detail-mock-showcase>
+  <div data-detail-mock-nav>
+    <strong>{name}</strong>
+    <span>{aboutLabel}</span>
+    <span>{craftLabel}</span>
+    <span>{impactLabel}</span>
+  </div>
+  <h3>{name}</h3>
+  <ul>
+    {tags.slice(0, 4).map((tag) => <li>{tag}</li>)}
+  </ul>
+  <div data-detail-mock-media>
+    {
+      poster ? (
+        <img src={poster} alt="" loading="lazy" />
+      ) : (
+        <div data-detail-device-fill aria-hidden="true">
+          <span>{name}</span>
+        </div>
+      )
+    }
+  </div>
+</div>

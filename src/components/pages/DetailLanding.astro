@@ -1,6 +1,9 @@
 ---
 import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
+import DetailCardText from './detail-cards/DetailCardText.astro';
+import DetailCardShowcase from './detail-cards/DetailCardShowcase.astro';
+import DetailCardImage from './detail-cards/DetailCardImage.astro';
 
 type DetailSection = {
   kicker: string;
@@ -83,32 +86,6 @@ const splitTitleLines = (text: string, firstWordOnly = false) => {
 };
 
 const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hyper '));
-const visualCards = [
-  {
-    label: tags[0] ?? name,
-    tilt: '-5deg',
-    shift: '0%',
-    position: 'right',
-    reveal: 'right',
-    variant: 'summary',
-  },
-  {
-    label: tags[1] ?? labels.story,
-    tilt: '4deg',
-    shift: '6%',
-    position: 'center',
-    reveal: 'right',
-    variant: 'showcase',
-  },
-  {
-    label: tags[2] ?? eyebrow,
-    tilt: '-6deg',
-    shift: '2%',
-    position: 'left',
-    reveal: 'left',
-    variant: 'image',
-  },
-];
 ---
 
 <main
@@ -166,68 +143,53 @@ const visualCards = [
 
   <section data-detail-story aria-label={labels.story}>
     <div data-detail-magnetic-grid>
-      {
-        visualCards.map((card) => (
-          <figure
-            data-detail-magnetic-card
-            data-card-position={card.position}
-            data-card-variant={card.variant}
-            style={`--card-tilt:${card.tilt};--card-shift:${card.shift};`}
-            data-reveal={card.reveal}
-          >
-            <div data-detail-magnet-inner data-follow-media>
-              {card.variant === 'summary' ? (
-                <div data-detail-mock-summary>
-                  <div data-detail-mock-kicker>
-                    <span />
-                    <small>{card.label}</small>
-                  </div>
-                  <strong>{secondarySection.title}</strong>
-                  <p>{secondarySection.body}</p>
-                  <span data-detail-mock-pill>{labels.explore}</span>
-                </div>
-              ) : card.variant === 'showcase' ? (
-                <div data-detail-mock-showcase>
-                  <div data-detail-mock-nav>
-                    <strong>{name}</strong>
-                    <span>{labels.about}</span>
-                    <span>{labels.craft}</span>
-                    <span>{labels.impact}</span>
-                  </div>
-                  <h3>{name}</h3>
-                  <ul>
-                    {tags.slice(0, 4).map((tag) => (
-                      <li>{tag}</li>
-                    ))}
-                  </ul>
-                  <div data-detail-mock-media>
-                    {poster ? (
-                      <img src={poster} alt="" loading="lazy" />
-                    ) : (
-                      <div data-detail-device-fill aria-hidden="true">
-                        <span>{name}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div data-detail-mock-image>
-                    {poster ? (
-                      <img src={poster} alt="" loading="lazy" />
-                    ) : (
-                      <div data-detail-device-fill aria-hidden="true">
-                        <span>{name}</span>
-                      </div>
-                    )}
-                  </div>
-                  <figcaption>{card.label}</figcaption>
-                </>
-              )}
-            </div>
-          </figure>
-        ))
-      }
+      <figure
+        data-detail-magnetic-card
+        data-card-position="right"
+        data-card-variant="summary"
+        style="--card-tilt:-5deg;--card-shift:-16%;"
+        data-reveal="right"
+      >
+        <div data-detail-magnet-inner data-follow-media>
+          <DetailCardText
+            label={tags[0] ?? name}
+            title={secondarySection.title}
+            body={secondarySection.body}
+            exploreLabel={labels.explore}
+          />
+        </div>
+      </figure>
+
+      <figure
+        data-detail-magnetic-card
+        data-card-position="center"
+        data-card-variant="showcase"
+        style="--card-tilt:4deg;--card-shift:6%;"
+        data-reveal="right"
+      >
+        <div data-detail-magnet-inner data-follow-media>
+          <DetailCardShowcase
+            name={name}
+            aboutLabel={labels.about}
+            craftLabel={labels.craft}
+            impactLabel={labels.impact}
+            tags={tags}
+            poster={poster}
+          />
+        </div>
+      </figure>
+
+      <figure
+        data-detail-magnetic-card
+        data-card-position="left"
+        data-card-variant="image"
+        style="--card-tilt:-6deg;--card-shift:2%;"
+        data-reveal="left"
+      >
+        <div data-detail-magnet-inner data-follow-media>
+          <DetailCardImage label={tags[2] ?? eyebrow} name={name} poster={poster} />
+        </div>
+      </figure>
     </div>
   </section>
 </main>
@@ -251,7 +213,7 @@ const visualCards = [
   <ScrollHintLabel />
 </div>
 
-<style>
+<style is:global>
   [data-detail-back],
   [data-detail-contact-cta] {
     position: fixed;
@@ -784,7 +746,7 @@ const visualCards = [
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(4rem, auto));
       align-items: center;
-      min-height: clamp(48rem, 82vw, 68rem);
+      min-height: clamp(48rem, 84vw, 68rem);
       gap: clamp(1rem, 2.4vw, 2rem);
     }
 
@@ -799,7 +761,7 @@ const visualCards = [
 
     [data-card-position='center'] {
       grid-column: 3 / 11;
-      grid-row: 2 / 7;
+      grid-row: 3 / 7;
       align-self: center;
       justify-self: center;
       width: min(100%, 64rem);
@@ -832,12 +794,12 @@ const visualCards = [
 
     [data-card-position='left'] {
       grid-column: 1 / 6;
-      grid-row: 6 / 9;
+      grid-row: 7 / 9;
       align-self: end;
       justify-self: start;
       width: min(100%, 42rem);
       z-index: 2;
-      --card-extra-shift: 10%;
+      --card-extra-shift: 2%;
     }
   }
 
