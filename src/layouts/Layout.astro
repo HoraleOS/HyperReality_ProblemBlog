@@ -14,6 +14,7 @@ interface Props {
   theme?: 'dark' | 'light';
   showPreloader?: boolean;
   preloadStatueModel?: boolean;
+  showScrollHintLabel?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   theme = 'dark',
   showPreloader = true,
   preloadStatueModel = false,
+  showScrollHintLabel = false,
 } = Astro.props;
 
 const siteUrl = Astro.site || Astro.url.origin;
@@ -110,6 +112,6 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     {showPreloader ? <Preloader client:load /> : null}
     <CursorGlow />
     <slot />
-    <GlobalScrollIndicator />
+    <GlobalScrollIndicator showLabel={showScrollHintLabel} />
   </body>
 </html>

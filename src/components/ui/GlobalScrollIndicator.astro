@@ -1,21 +1,22 @@
 ---
+import ScrollHintLabel from './ScrollHintLabel.astro';
+
 interface Props {
-  inline?: boolean;
+  showLabel?: boolean;
 }
 
-const { inline = false } = Astro.props;
+const { showLabel = false } = Astro.props;
 ---
 
 <div
   data-scroll-indicator
-  data-scroll-indicator-global={!inline ? '' : undefined}
+  data-scroll-indicator-global
   data-direction="down"
-  class:list={[
-    'scroll-indicator pointer-events-none',
-    inline ? 'scroll-indicator--inline' : 'scroll-indicator--global',
-  ]}
+  data-has-label={showLabel ? '' : undefined}
+  class="scroll-indicator scroll-indicator--global pointer-events-none"
   aria-hidden="true"
 >
+  {showLabel && <ScrollHintLabel />}
   <span class="scroll-indicator__mouse"></span>
   <span class="scroll-indicator__chevrons">
     <span class="scroll-indicator__chevrons-icon">
@@ -54,10 +55,6 @@ const { inline = false } = Astro.props;
     display: none;
   }
 
-  .scroll-indicator--inline {
-    position: relative;
-  }
-
   @media (max-width: 1279px) {
     html[data-mobile-scroll-indicator-active] .scroll-indicator--global {
       right: calc(
@@ -67,11 +64,6 @@ const { inline = false } = Astro.props;
         max(1rem, env(safe-area-inset-bottom)) + var(--scroll-indicator-visual-inset, 0px)
       );
       display: flex;
-    }
-
-    html[data-mobile-scroll-indicator-active] [data-mobile-scroll-hint] {
-      opacity: 0;
-      visibility: hidden;
     }
   }
 
@@ -117,6 +109,45 @@ const { inline = false } = Astro.props;
 
   [data-scroll-indicator][data-direction='up'] {
     flex-direction: column-reverse;
+  }
+
+  [data-scroll-indicator][data-has-label].scroll-indicator--global {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.6rem;
+    row-gap: 0.5rem;
+    align-items: center;
+  }
+
+  html[data-scroll-hint-dismissed] [data-scroll-indicator][data-has-label] .scroll-hint-label {
+    display: none;
+  }
+
+  [data-scroll-indicator][data-has-label] .scroll-hint-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-scroll-indicator][data-has-label] .scroll-indicator__mouse {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  [data-scroll-indicator][data-has-label] .scroll-indicator__chevrons {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  [data-scroll-indicator][data-has-label][data-direction='up'] .scroll-hint-label {
+    grid-row: 2;
+  }
+
+  [data-scroll-indicator][data-has-label][data-direction='up'] .scroll-indicator__mouse {
+    grid-row: 2;
+  }
+
+  [data-scroll-indicator][data-has-label][data-direction='up'] .scroll-indicator__chevrons {
+    grid-row: 1;
   }
 
   [data-scroll-indicator][data-direction='up'] .scroll-indicator__mouse {
@@ -184,26 +215,15 @@ const { inline = false } = Astro.props;
       right: 2.5rem;
       bottom: 2.5rem;
       display: flex;
-      transition:
-        left 0.35s ease,
-        right 0.35s ease,
-        transform 0.35s ease;
-    }
-
-    html[data-home-intro] .scroll-indicator--global {
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    html[data-home-intro][data-home-intro-scrolled] .scroll-indicator--global {
-      right: 2.5rem;
-      left: auto;
-      transform: none;
     }
 
     .scroll-indicator {
       gap: 0.7rem;
+    }
+
+    [data-scroll-indicator][data-has-label] {
+      column-gap: 0.85rem;
+      row-gap: 0.7rem;
     }
 
     .scroll-indicator__mouse {
@@ -250,10 +270,6 @@ const { inline = false } = Astro.props;
   }
 
   @media (orientation: landscape) and (max-width: 1279px) and (max-height: 360px) {
-    .scroll-indicator--inline {
-      display: none;
-    }
-
     .scroll-indicator__mouse {
       width: 1.15rem;
       height: 1.8rem;
@@ -264,8 +280,6 @@ const { inline = false } = Astro.props;
 <script>
   const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
-  const mobileWelcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
-  const homeIntro = document.querySelector<HTMLElement>('[data-intro-track]');
 
   if (indicator) {
     const updateVisualViewportInset = () => {
@@ -302,18 +316,17 @@ const { inline = false } = Astro.props;
       updateVisualViewportInset();
 
       const isCompactViewport = window.matchMedia('(max-width: 1279px)').matches;
-      const mobileWelcomeDismissed = mobileWelcome?.dataset.dismissed === 'true';
 
-      if (isCompactViewport && (!mobileWelcome || mobileWelcomeDismissed || currentScrollY > 8)) {
+      if (isCompactViewport) {
         document.documentElement.dataset.mobileScrollIndicatorActive = 'true';
       } else {
         delete document.documentElement.dataset.mobileScrollIndicatorActive;
       }
 
-      if (homeIntro && window.matchMedia('(min-width: 1280px)').matches && currentScrollY > 8) {
-        document.documentElement.dataset.homeIntroScrolled = 'true';
+      if (currentScrollY > TOP_THRESHOLD) {
+        document.documentElement.dataset.scrollHintDismissed = 'true';
       } else {
-        delete document.documentElement.dataset.homeIntroScrolled;
+        delete document.documentElement.dataset.scrollHintDismissed;
       }
 
       if (currentScrollY <= TOP_THRESHOLD) {
@@ -331,7 +344,6 @@ const { inline = false } = Astro.props;
     updateVisualViewportInset();
     window.addEventListener('scroll', updateDirection, { passive: true });
     window.addEventListener('resize', updateDirection, { passive: true });
-    window.addEventListener('hr:mobile-welcome-dismissed', updateDirection);
     window.addEventListener('resize', updateVisualViewportInset, { passive: true });
     window.visualViewport?.addEventListener('resize', updateVisualViewportInset, { passive: true });
     window.visualViewport?.addEventListener('scroll', updateVisualViewportInset, { passive: true });

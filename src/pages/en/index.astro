@@ -14,7 +14,13 @@ import { useTranslations } from '../../i18n/utils';
 const t = useTranslations('en');
 ---
 
-<Layout title={t.common.title} description={t.common.description} lang="en" preloadStatueModel>
+<Layout
+  title={t.common.title}
+  description={t.common.description}
+  lang="en"
+  preloadStatueModel
+  showScrollHintLabel
+>
   <Header />
   <main>
     <HomeIntroScene />

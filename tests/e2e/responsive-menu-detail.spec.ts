@@ -113,7 +113,7 @@ test('las landings tienen un regreso determinista a su sección de origen', asyn
   await expect(page.locator('[data-detail-back]')).toHaveAttribute('href', '/en/#casos');
 });
 
-test('el indicador móvil pasa a la esquina inferior derecha tras el primer scroll', async ({
+test('el indicador móvil y su etiqueta están en la esquina inferior derecha desde el inicio', async ({
   page,
 }) => {
   await gotoReady(page, '/en');
@@ -122,30 +122,58 @@ test('el indicador móvil pasa a la esquina inferior derecha tras el primer scro
   );
   test.skip(!compactViewport, 'solo aplica a móvil y tablet');
 
-  await page.evaluate(() => window.scrollTo(0, 24));
   await expect
     .poll(() =>
       page.evaluate(() => document.documentElement.dataset.mobileScrollIndicatorActive === 'true'),
     )
     .toBe(true);
 
-  const visibility = await page.evaluate(() => {
-    const global = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
-    const inline = document.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
+  const layout = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+    const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+    const indicatorBox = indicator?.getBoundingClientRect();
+    const mouseBox = mouse?.getBoundingClientRect();
+    const hintBox = hint?.getBoundingClientRect();
     return {
-      globalDisplay: global ? getComputedStyle(global).display : '',
-      inlineVisibility: inline ? getComputedStyle(inline).visibility : '',
-      globalBottom: global?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
-      globalRight: global?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      indicatorDisplay: indicator ? getComputedStyle(indicator).display : '',
+      hintDisplay: hint ? getComputedStyle(hint).display : '',
+      indicatorBottom: indicatorBox?.bottom ?? Number.POSITIVE_INFINITY,
+      indicatorRight: indicatorBox?.right ?? Number.POSITIVE_INFINITY,
+      mouseLeft: mouseBox?.left ?? Number.POSITIVE_INFINITY,
+      mouseCenterY: mouseBox ? mouseBox.top + mouseBox.height / 2 : Number.NaN,
+      hintRight: hintBox?.right ?? Number.NEGATIVE_INFINITY,
+      hintCenterY: hintBox ? hintBox.top + hintBox.height / 2 : Number.NaN,
       visualViewportHeight: window.visualViewport?.height ?? window.innerHeight,
       visualViewportWidth: window.visualViewport?.width ?? window.innerWidth,
     };
   });
 
-  expect(visibility.globalDisplay).toBe('flex');
-  expect(visibility.inlineVisibility).toBe('hidden');
-  expect(visibility.globalBottom).toBeLessThanOrEqual(visibility.visualViewportHeight);
-  expect(visibility.globalRight).toBeLessThanOrEqual(visibility.visualViewportWidth);
+  expect(layout.indicatorDisplay).toBe('grid');
+  expect(layout.hintDisplay).toBe('block');
+  expect(layout.indicatorBottom).toBeLessThanOrEqual(layout.visualViewportHeight);
+  expect(layout.indicatorRight).toBeLessThanOrEqual(layout.visualViewportWidth);
+  expect(layout.hintRight).toBeLessThanOrEqual(layout.mouseLeft);
+  expect(Math.abs(layout.hintCenterY - layout.mouseCenterY)).toBeLessThanOrEqual(2);
+
+  await page.evaluate(() => window.scrollTo(0, 24));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),
+    )
+    .toBe(true);
+
+  const afterScroll = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+    const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+    return {
+      hintDisplay: hint ? getComputedStyle(hint).display : 'none',
+      mouseDisplay: mouse ? getComputedStyle(mouse).display : '',
+    };
+  });
+  expect(afterScroll.hintDisplay).toBe('none');
+  expect(afterScroll.mouseDisplay).toBe('block');
 });
 
 test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender el recorrido', async ({
@@ -229,7 +257,7 @@ test('las landings compactas muestran la guia de scroll y centran el CTA al comp
   expect(cta!.y).toBeLessThanOrEqual(20);
 });
 
-test('el indicador inicial de escritorio se alinea al centro y pasa a la esquina al comenzar el scroll', async ({
+test('el indicador y la etiqueta de escritorio están en la esquina inferior derecha desde el inicio, y la etiqueta desaparece al hacer scroll dejando solo el mouse', async ({
   page,
 }) => {
   await gotoReady(page, '/en');
@@ -238,27 +266,41 @@ test('el indicador inicial de escritorio se alinea al centro y pasa a la esquina
   );
   test.skip(!desktopViewport, 'solo aplica a escritorio');
 
-  const initial = await page.evaluate(() => {
-    const hint = document.querySelector<HTMLElement>('[data-desktop-scroll-hint]');
-    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
-    const hintBox = hint?.getBoundingClientRect();
-    const indicatorBox = indicator?.getBoundingClientRect();
-    return {
-      hintCenter: hintBox ? hintBox.left + hintBox.width / 2 : 0,
-      indicatorCenter: indicatorBox ? indicatorBox.left + indicatorBox.width / 2 : 0,
-      viewportCenter: window.innerWidth / 2,
-    };
-  });
+  const readLayout = () =>
+    page.evaluate(() => {
+      const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+      const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+      const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+      const mouseBox = mouse?.getBoundingClientRect();
+      const hintBox = hint?.getBoundingClientRect();
+      const indicatorBox = indicator?.getBoundingClientRect();
+      return {
+        hintDisplay: hint ? getComputedStyle(hint).display : 'none',
+        hintRight: hintBox?.right ?? Number.NEGATIVE_INFINITY,
+        hintCenterY: hintBox ? hintBox.top + hintBox.height / 2 : Number.NaN,
+        mouseDisplay: mouse ? getComputedStyle(mouse).display : '',
+        mouseLeft: mouseBox?.left ?? Number.POSITIVE_INFINITY,
+        mouseCenterY: mouseBox ? mouseBox.top + mouseBox.height / 2 : Number.NaN,
+        indicatorRight: indicatorBox?.right ?? Number.POSITIVE_INFINITY,
+        viewportWidth: window.innerWidth,
+      };
+    });
 
-  expect(Math.abs(initial.hintCenter - initial.viewportCenter)).toBeLessThanOrEqual(1);
-  expect(Math.abs(initial.indicatorCenter - initial.viewportCenter)).toBeLessThanOrEqual(1);
+  const initial = await readLayout();
+  expect(initial.hintDisplay).toBe('block');
+  expect(initial.hintRight).toBeLessThanOrEqual(initial.mouseLeft);
+  expect(Math.abs(initial.hintCenterY - initial.mouseCenterY)).toBeLessThanOrEqual(2);
+  expect(initial.indicatorRight).toBeGreaterThan(initial.viewportWidth - 60);
 
   await page.evaluate(() => window.scrollTo(0, 64));
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.homeIntroScrolled))
-    .toBe('true');
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),
+    )
+    .toBe(true);
 
-  const moved = await page.locator('[data-scroll-indicator-global]').boundingBox();
-  expect(moved).not.toBeNull();
-  expect(moved!.x + moved!.width).toBeGreaterThan((page.viewportSize()?.width ?? 0) - 60);
+  const scrolled = await readLayout();
+  expect(scrolled.hintDisplay).toBe('none');
+  expect(scrolled.mouseDisplay).toBe('block');
+  expect(scrolled.indicatorRight).toBeGreaterThan(scrolled.viewportWidth - 60);
 });

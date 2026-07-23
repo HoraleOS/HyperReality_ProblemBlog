@@ -2,8 +2,6 @@
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
-import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
-import GlobalScrollIndicator from '../ui/GlobalScrollIndicator.astro';
 import StatueScene from '@features/three/StatueScene';
 import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
@@ -27,14 +25,6 @@ const t = useTranslations(locale);
     [data-mobile-hero-sticky] {
       padding-top: 0.5rem;
       padding-bottom: 0.25rem;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    [data-desktop-scroll-hint] {
-      bottom: 8.75rem;
-      left: 50%;
-      transform: translateX(-50%);
     }
   }
 
@@ -111,10 +101,6 @@ const t = useTranslations(locale);
           />
         </div>
       </div>
-
-      <div data-desktop-scroll-hint class="pointer-events-none absolute z-30">
-        <ScrollHintLabel />
-      </div>
     </div>
   </div>
 
@@ -134,14 +120,6 @@ const t = useTranslations(locale);
             fontSize="clamp(1.9rem,8vw,3.1rem)"
           />
         </div>
-      </div>
-
-      <div
-        data-mobile-scroll-hint
-        class="pointer-events-none absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 landscape:bottom-4"
-      >
-        <ScrollHintLabel />
-        <GlobalScrollIndicator inline />
       </div>
     </section>
 
@@ -513,14 +491,11 @@ const t = useTranslations(locale);
       gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
 
       const desktopWelcome = track.querySelector<HTMLElement>('[data-preload-welcome]');
-      const scrollHintLabel = track.querySelector<HTMLElement>('[data-scroll-hint-label]');
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
       if (desktopWelcome)
         timeline.to(desktopWelcome, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
-      if (scrollHintLabel)
-        timeline.to(scrollHintLabel, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
 
       gsap.set(statueFigure, { opacity: 1, scale: 1 });
 
@@ -733,7 +708,6 @@ const t = useTranslations(locale);
   prepareIntroScene();
   prepareMobileScene();
   initMobileWelcomeTransition();
-  document.documentElement.dataset.homeIntro = 'true';
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
   window.addEventListener('orientationchange', () =>
