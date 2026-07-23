@@ -639,7 +639,7 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
 
     [data-process-content] {
       min-height: min(88vh, 860px);
-      grid-template-columns: minmax(39rem, 0.95fr) minmax(42rem, 1fr);
+      grid-template-columns: minmax(30rem, 0.95fr) minmax(33rem, 1fr);
       gap: clamp(1.5rem, 3vw, 3rem);
       align-items: stretch;
     }
@@ -689,7 +689,7 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
     [data-process-step] {
       position: absolute;
       top: var(--step-y);
-      width: clamp(16.5rem, 16.5vw, 18.5rem);
+      width: clamp(12.5rem, 15vw, 18.5rem);
       min-height: 5.3rem;
       padding: clamp(0.65rem, 1vw, 0.8rem);
       pointer-events: auto;
@@ -754,11 +754,11 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
     }
 
     [data-process-step][data-step-side='right'] {
-      left: calc(var(--step-x) + clamp(2.25rem, 3vw, 3.5rem));
+      left: calc(var(--step-x) + clamp(1rem, 2.2vw, 3.5rem));
     }
 
     [data-process-step][data-step-side='left'] {
-      right: calc(100% - var(--step-x) + clamp(2.25rem, 3vw, 3.5rem));
+      right: calc(100% - var(--step-x) + clamp(1rem, 2.2vw, 3.5rem));
     }
 
     [data-process-step][data-step-index='0'],
