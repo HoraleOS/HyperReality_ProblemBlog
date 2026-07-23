@@ -135,9 +135,130 @@ test('el indicador móvil pasa a la esquina inferior derecha tras el primer scro
     return {
       globalDisplay: global ? getComputedStyle(global).display : '',
       inlineVisibility: inline ? getComputedStyle(inline).visibility : '',
+      globalBottom: global?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      globalRight: global?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      visualViewportHeight: window.visualViewport?.height ?? window.innerHeight,
+      visualViewportWidth: window.visualViewport?.width ?? window.innerWidth,
     };
   });
 
   expect(visibility.globalDisplay).toBe('flex');
   expect(visibility.inlineVisibility).toBe('hidden');
+  expect(visibility.globalBottom).toBeLessThanOrEqual(visibility.visualViewportHeight);
+  expect(visibility.globalRight).toBeLessThanOrEqual(visibility.visualViewportWidth);
+});
+
+test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender el recorrido', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a movil y tablet');
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect
+    .poll(() => page.locator('[data-mobile-welcome-section]').getAttribute('data-dismissed'))
+    .toBe('true');
+
+  const layout = await page.evaluate(() => {
+    const track = document.querySelector<HTMLElement>('[data-mobile-hero-track]');
+    const hero = document.querySelector<HTMLElement>('[data-mobile-hero-sticky]');
+    const trackBox = track?.getBoundingClientRect();
+    const heroBox = hero?.getBoundingClientRect();
+    return {
+      trackHeight: trackBox?.height ?? 0,
+      heroTop: heroBox?.top ?? Number.POSITIVE_INFINITY,
+    };
+  });
+
+  expect(layout.trackHeight).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) * 1.3);
+  expect(layout.heroTop).toBeLessThanOrEqual(1);
+});
+
+test('las landings compactas muestran la guia de scroll y centran el CTA al compactarse el header', async ({
+  page,
+}) => {
+  await page.goto('/en/products/augmented-reality', { waitUntil: 'domcontentloaded' });
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a movil y tablet');
+
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.mobileScrollIndicatorActive))
+    .toBe('true');
+
+  const guide = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const label = document.querySelector<HTMLElement>('[data-detail-scroll-hint]');
+    return {
+      indicator: indicator ? getComputedStyle(indicator).display : '',
+      label: label ? getComputedStyle(label).display : '',
+      indicatorBottom: indicator?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      indicatorRight: indicator?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      labelBottom: label?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      labelRight: label?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      visualViewportHeight: window.visualViewport?.height ?? window.innerHeight,
+      visualViewportWidth: window.visualViewport?.width ?? window.innerWidth,
+    };
+  });
+  expect(guide.indicator).toBe('flex');
+  expect(guide.label).toBe('block');
+  expect(guide.indicatorBottom).toBeLessThanOrEqual(guide.visualViewportHeight);
+  expect(guide.indicatorRight).toBeLessThanOrEqual(guide.visualViewportWidth);
+  expect(guide.labelBottom).toBeLessThanOrEqual(guide.visualViewportHeight);
+  expect(guide.labelRight).toBeLessThanOrEqual(guide.visualViewportWidth);
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
+  await expect(page.locator('[data-detail-contact-cta]')).toHaveAttribute(
+    'data-header-compact',
+    '',
+  );
+
+  const cta = await page.locator('[data-detail-contact-cta]').boundingBox();
+  expect(cta).not.toBeNull();
+  await expect
+    .poll(async () => {
+      const box = await page.locator('[data-detail-contact-cta]').boundingBox();
+      return Math.abs(box!.x + box!.width / 2 - (page.viewportSize()?.width ?? 0) / 2);
+    })
+    .toBeLessThanOrEqual(1);
+  expect(cta!.y).toBeLessThanOrEqual(20);
+});
+
+test('el indicador inicial de escritorio se alinea al centro y pasa a la esquina al comenzar el scroll', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const desktopViewport = await page.evaluate(
+    () => window.matchMedia('(min-width: 1280px)').matches,
+  );
+  test.skip(!desktopViewport, 'solo aplica a escritorio');
+
+  const initial = await page.evaluate(() => {
+    const hint = document.querySelector<HTMLElement>('[data-desktop-scroll-hint]');
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const hintBox = hint?.getBoundingClientRect();
+    const indicatorBox = indicator?.getBoundingClientRect();
+    return {
+      hintCenter: hintBox ? hintBox.left + hintBox.width / 2 : 0,
+      indicatorCenter: indicatorBox ? indicatorBox.left + indicatorBox.width / 2 : 0,
+      viewportCenter: window.innerWidth / 2,
+    };
+  });
+
+  expect(Math.abs(initial.hintCenter - initial.viewportCenter)).toBeLessThanOrEqual(1);
+  expect(Math.abs(initial.indicatorCenter - initial.viewportCenter)).toBeLessThanOrEqual(1);
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.homeIntroScrolled))
+    .toBe('true');
+
+  const moved = await page.locator('[data-scroll-indicator-global]').boundingBox();
+  expect(moved).not.toBeNull();
+  expect(moved!.x + moved!.width).toBeGreaterThan((page.viewportSize()?.width ?? 0) - 60);
 });

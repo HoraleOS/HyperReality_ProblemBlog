@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../../i18n/types';
+import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 
 type DetailSection = {
   kicker: string;
@@ -295,6 +296,10 @@ const visualCards = [
   {labels.getInTouch}
 </a>
 
+<div data-detail-scroll-hint aria-hidden="true">
+  <ScrollHintLabel />
+</div>
+
 <style>
   [data-detail-back],
   [data-detail-contact-cta] {
@@ -338,13 +343,28 @@ const visualCards = [
     padding: 0.85rem 1.75rem;
     font-size: clamp(1rem, 1.8vw, 1.15rem);
     font-weight: 400;
+    --detail-contact-x: 0;
+    transform: translateX(var(--detail-contact-x));
+  }
+
+  [data-detail-contact-cta][data-header-compact] {
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    z-index: 45;
+    --detail-contact-x: -50%;
+  }
+
+  [data-detail-scroll-hint] {
+    display: none;
   }
 
   [data-detail-back]:hover,
   [data-detail-contact-cta]:hover {
     background: color-mix(in srgb, var(--color-foreground) 16%, transparent);
     border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
-    transform: translateY(-2px);
+    transform: translate(var(--detail-contact-x, 0), -2px);
   }
 
   [data-detail-back]:focus-visible,
@@ -940,7 +960,7 @@ const visualCards = [
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(4.3rem, 6.2vw, 7.2rem);
+      font-size: clamp(3.6rem, 4.8vw, 5.8rem);
     }
   }
 
@@ -973,6 +993,14 @@ const visualCards = [
   @media (max-width: 1023px) and (orientation: portrait) {
     [data-detail-hero] {
       grid-template-columns: 1fr;
+    }
+
+    [data-detail-copy] h1 {
+      font-size: clamp(3rem, 7.6vw, 4.7rem);
+    }
+
+    [data-detail-headline] {
+      font-size: clamp(1.1rem, 3.6vw, 1.7rem);
     }
   }
 
@@ -1025,7 +1053,7 @@ const visualCards = [
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(2.4rem, 7.5vw, 4.6rem);
+      font-size: clamp(2.2rem, 6.4vw, 4rem);
     }
 
     [data-detail-headline] {
@@ -1087,6 +1115,22 @@ const visualCards = [
     }
   }
 
+  @media (max-width: 1279px) {
+    html[data-mobile-scroll-indicator-active] [data-detail-scroll-hint] {
+      position: fixed;
+      right: calc(
+        max(1rem, env(safe-area-inset-right)) + var(--scroll-indicator-visual-inset-right, 0px) +
+          2.1rem
+      );
+      bottom: calc(
+        max(1rem, env(safe-area-inset-bottom)) + var(--scroll-indicator-visual-inset, 0px) + 1.2rem
+      );
+      z-index: 40;
+      display: block;
+      pointer-events: none;
+    }
+  }
+
   @media (hover: none), (max-width: 759px) {
     [data-detail-media-wrap],
     [data-detail-magnet-inner] {
@@ -1104,6 +1148,27 @@ const visualCards = [
   function initDetailLanding() {
     const page = document.querySelector<HTMLElement>('[data-detail-page]');
     if (!page) return;
+
+    const contactCta = document.querySelector<HTMLElement>('[data-detail-contact-cta]');
+    const monitorContactCta = () => {
+      const header = document.querySelector<HTMLElement>('.staggered-menu-wrapper');
+      if (!contactCta || !header) return false;
+      const syncContactCta = () =>
+        contactCta.toggleAttribute('data-header-compact', header.hasAttribute('data-scrolled'));
+      syncContactCta();
+      new MutationObserver(syncContactCta).observe(header, {
+        attributes: true,
+        attributeFilter: ['data-scrolled'],
+      });
+      return true;
+    };
+
+    if (!monitorContactCta()) {
+      const headerObserver = new MutationObserver(() => {
+        if (monitorContactCta()) headerObserver.disconnect();
+      });
+      headerObserver.observe(document.body, { childList: true, subtree: true });
+    }
 
     const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
     for (const video of videos) {

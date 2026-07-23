@@ -29,6 +29,34 @@ const t = useTranslations(locale);
       padding-bottom: 0.25rem;
     }
   }
+
+  @media (min-width: 1280px) {
+    [data-desktop-scroll-hint] {
+      bottom: 8.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 1279px) {
+    [data-mobile-welcome-section] {
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease,
+        visibility 0s linear 0.22s;
+    }
+
+    [data-mobile-welcome-section][data-dismissed] {
+      height: 0;
+      min-height: 0 !important;
+      padding: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-1.25rem);
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
 </style>
 
 <section id="hero-section" class="relative z-0 bg-transparent" aria-label={t.hero.label}>
@@ -84,7 +112,7 @@ const t = useTranslations(locale);
         </div>
       </div>
 
-      <div class="pointer-events-none absolute bottom-16 right-20 z-30">
+      <div data-desktop-scroll-hint class="pointer-events-none absolute z-30">
         <ScrollHintLabel />
       </div>
     </div>
@@ -117,7 +145,7 @@ const t = useTranslations(locale);
       </div>
     </section>
 
-    <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
+    <div data-mobile-hero-track class="relative min-h-[125svh]" aria-label={t.hero.label}>
       <div
         data-mobile-hero-sticky
         class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-transparent px-4 pt-16 landscape:pt-14"
@@ -576,6 +604,23 @@ const t = useTranslations(locale);
 
   const isMobileViewport = () => window.matchMedia('(max-width: 1279px)').matches;
 
+  function initMobileWelcomeTransition() {
+    const welcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
+    if (!welcome || !isMobileViewport()) return;
+
+    const dismissWelcome = () => {
+      if (window.scrollY <= 8 || welcome.dataset.dismissed === 'true') return;
+      welcome.dataset.dismissed = 'true';
+      document.documentElement.dataset.mobileWelcomeDismissed = 'true';
+      window.dispatchEvent(new CustomEvent('hr:mobile-welcome-dismissed'));
+      window.removeEventListener('scroll', dismissWelcome);
+      ScrollTrigger.refresh();
+    };
+
+    window.addEventListener('scroll', dismissWelcome, { passive: true });
+    dismissWelcome();
+  }
+
   function prepareMobileScene() {
     if (prefersReducedMotion() || !isMobileViewport()) return;
 
@@ -687,6 +732,8 @@ const t = useTranslations(locale);
 
   prepareIntroScene();
   prepareMobileScene();
+  initMobileWelcomeTransition();
+  document.documentElement.dataset.homeIntro = 'true';
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
   window.addEventListener('orientationchange', () =>

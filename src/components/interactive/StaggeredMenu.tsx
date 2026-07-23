@@ -187,6 +187,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [heroSocialsHidden, setHeroSocialsHidden] = useState(false);
+  const [visualViewportWidth, setVisualViewportWidth] = useState<number | null>(null);
   const openRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const preLayersRef = useRef<HTMLDivElement>(null);
@@ -233,6 +234,24 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     });
     return () => ctx.revert();
   }, [menuButtonColor, position]);
+
+  useEffect(() => {
+    const syncVisualViewportWidth = () => {
+      const width = window.visualViewport?.width;
+      if (width) setVisualViewportWidth(width);
+    };
+
+    syncVisualViewportWidth();
+    const timeout = window.setTimeout(syncVisualViewportWidth, 250);
+    window.visualViewport?.addEventListener('resize', syncVisualViewportWidth, { passive: true });
+    window.visualViewport?.addEventListener('scroll', syncVisualViewportWidth, { passive: true });
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.visualViewport?.removeEventListener('resize', syncVisualViewportWidth);
+      window.visualViewport?.removeEventListener('scroll', syncVisualViewportWidth);
+    };
+  }, []);
 
   const buildOpenTimeline = useCallback(() => {
     const panel = panelRef.current;
@@ -575,7 +594,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       className={['staggered-menu-wrapper', isFixed ? 'fixed-wrapper' : '', className ?? '']
         .filter(Boolean)
         .join(' ')}
-      style={accentColor ? ({ '--sm-accent': accentColor } as React.CSSProperties) : undefined}
+      style={
+        {
+          ...(accentColor ? { '--sm-accent': accentColor } : {}),
+          ...(visualViewportWidth
+            ? { '--sm-visual-viewport-width': `${visualViewportWidth}px` }
+            : {}),
+        } as React.CSSProperties
+      }
       data-position={position}
       data-open={open || undefined}
       data-scrolled={scrolled && !open ? '' : undefined}

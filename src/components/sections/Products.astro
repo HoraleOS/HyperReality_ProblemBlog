@@ -826,12 +826,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
         if (isSwipe) {
           event.preventDefault();
           isSwipe = false;
-          return;
         }
-        const href = card.dataset.href;
-        if (!href) return;
-        event.preventDefault();
-        window.location.assign(href);
       });
       return;
     }

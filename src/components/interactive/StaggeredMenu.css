@@ -10,7 +10,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
+  width: var(--sm-visual-viewport-width, 100vw);
   height: 100vh;
   z-index: 40;
   overflow: hidden;
