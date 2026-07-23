@@ -50,13 +50,8 @@ const labels = {
     about: 'Acerca de',
     craft: 'Diseno',
     impact: 'Impacto',
-    next: 'Siguiente',
     back: 'Volver',
     getInTouch: 'Contáctanos',
-    closing:
-      kind === 'product'
-        ? 'Esta maqueta resume como el servicio puede presentarse con una narrativa visual clara, flexible y lista para adaptar a cada marca.'
-        : 'Esta maqueta muestra como el caso puede expandirse en una historia visual con contexto, piezas clave y resultados faciles de explorar.',
   },
   en: {
     overview: 'Overview',
@@ -69,13 +64,8 @@ const labels = {
     about: 'About',
     craft: 'Craft',
     impact: 'Impact',
-    next: 'Next',
     back: 'Back',
     getInTouch: 'Get in touch',
-    closing:
-      kind === 'product'
-        ? 'This mockup shows how the service can be presented through a clear visual story that adapts to each brand.'
-        : 'This mockup shows how the case can expand into a visual story with context, key assets, and results that are easy to explore.',
   },
 }[locale];
 
@@ -83,7 +73,6 @@ const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
 const backHref = `${homePath}#${kind === 'product' ? 'productos' : 'casos'}`;
 
-const primarySection = sections[0];
 const secondarySection = sections[1] ?? sections[0];
 const splitTitleLines = (text: string, firstWordOnly = false) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -94,8 +83,6 @@ const splitTitleLines = (text: string, firstWordOnly = false) => {
 };
 
 const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hyper '));
-const primaryTitleLines = splitTitleLines(primarySection.title);
-const secondaryTitleLines = splitTitleLines(secondarySection.title);
 const visualCards = [
   {
     label: tags[0] ?? name,
@@ -178,38 +165,6 @@ const visualCards = [
   </section>
 
   <section data-detail-story aria-label={labels.story}>
-    <div data-detail-story-copy>
-      <article data-detail-story-panel data-reveal-left>
-        <span>{primarySection.kicker}</span>
-        <h2>
-          <span data-detail-title-line>{primaryTitleLines[0]}</span>
-          {
-            primaryTitleLines[1] ? (
-              <span data-detail-title-line data-detail-title-accent>
-                {primaryTitleLines[1]}
-              </span>
-            ) : null
-          }
-        </h2>
-        <p>{primarySection.body}</p>
-      </article>
-
-      <article data-detail-story-panel data-reveal-right>
-        <span>{secondarySection.kicker}</span>
-        <h2>
-          <span data-detail-title-line>{secondaryTitleLines[0]}</span>
-          {
-            secondaryTitleLines[1] ? (
-              <span data-detail-title-line data-detail-title-accent>
-                {secondaryTitleLines[1]}
-              </span>
-            ) : null
-          }
-        </h2>
-        <p>{secondarySection.body}</p>
-      </article>
-    </div>
-
     <div data-detail-magnetic-grid>
       {
         visualCards.map((card) => (
@@ -274,10 +229,6 @@ const visualCards = [
         ))
       }
     </div>
-
-    <p data-detail-closing data-reveal-right data-detail-closing-label={labels.next}>
-      {labels.closing}
-    </p>
   </section>
 </main>
 
@@ -398,9 +349,7 @@ const visualCards = [
     min-width: 0;
   }
 
-  [data-detail-kicker],
-  [data-detail-story-panel] > span,
-  [data-detail-closing]::before {
+  [data-detail-kicker] {
     color: var(--detail-accent);
     font-size: clamp(0.72rem, 2.8vw, 0.85rem);
     font-weight: 700;
@@ -461,8 +410,8 @@ const visualCards = [
     padding: 0.55rem 0.78rem;
     border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-card) 72%, transparent);
-    color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
+    background: var(--detail-accent);
+    color: #ffffff;
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -648,44 +597,6 @@ const visualCards = [
     );
   }
 
-  [data-detail-story-copy] {
-    display: grid;
-    gap: clamp(1.25rem, 6vw, 2.5rem);
-  }
-
-  [data-detail-story-panel] {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 40rem;
-  }
-
-  [data-detail-story-panel]:nth-child(2) {
-    justify-self: end;
-  }
-
-  [data-detail-story-panel] h2,
-  [data-detail-story-panel] p,
-  [data-detail-closing] {
-    margin: 0;
-  }
-
-  [data-detail-story-panel] h2 {
-    display: grid;
-    gap: 0.04em;
-    color: var(--color-foreground);
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 7vw, 3.5rem);
-    line-height: 0.9;
-    text-transform: uppercase;
-  }
-
-  [data-detail-story-panel] p,
-  [data-detail-closing] {
-    color: color-mix(in srgb, var(--color-foreground) 74%, transparent);
-    font-size: clamp(1rem, 3.8vw, 1.18rem);
-    line-height: 1.6;
-  }
-
   [data-detail-magnetic-grid] {
     display: grid;
     gap: clamp(2rem, 8vw, 3.5rem);
@@ -858,19 +769,6 @@ const visualCards = [
     text-align: right;
   }
 
-  [data-detail-closing] {
-    max-width: 46rem;
-    justify-self: start;
-  }
-
-  [data-detail-closing]::before {
-    content: attr(data-detail-closing-label);
-    display: block;
-    margin-bottom: 0.8rem;
-    font-size: clamp(1.55rem, 5vw, 2.25rem);
-    line-height: 0.9;
-  }
-
   [data-theme='light'] [data-detail-product-visual] span,
   [data-theme='light'] [data-detail-device-fill] span,
   [data-theme='light'] [data-detail-video-controls] {
@@ -880,11 +778,6 @@ const visualCards = [
   @media (min-width: 760px) {
     [data-detail-hero] {
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    }
-
-    [data-detail-story-copy] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
     }
 
     [data-detail-magnetic-grid] {
@@ -945,11 +838,6 @@ const visualCards = [
       width: min(100%, 42rem);
       z-index: 2;
       --card-extra-shift: 10%;
-    }
-
-    [data-detail-closing] {
-      max-width: min(42vw, 34rem);
-      justify-self: end;
     }
   }
 
@@ -1035,12 +923,6 @@ const visualCards = [
       justify-self: end;
       max-width: min(100%, 16rem);
       text-align: right;
-    }
-
-    [data-detail-closing] {
-      justify-self: end;
-      max-width: min(100%, 22rem);
-      text-align: left;
     }
   }
 
