@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 import ClientStorySet from './detail-cards/ClientStorySet.astro';
+import { products } from '../../config/products';
 
 type DetailSection = {
   kicker: string;
@@ -98,6 +99,9 @@ const labels = {
     story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
     back: 'Volver',
     getInTouch: 'Contáctanos',
+    prevProduct: 'Anterior',
+    nextProduct: 'Siguiente',
+    siblingsNav: 'Navegación entre servicios',
   },
   en: {
     overview: 'Overview',
@@ -108,12 +112,30 @@ const labels = {
     story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
     back: 'Back',
     getInTouch: 'Get in touch',
+    prevProduct: 'Previous',
+    nextProduct: 'Next',
+    siblingsNav: 'Service navigation',
   },
 }[locale];
 
 const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
 const backHref = `${homePath}#${kind === 'product' ? 'productos' : 'casos'}`;
+
+const siblingProducts =
+  kind === 'product'
+    ? (() => {
+        const index = products.findIndex((p) => p.slug === slug);
+        if (index === -1) return null;
+        const prev = products[(index - 1 + products.length) % products.length];
+        const next = products[(index + 1) % products.length];
+        const productPath = locale === 'en' ? '/en/products' : '/productos';
+        return {
+          prev: { name: prev.name[locale], href: `${productPath}/${prev.slug}` },
+          next: { name: next.name[locale], href: `${productPath}/${next.slug}` },
+        };
+      })()
+    : null;
 
 const splitTitleLines = (text: string, firstWordOnly = false) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -203,6 +225,43 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       ))
     }
   </section>
+
+  {
+    siblingProducts && (
+      <section data-detail-siblings aria-label={labels.siblingsNav}>
+        <a data-detail-sibling data-detail-sibling-prev href={siblingProducts.prev.href}>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M20 12H4M4 12l6-6M4 12l6 6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>
+            <small>{labels.prevProduct}</small>
+            {siblingProducts.prev.name}
+          </span>
+        </a>
+        <a data-detail-sibling data-detail-sibling-next href={siblingProducts.next.href}>
+          <span>
+            <small>{labels.nextProduct}</small>
+            {siblingProducts.next.name}
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 12h16M20 12l-6-6M20 12l-6 6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </section>
+    )
+  }
 </main>
 
 <a data-detail-back href={backHref} aria-label={labels.back}>
@@ -541,6 +600,99 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     padding: clamp(4.5rem, 14vw, 8rem) clamp(1.25rem, 6vw, 4rem) clamp(5rem, 16vw, 9rem);
   }
 
+  [data-detail-siblings] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 1.5rem);
+    padding: 0 clamp(1.25rem, 6vw, 4rem) clamp(5rem, 14vw, 7rem);
+  }
+
+  [data-detail-sibling] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: clamp(1.1rem, 2.5vw, 1.5rem) clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    background: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  [data-detail-sibling]:hover,
+  [data-detail-sibling]:focus-visible {
+    background-position: 0% 0;
+    color: #ffffff;
+    border-color: rgba(15, 63, 255, 0.7);
+    outline: none;
+  }
+
+  [data-detail-sibling] svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  [data-detail-sibling-next] {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  [data-detail-sibling] span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  [data-detail-sibling] small {
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  [data-theme='light'] [data-detail-sibling] {
+    border-color: rgba(15, 63, 255, 0.2);
+    background: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+  }
+
+  [data-theme='light'] [data-detail-sibling]:hover,
+  [data-theme='light'] [data-detail-sibling]:focus-visible {
+    background-position: 0% 0;
+    color: #ffffff;
+    border-color: #0f3fff;
+  }
+
+  @media (max-width: 639px) {
+    [data-detail-siblings] {
+      grid-template-columns: 1fr;
+    }
+
+    [data-detail-sibling-next] {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+
   [data-detail-magnetic-grid] {
     display: grid;
     gap: clamp(2rem, 8vw, 3.5rem);
@@ -647,18 +799,18 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-mock-showcase] ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem 1.1rem;
+    gap: 0.35rem 0.55rem;
     margin: 0;
     padding: 0;
     list-style: none;
     color: color-mix(in srgb, var(--detail-accent) 70%, var(--detail-mock-ink));
-    font-size: clamp(0.62rem, 1.2vw, 0.82rem);
+    font-size: clamp(0.55rem, 1vw, 0.7rem);
     line-height: 1.1;
   }
 
   [data-detail-mock-showcase] li::before {
     content: '/';
-    margin-right: 0.55rem;
+    margin-right: 0.35rem;
     color: color-mix(in srgb, var(--detail-accent) 42%, transparent);
   }
 
@@ -812,7 +964,8 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
   @media (min-width: 1180px) {
     [data-detail-hero],
-    [data-detail-story] {
+    [data-detail-story],
+    [data-detail-siblings] {
       padding-inline: clamp(4rem, 9vw, 11rem);
     }
 

@@ -56,7 +56,9 @@ const getDesktopStoryTarget = (id: string) => {
   }
 
   if (id === 'casos' && highlightsSection) {
-    return Math.max(0, getElementTop(highlightsSection));
+    const isPinnedCarousel = window.matchMedia('(min-width: 1280px)').matches;
+    const engageOffset = isPinnedCarousel ? window.innerHeight * 0.05 : 0;
+    return Math.max(0, getElementTop(highlightsSection) + engageOffset);
   }
 
   if (id === 'proceso' && processSection) {
