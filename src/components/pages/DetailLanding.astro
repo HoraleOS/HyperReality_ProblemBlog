@@ -275,7 +275,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 <style is:global>
   [data-detail-contact-cta] {
     position: fixed;
-    top: max(0.75rem, env(safe-area-inset-top));
+    top: clamp(1rem, 2.2vw, 1.4rem);
     left: 50%;
     z-index: 45;
     display: inline-flex;
@@ -314,6 +314,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
+  }
+
+  @media (max-width: 1279px) {
+    [data-detail-contact-cta] {
+      top: max(0.65rem, env(safe-area-inset-top));
+    }
   }
 
   @media (max-width: 767px) {
