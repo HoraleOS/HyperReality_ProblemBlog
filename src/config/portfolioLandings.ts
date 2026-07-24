@@ -11,6 +11,11 @@ export interface LocalizedPortfolioLanding {
     title: string;
     body: string;
   }[];
+  clientStories?: {
+    client: string;
+    slug: string;
+    quote: string;
+  }[];
 }
 
 export interface PortfolioLanding {
@@ -26,7 +31,8 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
   'agencias-marketing': {
     es: {
       eyebrow: 'Para Agencias',
-      headline: 'Un aliado tecnológico para cualquier campaña que imagines.',
+      headline:
+        'Ponemos FOOH, AR, VR e IA al servicio de cualquier campaña que tu agencia necesite crear para sus clientes.',
       summary:
         'Ponemos todo el ecosistema de Hyper Reality al servicio de tu agencia: FOOH, AR, VR, IA y gemelos digitales listos para integrarse en la campaña que tu cliente necesite.',
       tags: ['FOOH', 'AR/VR', 'IA', 'White Label'],
@@ -42,10 +48,19 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Trabajamos como extensión del equipo creativo de la agencia, entregando piezas listas para presentar y ejecutar bajo tu marca.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Cayalá',
+          slug: 'cayala',
+          quote:
+            'Desarrollamos un video FOOH para Cayalá que transformó una idea creativa en una campaña capaz de captar millones de miradas y generar conversación en redes sociales.',
+        },
+      ],
     },
     en: {
       eyebrow: 'For Agencies',
-      headline: 'A technology partner for any campaign you can imagine.',
+      headline:
+        'We put FOOH, AR, VR, and AI at the service of any campaign your agency needs to create for its clients.',
       summary:
         "We put the entire Hyper Reality ecosystem at your agency's service: FOOH, AR, VR, AI, and digital twins ready to plug into whatever your client needs.",
       tags: ['FOOH', 'AR/VR', 'AI', 'White Label'],
@@ -61,12 +76,21 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: "We work as an extension of the agency's creative team, delivering pieces ready to present and execute under your brand.",
         },
       ],
+      clientStories: [
+        {
+          client: 'Cayalá',
+          slug: 'cayala',
+          quote:
+            'We developed a FOOH video for Cayalá that turned a creative idea into a campaign capable of capturing millions of views and sparking conversation on social media.',
+        },
+      ],
     },
   },
   salud: {
     es: {
       eyebrow: 'Salud',
-      headline: 'Tecnología que hace la salud más cercana y memorable.',
+      headline:
+        'Simuladores de laboratorio, avatares de IA y minijuegos en AR que acercan marcas de salud a pacientes y profesionales.',
       summary:
         'Simuladores de laboratorio, avatares de IA y experiencias gamificadas que acercan marcas de salud y farmacéuticas a pacientes y profesionales.',
       tags: ['Simuladores', 'AR Minijuegos', 'IA Avatar', 'Gemelos Digitales'],
@@ -82,10 +106,25 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Minijuegos en AR, ruletas y preguntas con IA convierten un punto de venta o evento en una experiencia memorable para pacientes y profesionales de salud.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Bayer',
+          slug: 'bayer',
+          quote:
+            'Este proyecto con BAYER demuestra cómo el FOOH puede convertir una campaña tradicional en contenido impactante, aumentando el alcance y la conexión con la audiencia.',
+        },
+        {
+          client: 'Solventum',
+          slug: 'solventum',
+          quote:
+            'Con Realidad Virtual ayudamos a Solventum a llevar la educación médica a otro nivel, permitiendo a especialistas entrenar y visualizar procedimientos quirúrgicos en un entorno seguro y controlado.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Health',
-      headline: 'Technology that makes healthcare more approachable and memorable.',
+      headline:
+        'Lab simulators, AI avatars, and AR mini-games that bring health brands closer to patients and professionals.',
       summary:
         'Lab simulators, AI avatars, and gamified experiences that bring health and pharma brands closer to patients and professionals.',
       tags: ['Simulators', 'AR Mini-games', 'AI Avatar', 'Digital Twins'],
@@ -101,12 +140,27 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'AR mini-games, wheel-of-fortune promos, and AI-driven quizzes turn a point of sale or event into a memorable experience for patients and health professionals.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Bayer',
+          slug: 'bayer',
+          quote:
+            'This project with Bayer shows how FOOH can turn a traditional campaign into impactful content, increasing reach and connection with the audience.',
+        },
+        {
+          client: 'Solventum',
+          slug: 'solventum',
+          quote:
+            'With Virtual Reality, we helped Solventum take medical education to the next level, letting specialists train and visualize surgical procedures in a safe, controlled environment.',
+        },
+      ],
     },
   },
   'consumo-masivo': {
     es: {
       eyebrow: 'Consumo Masivo',
-      headline: 'Empaques y productos que cobran vida en el punto de venta.',
+      headline:
+        'Empaques y productos que cobran vida en mundos 3D, minijuegos y ecosistemas promocionales con IA.',
       summary:
         'Mundos 3D de marca, minijuegos y ecosistemas promocionales con IA que convierten cada empaque en una experiencia interactiva.',
       tags: ['Mundos 3D', 'Minijuegos VR', 'IA Promocional', 'Pantallas Digitales'],
@@ -122,10 +176,19 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Ruletas, preguntas y minijuegos con IA aumentan tiempo de exposición y generan datos de consumidor en cada activación.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Ziggi',
+          slug: 'ziggi',
+          quote:
+            'Con Realidad Aumentada ayudamos a Ziggi a ofrecer una experiencia divertida e interactiva que impulsa el engagement y hace que la marca permanezca en la mente de los consumidores.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Consumer Goods',
-      headline: 'Packaging and products that come to life at the point of sale.',
+      headline:
+        'Packaging and products that come to life through 3D worlds, mini-games, and AI-driven promotional ecosystems.',
       summary:
         'Branded 3D worlds, mini-games, and AI-driven promotional ecosystems that turn every package into an interactive experience.',
       tags: ['3D Worlds', 'VR Mini-games', 'AI Promotions', 'Digital Screens'],
@@ -141,12 +204,21 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Wheel-of-fortune promos, quizzes, and AI mini-games increase exposure time and generate consumer data with every activation.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Ziggi',
+          slug: 'ziggi',
+          quote:
+            'With Augmented Reality, we helped Ziggi deliver a fun, interactive experience that drives engagement and keeps the brand top of mind for consumers.',
+        },
+      ],
     },
   },
   automotriz: {
     es: {
       eyebrow: 'Automotriz',
-      headline: 'Simuladores y realidad aumentada para vender la experiencia de manejo.',
+      headline:
+        'Simuladores en VR, AR y avatares de IA que permiten vivir la experiencia de manejo antes del test drive.',
       summary:
         'FOOH, simuladores VR y avatares de IA que permiten a marcas automotrices mostrar producto, tecnología y experiencia antes del test drive.',
       tags: ['FOOH', 'Simuladores VR', 'AR', 'IA Avatar'],
@@ -162,10 +234,19 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Un avatar de IA guía al usuario, resuelve dudas y conecta el interés generado con el equipo comercial.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Transequipos',
+          slug: 'transequipos',
+          quote:
+            'Este proyecto demuestra cómo la Realidad Aumentada puede acercar a los clientes a un vehículo antes de conducirlo, mejorando la experiencia y el proceso de decisión. Una experiencia de Realidad Virtual creada para Transequipos que convierte la demostración de equipos en una experiencia inmersiva, interactiva y memorable. Este proyecto demuestra cómo la Realidad Virtual puede elevar la experiencia del cliente, convirtiendo una demostración en un recorrido inmersivo que fortalece la percepción de la marca.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Automotive',
-      headline: 'Simulators and augmented reality that sell the driving experience.',
+      headline:
+        'VR simulators, AR, and AI avatars that let people experience driving before the test drive.',
       summary:
         'FOOH, VR simulators, and AI avatars that let automotive brands showcase product, technology, and experience before the test drive.',
       tags: ['FOOH', 'VR Simulators', 'AR', 'AI Avatar'],
@@ -181,12 +262,21 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'An AI avatar guides the user, answers questions, and connects generated interest with the sales team.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Transequipos',
+          slug: 'transequipos',
+          quote:
+            'This project shows how Augmented Reality can bring customers closer to a vehicle before driving it, improving the experience and the decision-making process. A Virtual Reality experience created for Transequipos that turns equipment demonstrations into an immersive, interactive, and memorable experience. This project shows how Virtual Reality can elevate the customer experience, turning a demonstration into an immersive journey that strengthens brand perception.',
+        },
+      ],
     },
   },
   'educacion-universidades': {
     es: {
       eyebrow: 'Educación',
-      headline: 'Laboratorios y campus que se exploran antes de vivirlos.',
+      headline:
+        'Laboratorios, campus y procesos técnicos que se exploran en AR y VR antes de vivirlos.',
       summary:
         'Simuladores de laboratorio, AR educativo y avatares de IA que acercan a estudiantes y familias a la experiencia real de estudiar en la institución.',
       tags: ['Simuladores', 'AR Educativo', 'IA Avatar', 'Ecosistema Gamificado'],
@@ -202,10 +292,19 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'AR, minijuegos y un avatar de IA acompañan a futuros estudiantes en preguntas frecuentes, recorridos y promociones de campus.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Universidad Francisco Marroquín',
+          slug: 'ufm',
+          quote:
+            'Diseñamos una experiencia de Realidad Virtual para la Universidad Francisco Marroquín que acerca la tecnología a la educación, creando experiencias que inspiran y generan mayor impacto. Creamos un juego personalizado diseñado para aumentar la participación de los usuarios y convertir una idea en una experiencia digital atractiva.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Education',
-      headline: 'Labs and campuses you can explore before living them.',
+      headline:
+        'Labs, campuses, and technical processes you can explore in AR and VR before living them.',
       summary:
         'Lab simulators, educational AR, and AI avatars that bring students and families closer to the real experience of studying at the institution.',
       tags: ['Simulators', 'Educational AR', 'AI Avatar', 'Gamified Ecosystem'],
@@ -221,12 +320,21 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'AR, mini-games, and an AI avatar support prospective students with FAQs, campus tours, and promotions.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Universidad Francisco Marroquín',
+          slug: 'ufm',
+          quote:
+            'We designed a Virtual Reality experience for Universidad Francisco Marroquín that brings technology closer to education, creating experiences that inspire and drive greater impact. We created a custom game designed to boost user participation and turn an idea into an engaging digital experience.',
+        },
+      ],
     },
   },
   'moda-lujo-ropa': {
     es: {
       eyebrow: 'Moda y Lujo',
-      headline: 'Un probador digital para cada colección.',
+      headline:
+        'Hyper Mirror, AR de promociones y experiencias en VR que convierten cada colección en un mundo de marca.',
       summary:
         'Hyper Mirror, AR de promociones y experiencias en VR que convierten una tienda o campaña de moda en un mundo que une marca y comunidad.',
       tags: ['Hyper Mirror', 'AR Try-On', 'VR Games', 'Pantallas Digitales'],
@@ -242,10 +350,25 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Juegos en VR, pantallas interactivas y promociones con IA construyen un espacio de marca donde la comunidad quiere volver.',
         },
       ],
+      clientStories: [
+        {
+          client: "Kern's",
+          slug: 'kerns',
+          quote:
+            "Desarrollamos un filtro AR para Kern's que invita a los usuarios a interactuar con la marca de una forma innovadora, generando mayor engagement y recordación.",
+        },
+        {
+          client: 'Tommy Hilfiger',
+          slug: 'tommy-hilfiger',
+          quote:
+            'Ayudamos a Tommy Hilfiger a ampliar el alcance de su campaña con una experiencia de Realidad Aumentada diseñada para generar interacción y contenido orgánico.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Fashion & Luxury',
-      headline: 'A digital fitting room for every collection.',
+      headline:
+        'Hyper Mirror, promotional AR, and VR experiences that turn every collection into a branded world.',
       summary:
         'Hyper Mirror, promotional AR, and VR experiences that turn a store or fashion campaign into a world that connects brand and community.',
       tags: ['Hyper Mirror', 'AR Try-On', 'VR Games', 'Digital Screens'],
@@ -261,12 +384,27 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'VR games, interactive screens, and AI-driven promotions build a branded space the community wants to return to.',
         },
       ],
+      clientStories: [
+        {
+          client: "Kern's",
+          slug: 'kerns',
+          quote:
+            "We developed an AR filter for Kern's that invites users to interact with the brand in an innovative way, driving greater engagement and recall.",
+        },
+        {
+          client: 'Tommy Hilfiger',
+          slug: 'tommy-hilfiger',
+          quote:
+            'We helped Tommy Hilfiger extend the reach of its campaign with an Augmented Reality experience designed to drive interaction and organic content.',
+        },
+      ],
     },
   },
   'turismo-realestate-ciudad': {
     es: {
       eyebrow: 'Turismo y Ciudad',
-      headline: 'Recorre un destino, un proyecto o una ciudad antes de visitarla.',
+      headline:
+        'Gemelos digitales, recorridos 360° y mapas interactivos para explorar destinos, proyectos y ciudades a distancia.',
       summary:
         'Gemelos digitales, recorridos 360° y mapas interactivos con IA que permiten explorar destinos turísticos, desarrollos inmobiliarios y espacios urbanos a distancia.',
       tags: ['Gemelos Digitales', 'Recorridos 360°', 'Mapa Interactivo', 'IA Avatar'],
@@ -282,10 +420,25 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'El mapa interactivo y el avatar de IA guían a la audiencia hacia la información que busca, en tiempo real y en cualquier idioma.',
         },
       ],
+      clientStories: [
+        {
+          client: "Wendy's",
+          slug: 'wendys',
+          quote:
+            "Diseñamos una experiencia AR para Wendy's que impulsa la interacción con la marca, fortalece el posicionamiento y genera mayor alcance en redes sociales.",
+        },
+        {
+          client: 'Pepsi',
+          slug: 'pepsi',
+          quote:
+            'Con Realidad Aumentada ayudamos a Pepsi a convertir un concierto en una experiencia inmersiva que impulsó la interacción, el entretenimiento y el alcance orgánico en redes sociales.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Tourism & City',
-      headline: 'Explore a destination, a project, or a city before visiting it.',
+      headline:
+        'Digital twins, 360° tours, and interactive maps to explore destinations, projects, and cities remotely.',
       summary:
         'Digital twins, 360° tours, and AI-driven interactive maps that let people explore tourist destinations, real estate developments, and urban spaces remotely.',
       tags: ['Digital Twins', '360° Tours', 'Interactive Map', 'AI Avatar'],
@@ -301,12 +454,27 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'The interactive map and the AI avatar guide the audience to the information they need, in real time and in any language.',
         },
       ],
+      clientStories: [
+        {
+          client: "Wendy's",
+          slug: 'wendys',
+          quote:
+            "We designed an AR experience for Wendy's that drives brand interaction, strengthens positioning, and generates greater reach on social media.",
+        },
+        {
+          client: 'Pepsi',
+          slug: 'pepsi',
+          quote:
+            'With Augmented Reality, we helped Pepsi turn a concert into an immersive experience that boosted interaction, entertainment, and organic reach on social media.',
+        },
+      ],
     },
   },
   industrial: {
     es: {
       eyebrow: 'Industrial',
-      headline: 'Simuladores y gemelos digitales para procesos complejos.',
+      headline:
+        'Hyper View, Hyper Build y simuladores con IA para visualizar procesos industriales antes de construirlos.',
       summary:
         'Hyper View, Hyper Build y simuladores con IA que permiten visualizar maquinaria, plantas y procesos industriales antes de construirlos.',
       tags: ['Simuladores Industriales', 'Hyper View', 'Hyper Build', 'Gemelos Digitales'],
@@ -325,7 +493,8 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
     },
     en: {
       eyebrow: 'Industrial',
-      headline: 'Simulators and digital twins for complex processes.',
+      headline:
+        'Hyper View, Hyper Build, and AI simulators to visualize industrial processes before building them.',
       summary:
         'Hyper View, Hyper Build, and AI-driven simulators that let you visualize machinery, plants, and industrial processes before building them.',
       tags: ['Industrial Simulators', 'Hyper View', 'Hyper Build', 'Digital Twins'],

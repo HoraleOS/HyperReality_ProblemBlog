@@ -68,6 +68,12 @@ function findMedia(relDir: string) {
 }
 
 const kindFolder = kind === 'product' ? 'products' : 'portfolio';
+
+const heroMedia =
+  kind === 'portfolio' ? findMedia(`media/${kindFolder}/${slug}/showcase`) : undefined;
+const resolvedVideo = heroMedia?.video ?? video;
+const resolvedPoster = heroMedia?.image ?? poster;
+
 const clientStoriesWithMedia = clientStories.map((story) => {
   const base = `media/${kindFolder}/${slug}/${story.slug}`;
   const showcase = findMedia(`${base}/showcase`);
@@ -149,9 +155,15 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     <div data-detail-media-wrap data-follow-media data-reveal-right>
       <div data-detail-video-frame aria-label={labels.video}>
         {
-          video ? (
-            <video controls poster={poster} playsinline preload="metadata" data-detail-video>
-              <source src={video} type="video/mp4" />
+          resolvedVideo ? (
+            <video
+              controls
+              poster={resolvedPoster}
+              playsinline
+              preload="metadata"
+              data-detail-video
+            >
+              <source src={resolvedVideo} type="video/mp4" />
               <track kind="captions" />
             </video>
           ) : (
@@ -547,11 +559,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     display: grid;
     gap: clamp(2.2rem, 8vw, 4rem);
     padding: clamp(4.5rem, 14vw, 8rem) clamp(1.25rem, 6vw, 4rem) clamp(5rem, 16vw, 9rem);
-    background: radial-gradient(
-      circle at 50% 36%,
-      color-mix(in srgb, var(--detail-accent) 12%, transparent),
-      transparent 34rem
-    );
   }
 
   [data-detail-magnetic-grid] {
