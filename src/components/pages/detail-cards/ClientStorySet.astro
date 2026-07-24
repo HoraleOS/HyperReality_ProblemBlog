@@ -38,12 +38,17 @@ const showcaseTilt = mirrored ? '-4deg' : '4deg';
 const imageTilt = mirrored ? '6deg' : '-6deg';
 ---
 
-<div data-detail-magnetic-grid data-client-story-set data-mirrored={mirrored ? '' : undefined}>
+<div
+  data-detail-magnetic-grid
+  data-client-story-set
+  data-mirrored={mirrored ? '' : undefined}
+  data-showcase-kind={showcaseVideo ? 'video' : showcasePoster ? 'image' : 'fallback'}
+>
   <figure
     data-detail-magnetic-card
     data-card-position="right"
     data-card-variant="summary"
-    style={`--card-tilt:${textTilt};--card-shift:-16%;`}
+    style={`--card-tilt:${textTilt};--card-shift:-15%;`}
     data-reveal={mirrored ? 'left' : 'right'}
   >
     <div data-detail-magnet-inner data-follow-media>
