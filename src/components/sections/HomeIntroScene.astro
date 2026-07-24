@@ -3,6 +3,7 @@ import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
 import StatueScene from '@features/three/StatueScene';
+import { STATUE_MEDIA_QUERY } from '@features/three/config';
 import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -78,7 +79,7 @@ const t = useTranslations(locale);
           role="img"
           aria-label={t.about.imageAlt}
         >
-          <StatueScene client:load />
+          <StatueScene client:media={STATUE_MEDIA_QUERY} />
         </div>
       </div>
 

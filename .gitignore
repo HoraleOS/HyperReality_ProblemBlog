@@ -28,6 +28,7 @@ debug.log
 
 # jetbrains setting folder
 .idea/
+.claude/
 
 # crudos de video (fuente sin optimizar)
 public/videos/raw/

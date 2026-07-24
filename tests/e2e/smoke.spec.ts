@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { MODEL_URL } from '../../src/features/three/config';
 import { gotoReady, isIgnorableConsoleError } from './helpers';
 
 test.describe('smoke', () => {
@@ -55,4 +56,31 @@ test.describe('smoke', () => {
       timeout: 6_000,
     });
   });
+});
+
+test('la estatua GLB llega íntegra y renderiza cuando WebGL 2 está disponible', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'la estatua solo se carga en desktop');
+
+  const modelResponse = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === MODEL_URL,
+  );
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const response = await modelResponse;
+  expect(response.status()).toBe(200);
+  expect(Number(response.headers()['content-length'])).toBe(2_372_356);
+  expect((await response.body()).subarray(0, 4).toString()).toBe('glTF');
+
+  const webGL2Available = await page.evaluate(() =>
+    Boolean(document.createElement('canvas').getContext('webgl2')),
+  );
+  await page.waitForFunction(() => document.documentElement.dataset.statueReady === 'true');
+
+  const status = await page.evaluate(() => document.documentElement.dataset.statueStatus);
+  expect(status).toBe(webGL2Available ? 'ready' : 'skipped');
+  if (webGL2Available) {
+    await expect(page.locator('[data-statue-figure] canvas')).toBeVisible();
+  }
 });
