@@ -156,6 +156,11 @@ export interface StaggeredMenuProps {
   panelExtras?: React.ReactNode;
   openLabel?: string;
   closeLabel?: string;
+  navAriaLabel?: string;
+  logoAriaLabel?: string;
+  openMenuAriaLabel?: string;
+  closeMenuAriaLabel?: string;
+  panelAriaLabel?: string;
   onMenuOpen?: () => void;
   onMenuClose?: () => void;
 }
@@ -181,6 +186,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   panelExtras,
   openLabel = 'Menu',
   closeLabel = 'Close',
+  navAriaLabel = 'Main navigation',
+  logoAriaLabel = 'Home',
+  openMenuAriaLabel = 'Open menu',
+  closeMenuAriaLabel = 'Close menu',
+  panelAriaLabel = 'Navigation menu',
   onMenuOpen,
   onMenuClose,
 }) => {
@@ -613,8 +623,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         ))}
       </div>
 
-      <header className="staggered-menu-header" aria-label="Navegación principal">
-        <a href="/" className="sm-logo" aria-label="HyperReality — Inicio">
+      <header className="staggered-menu-header" aria-label={navAriaLabel}>
+        <a href="/" className="sm-logo" aria-label={logoAriaLabel}>
           {logoUrl && (
             <img
               src={logoUrl}
@@ -633,7 +643,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           <button
             ref={toggleBtnRef}
             className="sm-toggle"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={open ? closeMenuAriaLabel : openMenuAriaLabel}
             aria-expanded={open}
             aria-controls="staggered-menu-panel"
             onClick={toggleMenu}
@@ -661,7 +671,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         ref={panelRef}
         className="staggered-menu-panel"
         aria-hidden={!open}
-        aria-label="Menú de navegación"
+        aria-label={panelAriaLabel}
       >
         <div className="sm-panel-inner">
           {panelTopExtras && <div className="sm-panel-top-extras">{panelTopExtras}</div>}

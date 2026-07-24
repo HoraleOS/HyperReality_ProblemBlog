@@ -190,6 +190,7 @@ export const en: TranslationSchema = {
     phoneLabel: 'Phone',
     tagline: 'We amplify the interactions between consumers and brands.',
     rights: 'All rights reserved.',
+    socialsAriaLabel: 'Social links',
   },
   highlights: {
     titleLead: 'Our',

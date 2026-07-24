@@ -129,6 +129,7 @@ export interface TranslationSchema {
     phoneLabel: string;
     tagline: string;
     rights: string;
+    socialsAriaLabel: string;
   };
   highlights: {
     titleLead: string;

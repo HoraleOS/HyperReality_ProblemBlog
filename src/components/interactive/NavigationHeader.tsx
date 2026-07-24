@@ -88,6 +88,26 @@ interface NavigationHeaderProps {
 
 export default function NavigationHeader({ logoUrl, items, locale }: NavigationHeaderProps) {
   const [isDark, setIsDark] = useState(true);
+  const isEN = locale === 'en';
+  const menuLabels = isEN
+    ? {
+        navAriaLabel: 'Main navigation',
+        logoAriaLabel: 'HyperReality — Home',
+        openMenuAriaLabel: 'Open menu',
+        closeMenuAriaLabel: 'Close menu',
+        panelAriaLabel: 'Navigation menu',
+        openLabel: 'Menu',
+        closeLabel: 'Close',
+      }
+    : {
+        navAriaLabel: 'Navegación principal',
+        logoAriaLabel: 'HyperReality — Inicio',
+        openMenuAriaLabel: 'Abrir menú',
+        closeMenuAriaLabel: 'Cerrar menú',
+        panelAriaLabel: 'Menú de navegación',
+        openLabel: 'Menú',
+        closeLabel: 'Cerrar',
+      };
 
   useIsomorphicLayoutEffect(() => {
     const stored = localStorage.getItem('hr-theme');
@@ -115,7 +135,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
     </div>
   );
 
-  const socialAria = locale === 'en' ? 'Social media' : 'Redes sociales';
+  const socialAria = isEN ? 'Social media' : 'Redes sociales';
 
   const renderPanelExtras = () => (
     <div className="sm-panel-extras-inner">
@@ -159,8 +179,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
       rightExtras={renderControls()}
       panelTopExtras={renderControls()}
       panelExtras={renderPanelExtras()}
-      openLabel="Menu"
-      closeLabel="Close"
+      {...menuLabels}
     />
   );
 }

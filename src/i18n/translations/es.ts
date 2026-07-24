@@ -58,32 +58,32 @@ export const es: TranslationSchema = {
     label: 'Productos',
     title1: 'NUESTRAS',
     title2: 'SOLUCIONES.',
-    dragHint: 'Arrastra o clic',
-    seeMore: 'Ver mas',
+    dragHint: 'Arrastra o haz clic',
+    seeMore: 'Ver más',
   },
   process: {
     label: 'Roadmap',
     title1: 'LA NUEVA FORMA',
     title2: 'DE TRABAJAR CON NUESTROS CLIENTES',
     intro:
-      'Un proceso colaborativo, agil y transparente para crear productos digitales, experiencias inmersivas y soluciones de IA que generan impacto real.',
-    insight: 'Enfoque centrado en resultados, tecnologia de vanguardia y comunicacion constante.',
+      'Un proceso colaborativo, ágil y transparente para crear productos digitales, experiencias inmersivas y soluciones de IA que generan impacto real.',
+    insight: 'Enfoque centrado en resultados, tecnología de vanguardia y comunicación constante.',
     steps: [
       {
         number: '01',
         title: 'Descubrimiento',
         description:
-          'Entendemos tu negocio, objetivos y audiencia para definir el camino estrategico.',
+          'Entendemos tu negocio, objetivos y audiencia para definir el camino estratégico.',
       },
       {
         number: '02',
-        title: 'Estrategia & Planificacion',
+        title: 'Estrategia & Planificación',
         description:
-          'Disenamos la arquitectura del producto, priorizamos funcionalidades y establecemos el roadmap.',
+          'Diseñamos la arquitectura del producto, priorizamos funcionalidades y establecemos el roadmap.',
       },
       {
         number: '03',
-        title: 'Diseno & Experiencia',
+        title: 'Diseño & Experiencia',
         description:
           'Creamos experiencias memorables con UI/UX intuitivo y prototipos interactivos.',
       },
@@ -91,34 +91,34 @@ export const es: TranslationSchema = {
         number: '04',
         title: 'Desarrollo',
         description:
-          'Desarrollamos soluciones escalables en web, AR, VR e IA con las mejores tecnologias.',
+          'Desarrollamos soluciones escalables en web, AR, VR e IA con las mejores tecnologías.',
       },
       {
         number: '05',
-        title: 'Pruebas & Validacion',
+        title: 'Pruebas & Validación',
         description:
           'Probamos, iteramos y optimizamos para asegurar calidad, rendimiento y usabilidad.',
       },
       {
         number: '06',
         title: 'Despliegue',
-        description: 'Lanzamos el producto al mundo con integracion, monitoreo y seguridad.',
+        description: 'Lanzamos el producto al mundo con integración, monitoreo y seguridad.',
       },
       {
         number: '07',
-        title: 'Crecimiento & Optimizacion',
+        title: 'Crecimiento & Optimización',
         description:
-          'Analizamos datos, medimos resultados y mejoramos continuamente para escalar tu exito.',
+          'Analizamos datos, medimos resultados y mejoramos continuamente para escalar tu éxito.',
       },
       {
         number: '08',
-        title: 'Relacion a Largo Plazo',
+        title: 'Relación a Largo Plazo',
         description:
-          'Somos tu aliado tecnologico para innovar, evolucionar y alcanzar nuevas metas juntos.',
+          'Somos tu aliado tecnológico para innovar, evolucionar y alcanzar nuevas metas juntos.',
       },
     ],
     techCard: {
-      title1: 'Tecnologia que impulsa experiencias',
+      title1: 'Tecnología que impulsa experiencias',
       title2: 'que conectan',
       items: [
         'Desarrollo Web',
@@ -126,7 +126,7 @@ export const es: TranslationSchema = {
         'Inteligencia Artificial',
         'Soluciones Interactivas',
       ],
-      footer: 'Ideamos, Disenamos, Desarrollamos y',
+      footer: 'Ideamos, Diseñamos, Desarrollamos y',
       link: 'Conectamos.',
     },
   },
@@ -143,9 +143,9 @@ export const es: TranslationSchema = {
   },
   contact: {
     label: 'Contacto',
-    formTitle: 'Listo para crear XR?',
+    formTitle: '¿Listo para crear XR?',
     title: 'Hablemos',
-    subtitle: 'Construyamos tu proximo proyecto XR con Hyper.',
+    subtitle: 'Construyamos tu próximo proyecto XR con Hyper.',
     fields: {
       name: {
         label: 'Nombre*',
@@ -155,10 +155,10 @@ export const es: TranslationSchema = {
       email: {
         label: 'E-mail*',
         placeholder: 'Correo de trabajo',
-        error: 'Ingresa un correo valido.',
+        error: 'Ingresa un correo válido.',
       },
       source: {
-        label: 'Como supiste de nosotros?*',
+        label: '¿Cómo supiste de nosotros?*',
         placeholder: 'Ej. Referido, LinkedIn, ChatGPT...',
         error: 'Cuéntanos como llegaste a Hyper.',
       },
@@ -175,7 +175,7 @@ export const es: TranslationSchema = {
     benefits: [
       'Entrega end-to-end',
       'Velocidad startup',
-      'Relacion a largo plazo',
+      'Relación a largo plazo',
       'Propiedad total del IP',
       'Equipo world-class',
       'Nivel enterprise',
@@ -183,18 +183,19 @@ export const es: TranslationSchema = {
   },
   footer: {
     headline: ['Ready for', 'Hyperreality?'],
-    cta: 'Contactanos',
+    cta: 'Contáctanos',
     home: 'Inicio',
     officesLabel: 'Oficinas',
     emailLabel: 'Correo',
-    phoneLabel: 'Telefono',
+    phoneLabel: 'Teléfono',
     tagline: 'Amplificamos las interacciones entre consumidores y marcas.',
-    rights: 'All rights reserved.',
+    rights: 'Todos los derechos reservados.',
+    socialsAriaLabel: 'Redes sociales',
   },
   highlights: {
     titleLead: 'Nuestras',
     titleAccent: 'Industrias',
-    seeMore: 'Ver mas',
+    seeMore: 'Ver más',
     items: {
       'agencias-marketing':
         'Ponemos FOOH, AR, VR e IA al servicio de cualquier campaña que tu agencia necesite crear para sus clientes.',
