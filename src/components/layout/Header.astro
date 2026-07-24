@@ -6,7 +6,8 @@ import NavigationHeader from '../interactive/NavigationHeader';
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const homePath = locale === 'en' ? '/en/' : '/';
-const isHome = Astro.url.pathname === homePath;
+const normalizePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+const isHome = normalizePath(Astro.url.pathname) === normalizePath(homePath);
 const sectionHref = (id: string) => (isHome ? `#${id}` : `${homePath}#${id}`);
 
 const items = [
@@ -19,6 +20,11 @@ const items = [
   },
   { label: t.navigation.portfolio, ariaLabel: t.navigation.portfolio, link: sectionHref('casos') },
   { label: t.navigation.process, ariaLabel: t.navigation.process, link: sectionHref('proceso') },
+  {
+    label: t.navigation.clients,
+    ariaLabel: t.navigation.clients,
+    link: sectionHref('clientes'),
+  },
   { label: t.navigation.contact, ariaLabel: t.navigation.contact, link: sectionHref('contacto') },
   { label: t.navigation.blog, ariaLabel: t.navigation.blog, link: sectionHref('blog') },
 ];

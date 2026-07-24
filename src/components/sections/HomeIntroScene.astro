@@ -2,8 +2,8 @@
 import Hero from './Hero.astro';
 import About from './About.astro';
 import HeroSocialLinks from './HeroSocialLinks.astro';
-import ScrollHint from '../ui/ScrollHint.astro';
 import StatueScene from '@features/three/StatueScene';
+import PreloadWelcome from '../ui/PreloadWelcome';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -26,14 +26,30 @@ const t = useTranslations(locale);
       padding-top: 0.5rem;
       padding-bottom: 0.25rem;
     }
+  }
 
-    [data-mobile-scroll-hint] {
-      bottom: 0.35rem;
+  @media (max-width: 1279px) {
+    [data-mobile-welcome-section] {
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease,
+        visibility 0s linear 0.22s;
+    }
+
+    [data-mobile-welcome-section][data-dismissed] {
+      height: 0;
+      min-height: 0 !important;
+      padding: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-1.25rem);
+      visibility: hidden;
+      pointer-events: none;
     }
   }
 </style>
 
-<section id="hero-section" class="relative bg-background" aria-label={t.hero.label}>
+<section id="hero-section" class="relative z-0 bg-transparent" aria-label={t.hero.label}>
   <span
     id="nosotros"
     class="pointer-events-none absolute left-0 top-[63%] h-px w-px"
@@ -43,7 +59,7 @@ const t = useTranslations(locale);
     aria-hidden="true"></span>
 
   <div data-intro-track class="relative hidden min-h-[220vh] xl:block">
-    <div class="sticky top-0 h-screen overflow-hidden bg-background">
+    <div class="sticky top-0 h-screen overflow-hidden bg-transparent">
       <div
         data-statue-group
         class="absolute inset-x-0 bottom-0 z-10 flex h-full w-full items-end justify-center will-change-transform"
@@ -71,35 +87,56 @@ const t = useTranslations(locale);
       <About variant="desktop" />
 
       <div
-        class="pointer-events-none absolute left-1/2 top-[56%] z-30 origin-center -translate-x-1/2 -translate-y-1/2 scale-[1.32]"
+        data-preload-welcome
+        class="pointer-events-none absolute left-1/2 top-[52%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
-        <ScrollHint />
+        <div
+          class="rounded-full bg-primary px-[clamp(1.1rem,2.3vw,2.2rem)] py-[clamp(0.65rem,1.2vw,1.15rem)] shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
+        >
+          <PreloadWelcome
+            client:load
+            line1={t.hero.readyLine1}
+            line2={t.hero.readyLine2}
+            fontSize="clamp(1.35rem,2.15vw,2.6rem)"
+          />
+        </div>
       </div>
     </div>
   </div>
 
   <div data-intro-mobile class="xl:hidden">
-    <div data-mobile-hero-track class="relative min-h-[190vh]" aria-label={t.hero.label}>
+    <section
+      data-mobile-welcome-section
+      class="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 pb-32 pt-20 landscape:min-h-[20rem] landscape:pb-20"
+    >
+      <div data-preload-welcome class="pointer-events-none">
+        <div
+          class="rounded-full bg-primary px-[clamp(1.25rem,6vw,2rem)] py-[clamp(0.85rem,3.5vw,1.25rem)] shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
+        >
+          <PreloadWelcome
+            client:load
+            line1={t.hero.readyLine1}
+            line2={t.hero.readyLine2}
+            fontSize="clamp(1.9rem,8vw,3.1rem)"
+          />
+        </div>
+      </div>
+    </section>
+
+    <div data-mobile-hero-track class="relative min-h-[125svh]" aria-label={t.hero.label}>
       <div
         data-mobile-hero-sticky
-        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden bg-transparent px-4 pt-16 landscape:pt-14"
       >
         <div class="w-full">
           <Hero variant="mobile" />
-        </div>
-
-        <div
-          data-mobile-scroll-hint
-          class="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 landscape:bottom-3"
-        >
-          <ScrollHint />
         </div>
       </div>
     </div>
 
     <div data-mobile-about-track class="relative min-h-[185vh]" aria-label={t.about.label}>
       <div
-        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-background px-4 pt-16 landscape:pt-14"
+        class="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-transparent px-4 pt-16 landscape:pt-14"
       >
         <div class="w-full">
           <About variant="mobile" />
@@ -453,12 +490,12 @@ const t = useTranslations(locale);
       gsap.set(statueController, STATUE_KEYFRAMES[0]);
       gsap.set(statueGroup, GROUP_KEYFRAMES[0]);
 
-      const scrollHint = track.querySelector<HTMLElement>('[data-scroll-hint]');
+      const desktopWelcome = track.querySelector<HTMLElement>('[data-preload-welcome]');
 
       const timeline = gsap.timeline({ defaults: { ease: 'none' } });
 
-      if (scrollHint)
-        timeline.to(scrollHint, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
+      if (desktopWelcome)
+        timeline.to(desktopWelcome, { opacity: 0, duration: 0.035, ease: 'power2.out' }, 0);
 
       gsap.set(statueFigure, { opacity: 1, scale: 1 });
 
@@ -542,6 +579,23 @@ const t = useTranslations(locale);
 
   const isMobileViewport = () => window.matchMedia('(max-width: 1279px)').matches;
 
+  function initMobileWelcomeTransition() {
+    const welcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
+    if (!welcome || !isMobileViewport()) return;
+
+    const dismissWelcome = () => {
+      if (window.scrollY <= 8 || welcome.dataset.dismissed === 'true') return;
+      welcome.dataset.dismissed = 'true';
+      document.documentElement.dataset.mobileWelcomeDismissed = 'true';
+      window.dispatchEvent(new CustomEvent('hr:mobile-welcome-dismissed'));
+      window.removeEventListener('scroll', dismissWelcome);
+      ScrollTrigger.refresh();
+    };
+
+    window.addEventListener('scroll', dismissWelcome, { passive: true });
+    dismissWelcome();
+  }
+
   function prepareMobileScene() {
     if (prefersReducedMotion() || !isMobileViewport()) return;
 
@@ -568,14 +622,11 @@ const t = useTranslations(locale);
     if (!mobile) return;
 
     const ctx = gsap.context(() => {
-      const heroTrack = mobile.querySelector<HTMLElement>('[data-mobile-hero-track]');
       const heroPanel = mobile.querySelector<HTMLElement>('[data-hero-panel]');
       const heroLines = heroPanel
         ? Array.from(heroPanel.querySelectorAll<HTMLElement>('[data-hero-line]'))
         : [];
       const heroCta = heroPanel?.querySelector<HTMLElement>('[data-hero-cta]');
-
-      const mobileHint = mobile.querySelector<HTMLElement>('[data-mobile-scroll-hint]');
 
       const introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       if (heroLines.length)
@@ -587,17 +638,6 @@ const t = useTranslations(locale);
         );
       if (heroCta)
         introTl.fromTo(heroCta, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25);
-
-      if (heroTrack && mobileHint) {
-        ScrollTrigger.create({
-          animation: gsap.to(mobileHint, { opacity: 0, ease: 'none' }),
-          trigger: heroTrack,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1,
-          invalidateOnRefresh: true,
-        });
-      }
 
       const aboutTrack = mobile.querySelector<HTMLElement>('[data-mobile-about-track]');
       const aboutPanel = mobile.querySelector<HTMLElement>('[data-about-panel]');
@@ -667,6 +707,7 @@ const t = useTranslations(locale);
 
   prepareIntroScene();
   prepareMobileScene();
+  initMobileWelcomeTransition();
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
   window.addEventListener('orientationchange', () =>

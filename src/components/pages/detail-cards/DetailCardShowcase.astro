@@ -1,0 +1,40 @@
+---
+interface Props {
+  name: string;
+  tags: string[];
+  poster?: string;
+  video?: string;
+}
+
+const { name, tags, poster, video } = Astro.props;
+---
+
+<div data-detail-mock-showcase>
+  <h3>{name}</h3>
+  <ul>
+    {tags.slice(0, 4).map((tag) => <li>{tag}</li>)}
+  </ul>
+  <div data-detail-mock-media>
+    {
+      video ? (
+        <video
+          src={video}
+          poster={poster}
+          controls
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="none"
+          data-detail-video
+        />
+      ) : poster ? (
+        <img src={poster} alt="" loading="lazy" />
+      ) : (
+        <div data-detail-device-fill aria-hidden="true">
+          <span>{name}</span>
+        </div>
+      )
+    }
+  </div>
+</div>

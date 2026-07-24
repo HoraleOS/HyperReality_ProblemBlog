@@ -1,0 +1,35 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  poster?: string;
+  video?: string;
+}
+
+const { label, name, poster, video } = Astro.props;
+---
+
+<div data-detail-mock-image>
+  {
+    video ? (
+      <video
+        src={video}
+        poster={poster}
+        controls
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-detail-video
+      />
+    ) : poster ? (
+      <img src={poster} alt="" loading="lazy" />
+    ) : (
+      <div data-detail-device-fill aria-hidden="true">
+        <span>{name}</span>
+      </div>
+    )
+  }
+</div>
+<figcaption>{label}</figcaption>

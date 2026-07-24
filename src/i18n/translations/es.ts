@@ -13,8 +13,9 @@ export const es: TranslationSchema = {
     about: 'Nosotros',
     problem: 'El Problema',
     products: 'Productos',
-    portfolio: 'Portfolio',
+    portfolio: 'Industrias',
     process: 'Proceso',
+    clients: 'Clientes',
     blog: 'Blog',
     contact: 'Contacto',
   },
@@ -29,6 +30,8 @@ export const es: TranslationSchema = {
     subtitle: 'Creamos experiencias inmersivas que conectan, sorprenden y generan impacto.',
     cta: 'VER EXPERIENCIAS',
     scrollHint: 'DESLIZA PARA EXPLORAR',
+    readyLine1: 'READY FOR',
+    readyLine2: 'HYPERREALITY?',
   },
   about: {
     label: 'Nosotros',
@@ -55,32 +58,32 @@ export const es: TranslationSchema = {
     label: 'Productos',
     title1: 'NUESTRAS',
     title2: 'SOLUCIONES.',
-    dragHint: 'Arrastra o clic',
-    seeMore: 'Ver mas',
+    dragHint: 'Arrastra o haz clic',
+    seeMore: 'Ver más',
   },
   process: {
     label: 'Roadmap',
     title1: 'LA NUEVA FORMA',
     title2: 'DE TRABAJAR CON NUESTROS CLIENTES',
     intro:
-      'Un proceso colaborativo, agil y transparente para crear productos digitales, experiencias inmersivas y soluciones de IA que generan impacto real.',
-    insight: 'Enfoque centrado en resultados, tecnologia de vanguardia y comunicacion constante.',
+      'Un proceso colaborativo, ágil y transparente para crear productos digitales, experiencias inmersivas y soluciones de IA que generan impacto real.',
+    insight: 'Enfoque centrado en resultados, tecnología de vanguardia y comunicación constante.',
     steps: [
       {
         number: '01',
         title: 'Descubrimiento',
         description:
-          'Entendemos tu negocio, objetivos y audiencia para definir el camino estrategico.',
+          'Entendemos tu negocio, objetivos y audiencia para definir el camino estratégico.',
       },
       {
         number: '02',
-        title: 'Estrategia & Planificacion',
+        title: 'Estrategia & Planificación',
         description:
-          'Disenamos la arquitectura del producto, priorizamos funcionalidades y establecemos el roadmap.',
+          'Diseñamos la arquitectura del producto, priorizamos funcionalidades y establecemos el roadmap.',
       },
       {
         number: '03',
-        title: 'Diseno & Experiencia',
+        title: 'Diseño & Experiencia',
         description:
           'Creamos experiencias memorables con UI/UX intuitivo y prototipos interactivos.',
       },
@@ -88,34 +91,34 @@ export const es: TranslationSchema = {
         number: '04',
         title: 'Desarrollo',
         description:
-          'Desarrollamos soluciones escalables en web, AR, VR e IA con las mejores tecnologias.',
+          'Desarrollamos soluciones escalables en web, AR, VR e IA con las mejores tecnologías.',
       },
       {
         number: '05',
-        title: 'Pruebas & Validacion',
+        title: 'Pruebas & Validación',
         description:
           'Probamos, iteramos y optimizamos para asegurar calidad, rendimiento y usabilidad.',
       },
       {
         number: '06',
         title: 'Despliegue',
-        description: 'Lanzamos el producto al mundo con integracion, monitoreo y seguridad.',
+        description: 'Lanzamos el producto al mundo con integración, monitoreo y seguridad.',
       },
       {
         number: '07',
-        title: 'Crecimiento & Optimizacion',
+        title: 'Crecimiento & Optimización',
         description:
-          'Analizamos datos, medimos resultados y mejoramos continuamente para escalar tu exito.',
+          'Analizamos datos, medimos resultados y mejoramos continuamente para escalar tu éxito.',
       },
       {
         number: '08',
-        title: 'Relacion a Largo Plazo',
+        title: 'Relación a Largo Plazo',
         description:
-          'Somos tu aliado tecnologico para innovar, evolucionar y alcanzar nuevas metas juntos.',
+          'Somos tu aliado tecnológico para innovar, evolucionar y alcanzar nuevas metas juntos.',
       },
     ],
     techCard: {
-      title1: 'Tecnologia que impulsa experiencias',
+      title1: 'Tecnología que impulsa experiencias',
       title2: 'que conectan',
       items: [
         'Desarrollo Web',
@@ -123,7 +126,7 @@ export const es: TranslationSchema = {
         'Inteligencia Artificial',
         'Soluciones Interactivas',
       ],
-      footer: 'Ideamos, Disenamos, Desarrollamos y',
+      footer: 'Ideamos, Diseñamos, Desarrollamos y',
       link: 'Conectamos.',
     },
   },
@@ -132,14 +135,17 @@ export const es: TranslationSchema = {
     title1: 'DESDE EL',
     title2: 'BLOG',
     readMore: 'Leer artículo',
+    openInNewTab: 'abre en una nueva pestaña',
+    tagsLabel: 'Etiquetas',
+    tagContent3d: 'Contenido 3D',
     empty: 'Pronto publicaremos nuevas novedades.',
     viewAll: 'Leer más blogs',
   },
   contact: {
     label: 'Contacto',
-    formTitle: 'Listo para crear XR?',
+    formTitle: '¿Listo para crear XR?',
     title: 'Hablemos',
-    subtitle: 'Construyamos tu proximo proyecto XR con Hyper.',
+    subtitle: 'Construyamos tu próximo proyecto XR con Hyper.',
     fields: {
       name: {
         label: 'Nombre*',
@@ -149,10 +155,10 @@ export const es: TranslationSchema = {
       email: {
         label: 'E-mail*',
         placeholder: 'Correo de trabajo',
-        error: 'Ingresa un correo valido.',
+        error: 'Ingresa un correo válido.',
       },
       source: {
-        label: 'Como supiste de nosotros?*',
+        label: '¿Cómo supiste de nosotros?*',
         placeholder: 'Ej. Referido, LinkedIn, ChatGPT...',
         error: 'Cuéntanos como llegaste a Hyper.',
       },
@@ -169,42 +175,50 @@ export const es: TranslationSchema = {
     benefits: [
       'Entrega end-to-end',
       'Velocidad startup',
-      'Relacion a largo plazo',
+      'Relación a largo plazo',
       'Propiedad total del IP',
       'Equipo world-class',
       'Nivel enterprise',
     ],
   },
   footer: {
-    headline: ['La realidad', 'ya no basta!'],
-    cta: 'Contactanos',
+    headline: ['Ready for', 'Hyperreality?'],
+    cta: 'Contáctanos',
     home: 'Inicio',
     officesLabel: 'Oficinas',
     emailLabel: 'Correo',
-    phoneLabel: 'Telefono',
+    phoneLabel: 'Teléfono',
     tagline: 'Amplificamos las interacciones entre consumidores y marcas.',
-    rights: 'All rights reserved.',
+    rights: 'Todos los derechos reservados.',
+    socialsAriaLabel: 'Redes sociales',
   },
   highlights: {
-    titleLead: 'Experiencias',
-    titleAccent: 'Interactivas',
-    seeMore: 'Ver mas',
+    titleLead: 'Nuestras',
+    titleAccent: 'Industrias',
+    seeMore: 'Ver más',
     items: {
-      cantonesa:
-        'Elevamos el antojo con un FOOH dinámico y delicioso que resalta la esencia de Cantonesa con textura, color y sabor.',
-      cayala:
-        'Creamos una instalación interactiva que combina 3D, motion y ambientación para transformar el espacio físico en una experiencia memorable.',
-      distefano:
-        'Creamos un FOOH que llevó una épica batalla de Evangelion a la ciudad, integrando un FOOH para un momento urbano inolvidable.',
-      dominos:
-        'Desarrollamos un FOOH monumental para “Cinco Quesos”, integrando 3D y motion tracking para un delivery a lo grande.',
-      parqueLasAmericas:
-        'Recreamos el centro comercial en Minecraft, dando vida a su espacio con ambientación creativa y una composición visual única.',
-      oaklandPlace:
-        'Transformamos Oakland Place con un FOOH de naranjas gigantes en el rooftop, realizando un FOOH para generar impacto y viralidad.',
-      portales:
-        'Desatamos una invasión jurásica con un FOOH inmersivo: un T-Rex y rapaces recorrieron el centro comercial para una experiencia única.',
+      'agencias-marketing':
+        'Ponemos FOOH, AR, VR e IA al servicio de cualquier campaña que tu agencia necesite crear para sus clientes.',
+      salud:
+        'Simuladores de laboratorio, avatares de IA y minijuegos en AR que acercan marcas de salud a pacientes y profesionales.',
+      'consumo-masivo':
+        'Empaques y productos que cobran vida en mundos 3D, minijuegos y ecosistemas promocionales con IA.',
+      automotriz:
+        'Simuladores en VR, AR y avatares de IA que permiten vivir la experiencia de manejo antes del test drive.',
+      'educacion-universidades':
+        'Laboratorios, campus y procesos técnicos que se exploran en AR y VR antes de vivirlos.',
+      'moda-lujo-ropa':
+        'Hyper Mirror, AR de promociones y experiencias en VR que convierten cada colección en un mundo de marca.',
+      'turismo-realestate-ciudad':
+        'Gemelos digitales, recorridos 360° y mapas interactivos para explorar destinos, proyectos y ciudades a distancia.',
+      industrial:
+        'Hyper View, Hyper Build y simuladores con IA para visualizar procesos industriales antes de construirlos.',
     },
+  },
+  clients: {
+    titleLead: 'NUESTROS',
+    titleAccent: 'CLIENTES',
+    subtitle: 'Marcas que ya confiaron en nosotros para crear experiencias inmersivas.',
   },
   errors: {
     generic: 'Ha ocurrido un error inesperado.',

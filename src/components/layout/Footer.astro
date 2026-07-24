@@ -14,9 +14,16 @@ const year = new Date().getFullYear();
       <div data-footer-brand>
         <h2>
           {
-            t.footer.headline.map((line, index) => (
-              <span class={index === 1 ? 'footer-accent' : undefined}>{line}</span>
-            ))
+            t.footer.headline.map((line, index) =>
+              index === 1 ? (
+                <span class="footer-accent">
+                  <span class="footer-accent-light">{line.slice(0, 5)}</span>
+                  {line.slice(5)}
+                </span>
+              ) : (
+                <span>{line}</span>
+              ),
+            )
           }
         </h2>
         <a data-footer-cta href="#contacto">
@@ -28,7 +35,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div data-footer-actions>
-        <ul data-footer-socials aria-label="Social links">
+        <ul data-footer-socials aria-label={t.footer.socialsAriaLabel}>
           {
             socialLinks.map((social) => (
               <li>
@@ -105,9 +112,10 @@ const year = new Date().getFullYear();
 <style>
   [data-site-footer] {
     position: relative;
+    z-index: 0;
     overflow: clip;
     padding: clamp(4rem, 8vw, 6rem) clamp(1.25rem, 6vw, 4rem) clamp(2rem, 4vw, 3rem);
-    background: var(--color-background);
+    background: transparent;
     color: var(--color-foreground);
   }
 
@@ -144,12 +152,16 @@ const year = new Date().getFullYear();
       0 0 20px color-mix(in srgb, var(--color-primary) 12%, transparent);
   }
 
-  [data-footer-brand] h2 span {
+  [data-footer-brand] h2 > span {
     display: block;
   }
 
   .footer-accent {
     color: var(--color-primary);
+  }
+
+  .footer-accent-light {
+    font-weight: 400;
   }
 
   [data-footer-cta] {
@@ -394,9 +406,16 @@ const year = new Date().getFullYear();
     }
   }
 
+  @media (max-width: 1023px) {
+    [data-footer-brand] h2 {
+      max-width: 100%;
+      font-size: clamp(2rem, 8vw, 4.5rem);
+    }
+  }
+
   @media (max-width: 759px) {
     [data-footer-brand] h2 {
-      max-width: 10ch;
+      font-size: clamp(2rem, 11vw, 4rem);
     }
 
     [data-footer-contact-grid] {

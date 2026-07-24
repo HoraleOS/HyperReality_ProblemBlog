@@ -1,6 +1,5 @@
 import {
   Component,
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -13,14 +12,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { checkWebGLSupport, getDeviceProfile, MODEL_URL } from './config';
 import { statueController } from './statueController';
+import { StatueModel } from './StatueModel';
 
 const MAX_STATUE_RETRIES = 1;
 const MAX_CONTEXT_RECOVERIES = 2;
-const FALLBACK_IMAGE = '/images/hero-statue-3d.png';
-
-const StatueModel = lazy(() =>
-  import('./StatueModel').then((module) => ({ default: module.StatueModel })),
-);
 
 function notifyStatueReady(status: 'ready' | 'skipped' | 'error') {
   document.documentElement.dataset.statueReady = 'true';
@@ -72,10 +67,14 @@ export default function StatueScene() {
   const [retry, setRetry] = useState(0);
   const [canvasKey, setCanvasKey] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
   const retryRef = useRef(0);
   const recoveryRef = useRef(0);
   const profile = useMemo(() => getDeviceProfile(), []);
-  const handleModelReady = useCallback(() => notifyStatueReady('ready'), []);
+  const handleModelReady = useCallback(() => {
+    setModelReady(true);
+    notifyStatueReady('ready');
+  }, []);
 
   const handleModelError = useCallback(() => {
     if (retryRef.current < MAX_STATUE_RETRIES) {
@@ -129,16 +128,7 @@ export default function StatueScene() {
 
   if (!supported || !desktop) return null;
 
-  if (failed) {
-    return (
-      <img
-        src={FALLBACK_IMAGE}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-contain"
-      />
-    );
-  }
+  if (failed) return null;
 
   return (
     <Canvas
@@ -157,7 +147,9 @@ export default function StatueScene() {
         left: '-25%',
         width: '150%',
         height: '80vw',
+        opacity: modelReady ? 1 : 0,
         pointerEvents: 'none',
+        transition: 'opacity 300ms ease-out',
       }}
     >
       <ambientLight intensity={0.9} />

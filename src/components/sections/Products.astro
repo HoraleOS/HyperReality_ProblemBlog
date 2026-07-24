@@ -7,7 +7,11 @@ const t = useTranslations(locale);
 
 const productHref = (slug: string) =>
   locale === 'en' ? `/en/products/${slug}` : `/productos/${slug}`;
-const productCards = products.map((product) => ({ ...product, href: productHref(product.slug) }));
+const productCards = products.map((product) => ({
+  ...product,
+  name: product.name[locale],
+  href: productHref(product.slug),
+}));
 const allCards = [...productCards, ...productCards, ...productCards];
 ---
 
@@ -17,7 +21,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     z-index: 0;
     overflow: hidden;
     overflow: clip;
-    background: var(--color-background);
+    background: transparent;
     min-height: 700vh;
     scroll-margin-top: clamp(5rem, 8vw, 7rem);
     padding: 0;
@@ -132,7 +136,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(330px, 26vw, 500px);
+    width: clamp(380px, 34vw, 620px);
     border-radius: var(--product-organic-radius);
     overflow: hidden;
     background: var(--color-card);
@@ -158,7 +162,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       opacity 300ms ease;
   }
 
-  .product-card:nth-child(n + 8) {
+  .product-card:nth-child(n + 5) {
     display: none;
   }
 
@@ -182,7 +186,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   .product-card__visual {
     position: relative;
     z-index: 1;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     width: 100%;
     flex-shrink: 0;
     overflow: hidden;
@@ -222,14 +226,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
     z-index: 1;
   }
 
-  .product-card__tech {
-    font-size: clamp(0.75rem, 0.8vw, 1rem);
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-primary);
-  }
-
   .product-card__name {
     font-size: clamp(2rem, 3.15vw, 4rem);
     font-weight: 700;
@@ -264,16 +260,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-  }
-
-  [data-products-cursor-tech] {
-    font-size: clamp(0.86rem, 0.95vw, 1.12rem);
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-primary);
-    display: block;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
   }
 
   [data-products-cursor-name] {
@@ -409,7 +395,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       position: static;
       display: flex;
       align-items: flex-start;
-      gap: clamp(18px, 4vw, 42px);
+      gap: clamp(22px, 5vw, 52px);
       width: max-content;
       height: auto;
       padding: 0 max(12vw, calc((100vw - min(76vw, 26rem)) / 2));
@@ -422,11 +408,17 @@ const allCards = [...productCards, ...productCards, ...productCards];
       top: auto;
       width: auto;
       flex: 0 0 min(76vw, 26rem);
-      transform: none;
+      transform: scale(0.92) rotate(-2deg);
+      opacity: 0.72;
+      transition:
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms ease,
+        border-color 260ms ease,
+        box-shadow 260ms ease;
       scroll-snap-align: center;
       cursor: pointer;
     }
-    .product-card:nth-child(n + 8) {
+    .product-card:nth-child(n + 5) {
       display: flex;
     }
     [data-products-cursor] {
@@ -435,21 +427,23 @@ const allCards = [...productCards, ...productCards, ...productCards];
     .product-card__info {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      align-items: center;
+      justify-content: center;
+      min-block-size: clamp(5.5rem, 19vw, 7.5rem);
       padding: clamp(0.9rem, 3.5vw, 1.35rem) clamp(1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.6rem);
+      text-align: center;
     }
     .product-card__name {
       color: #ffffff;
       font-size: clamp(1.5rem, 6.5vw, 2.4rem);
+      max-width: 12ch;
       text-shadow:
         0 2px 12px rgba(0, 0, 0, 0.9),
         0 1px 4px rgba(0, 0, 0, 0.9);
     }
-    .product-card__tech {
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-    }
     .product-card.is-centered {
-      transform: none;
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
       border-color: rgba(15, 63, 255, 0.5);
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.5),
@@ -502,12 +496,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     .product-card {
       flex-basis: min(76vw, 24rem);
-      transform: translateZ(0);
-    }
-
-    .product-card:hover,
-    .product-card.is-hovered {
-      transform: translateZ(0);
     }
   }
 
@@ -517,6 +505,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     .product-card__info {
+      min-block-size: clamp(4.25rem, 20vh, 5.5rem);
       padding: clamp(0.6rem, 2.5vh, 1rem) clamp(0.9rem, 3vw, 1.35rem);
     }
 
@@ -576,7 +565,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
                   data-href={product.href}
                   data-product-index={i % products.length}
                   data-product-name={product.name}
-                  data-product-tech={product.technology}
                   aria-label={product.name}
                 >
                   <div
@@ -585,7 +573,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
                     aria-hidden="true"
                   />
                   <div class="product-card__info">
-                    <span class="product-card__tech">{product.technology}</span>
                     <h3 class="product-card__name">{product.name}</h3>
                   </div>
                 </a>
@@ -638,7 +625,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
   <span>{t.products.dragHint.split(' ')[0]}</span>
   <span>{t.products.dragHint.split(' ').slice(1).join(' ')}</span>
   <div data-products-cursor-label>
-    <span data-products-cursor-tech></span>
     <span data-products-cursor-name></span>
   </div>
 </div>
@@ -697,9 +683,13 @@ const allCards = [...productCards, ...productCards, ...productCards];
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     if (cards.length === 0) return;
 
+    // The track renders the product list tripled (see allCards in the frontmatter) to allow
+    // seamless wraparound scrolling, so the unique card count is always a third of the total.
+    const totalCards = cards.length / 3;
+
     if (window.matchMedia('(hover: none), (max-width: 1279px)').matches) {
       gsap.set(track, { clearProps: 'transform' });
-      const UNIQUE = 7;
+      const UNIQUE = totalCards;
       const g = parseFloat(getComputedStyle(track).gap) || 18;
       const getSet = () =>
         cards.slice(0, UNIQUE).reduce((acc, c) => acc + c.offsetWidth, 0) + g * UNIQUE;
@@ -788,13 +778,27 @@ const allCards = [...productCards, ...productCards, ...productCards];
         viewport.addEventListener('pointercancel', endDrag);
       }
 
-      const stepSize = () => cards[0].offsetWidth + g;
-      prevBtn?.addEventListener('click', () =>
-        viewport.scrollBy({ left: -stepSize(), behavior: 'smooth' }),
-      );
-      nextBtn?.addEventListener('click', () =>
-        viewport.scrollBy({ left: stepSize(), behavior: 'smooth' }),
-      );
+      const moveToAdjacentCard = (direction: -1 | 1) => {
+        const step = cards[0].offsetWidth + g;
+        viewport.style.scrollSnapType = 'none';
+        viewport.scrollLeft += direction * step;
+        wrapScroll();
+        markCentered();
+        requestAnimationFrame(() => {
+          viewport.style.scrollSnapType = '';
+        });
+      };
+
+      prevBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        moveToAdjacentCard(-1);
+      });
+      nextBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        moveToAdjacentCard(1);
+      });
 
       let pointerStart: { x: number; y: number } | null = null;
       let isSwipe = false;
@@ -826,21 +830,17 @@ const allCards = [...productCards, ...productCards, ...productCards];
         if (!card) return;
         if (isSwipe) {
           event.preventDefault();
-          return;
+          isSwipe = false;
         }
-        const href = card.dataset.href;
-        if (!href) return;
-        event.preventDefault();
-        window.location.assign(href);
       });
       return;
     }
 
-    const ARC_CARD_COUNT = 7;
-    const ARC_EDGE_POSITION = 1.286;
+    const ARC_CARD_COUNT = totalCards;
+    const ARC_EDGE_POSITION = 0.75;
     const ARC_INITIAL_POSITION = ARC_EDGE_POSITION;
     const ARC_FINAL_POSITION = ARC_CARD_COUNT - 1 - ARC_EDGE_POSITION;
-    const ARC_VISIBLE_RANGE = 2.35;
+    const ARC_VISIBLE_RANGE = ARC_CARD_COUNT - 1;
     const arcCards = cards.slice(0, ARC_CARD_COUNT);
 
     let isDragging = false;
@@ -849,8 +849,8 @@ const allCards = [...productCards, ...productCards, ...productCards];
     let arcPosition = ARC_INITIAL_POSITION;
 
     function layoutArc(position: number) {
-      const cardWidth = arcCards[0]?.offsetWidth || 480;
-      const horizontalStep = cardWidth * 1.08;
+      const cardWidth = arcCards[0]?.offsetWidth || 380;
+      const horizontalStep = cardWidth * 1.32;
 
       arcPosition = gsap.utils.clamp(0, ARC_CARD_COUNT - 1, position);
 
@@ -886,7 +886,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       end: 'bottom bottom',
       id: 'products-scroll',
       snap: {
-        snapTo: 1 / (ARC_CARD_COUNT - 3),
+        snapTo: 1 / (ARC_FINAL_POSITION - ARC_INITIAL_POSITION),
         duration: { min: 0.1, max: 0.35 },
       },
       onUpdate(self) {
@@ -931,7 +931,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
     gsap.set(badge, { opacity: 0, scale: 0.85 });
 
     const cursorLabel = badge.querySelector<HTMLElement>('[data-products-cursor-label]');
-    const cursorTech = badge.querySelector<HTMLElement>('[data-products-cursor-tech]');
     const cursorName = badge.querySelector<HTMLElement>('[data-products-cursor-name]');
 
     let hoveredCard: HTMLElement | null = null;
@@ -1006,7 +1005,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
       hoveredCard = card;
       hoveredCard.classList.add('is-hovered');
 
-      if (cursorTech) cursorTech.textContent = card.dataset.productTech ?? '';
       if (cursorName) cursorName.textContent = card.dataset.productName ?? '';
       gsap.to(badge, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' });
       if (cursorLabel)

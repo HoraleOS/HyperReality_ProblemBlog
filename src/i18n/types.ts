@@ -13,6 +13,7 @@ export interface TranslationSchema {
     products: string;
     portfolio: string;
     process: string;
+    clients: string;
     blog: string;
     contact: string;
   };
@@ -27,6 +28,8 @@ export interface TranslationSchema {
     subtitle: string;
     cta: string;
     scrollHint: string;
+    readyLine1: string;
+    readyLine2: string;
   };
   about: {
     label: string;
@@ -78,6 +81,9 @@ export interface TranslationSchema {
     title1: string;
     title2: string;
     readMore: string;
+    openInNewTab: string;
+    tagsLabel: string;
+    tagContent3d: string;
     empty: string;
     viewAll: string;
   };
@@ -123,20 +129,27 @@ export interface TranslationSchema {
     phoneLabel: string;
     tagline: string;
     rights: string;
+    socialsAriaLabel: string;
   };
   highlights: {
     titleLead: string;
     titleAccent: string;
     seeMore: string;
     items: {
-      cantonesa: string;
-      cayala: string;
-      distefano: string;
-      dominos: string;
-      parqueLasAmericas: string;
-      oaklandPlace: string;
-      portales: string;
+      'agencias-marketing': string;
+      salud: string;
+      'consumo-masivo': string;
+      automotriz: string;
+      'educacion-universidades': string;
+      'moda-lujo-ropa': string;
+      'turismo-realestate-ciudad': string;
+      industrial: string;
     };
+  };
+  clients: {
+    titleLead: string;
+    titleAccent: string;
+    subtitle: string;
   };
   errors: {
     generic: string;

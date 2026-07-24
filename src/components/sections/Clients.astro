@@ -1,0 +1,653 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { clients } from '../../config/clients';
+import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const publicDir = path.resolve(process.cwd(), 'public');
+const DESKTOP_TITLE_COLUMNS = 3;
+const DESKTOP_TARGET_RATIO = 2.4;
+
+const fileExists = (assetPath: string) => fs.existsSync(path.join(publicDir, assetPath));
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+function createDesktopGrid(clientCount: number) {
+  const requiredTiles = clientCount + DESKTOP_TITLE_COLUMNS;
+  const maxDimension = Math.max(9, Math.ceil(Math.sqrt(requiredTiles) * 2.5) + 2);
+  let bestGrid: { columns: number; rows: number; titleStart: number; score: number } | undefined;
+
+  for (let columns = 5; columns <= maxDimension; columns += 2) {
+    for (let rows = 3; rows <= maxDimension; rows += 2) {
+      const capacity = columns * rows;
+      const titleStart = ((rows - 1) / 2) * columns + (columns - DESKTOP_TITLE_COLUMNS) / 2;
+      if (capacity < requiredTiles || titleStart > clientCount) continue;
+
+      const emptyTiles = capacity - requiredTiles;
+      const score =
+        (emptyTiles / capacity) * 4 + Math.abs(columns / rows - DESKTOP_TARGET_RATIO) * 0.3;
+
+      if (!bestGrid || score < bestGrid.score) {
+        bestGrid = { columns, rows, titleStart, score };
+      }
+    }
+  }
+
+  if (!bestGrid) {
+    return { columns: 7, rows: 3, titleStart: 9 };
+  }
+
+  return bestGrid;
+}
+
+const desktopGrid = createDesktopGrid(clients.length);
+const desktopGridMaxWidth = `${((desktopGrid.columns / desktopGrid.rows) * 88).toFixed(3)}vh`;
+
+const pool = clients.map((client, index) => {
+  const gridSlot = index < desktopGrid.titleStart ? index : index + DESKTOP_TITLE_COLUMNS;
+  const column = gridSlot % desktopGrid.columns;
+  const bubbleTail =
+    column === 0 ? 'right' : column === desktopGrid.columns - 1 ? 'left' : 'center';
+
+  return {
+    ...client,
+    index,
+    bubbleTail,
+    hasLogo: fileExists(client.logo),
+    initials: initials(client.name),
+  };
+});
+
+const gridItems = [
+  ...pool.slice(0, desktopGrid.titleStart).map((client) => ({ type: 'client' as const, client })),
+  { type: 'intro' as const },
+  ...pool.slice(desktopGrid.titleStart).map((client) => ({ type: 'client' as const, client })),
+];
+
+const splitWords = (text: string) => text.split(/\s+/).filter(Boolean);
+const titleLeadWords = splitWords(t.clients.titleLead);
+const titleAccentWords = splitWords(t.clients.titleAccent);
+---
+
+<section
+  id="clientes"
+  data-clients-section
+  data-nav-section
+  data-nav-target="clientes"
+  data-nav-label={t.navigation.clients}
+  data-nav-aria-label={t.navigation.clients}
+  aria-label={`${t.clients.titleLead} ${t.clients.titleAccent}`}
+  style={`--desktop-columns:${desktopGrid.columns}; --desktop-grid-max-width:${desktopGridMaxWidth};`}
+>
+  <div data-clients-grid-wrap>
+    <ul data-clients-grid role="list">
+      {
+        gridItems.map((item) =>
+          item.type === 'intro' ? (
+            <li data-clients-intro>
+              <header data-clients-header>
+                <h2 data-clients-title>
+                  {titleLeadWords.map((word) => (
+                    <span data-clients-title-word>{word}</span>
+                  ))}{' '}
+                  <span data-clients-title-accent>
+                    {titleAccentWords.map((word) => (
+                      <span data-clients-title-word>{word}</span>
+                    ))}
+                  </span>
+                </h2>
+                <p data-clients-subtitle>{t.clients.subtitle}</p>
+              </header>
+            </li>
+          ) : (
+            <li
+              data-client-card
+              data-client-index={item.client.index}
+              data-bubble-tail={item.client.bubbleTail}
+              style={`--accent:${item.client.accent}; --client-surface:${item.client.surface ?? '#e0e5f2'};`}
+              data-invert-logo={item.client.invertLogo ? '' : undefined}
+            >
+              <div data-client-fan>
+                <button
+                  type="button"
+                  data-client-trigger
+                  aria-label={item.client.name}
+                  aria-pressed="false"
+                >
+                  <span data-client-face aria-hidden="true">
+                    <img
+                      data-client-logo
+                      src={item.client.hasLogo ? item.client.logo : undefined}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      hidden={!item.client.hasLogo}
+                    />
+                    <span data-client-placeholder hidden={item.client.hasLogo}>
+                      {item.client.initials}
+                    </span>
+                  </span>
+                </button>
+                <span data-client-badge aria-hidden="true">
+                  {item.client.name}
+                </span>
+              </div>
+            </li>
+          ),
+        )
+      }
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  [data-clients-section] {
+    position: relative;
+    z-index: 0;
+    background: transparent;
+    overflow: clip;
+    scroll-margin-top: clamp(5rem, 8vw, 7rem);
+    padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 6vw, 2rem);
+  }
+
+  [data-clients-header] {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 0 clamp(3.25rem, 10vw, 5rem);
+    text-align: left;
+  }
+
+  [data-clients-title] {
+    margin: 0;
+    max-width: 100%;
+    font-size: clamp(2rem, 6.8vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+    overflow-wrap: break-word;
+  }
+
+  [data-clients-title-accent] {
+    color: var(--color-primary);
+  }
+
+  [data-clients-title-word] {
+    display: inline-block;
+    margin-right: 0.18em;
+    will-change: opacity, transform;
+  }
+
+  [data-clients-subtitle] {
+    margin: clamp(0.65rem, 1.8vw, 0.9rem) 0 0;
+    max-width: 42ch;
+    color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
+    font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+    line-height: 1.55;
+    will-change: opacity, transform;
+  }
+
+  [data-clients-grid-wrap] {
+    position: relative;
+    width: 100%;
+  }
+
+  [data-clients-grid] {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(0.6rem, 2.5vw, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-clients-intro] {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  [data-client-card] {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    will-change: opacity, transform;
+  }
+
+  [data-client-fan] {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-client-card].is-active [data-client-fan] {
+    transform: translateY(-0.4rem) scale(1.045);
+  }
+
+  [data-client-trigger] {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: clamp(0.7rem, 1.4vw, 1rem);
+    background: var(--client-surface);
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    cursor: pointer;
+  }
+
+  [data-client-trigger]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  [data-client-face] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14%;
+  }
+
+  [data-client-placeholder] {
+    display: grid;
+    width: 42%;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 18%, #fff);
+    color: #111;
+    font-size: clamp(0.65rem, 2.2vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  [data-client-logo] {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  [data-client-card][data-invert-logo] [data-client-logo] {
+    filter: invert(1);
+  }
+
+  [data-client-badge] {
+    position: absolute;
+    bottom: calc(100% + clamp(0.6rem, 1vw, 0.85rem));
+    left: 50%;
+    z-index: 2;
+    min-inline-size: 46%;
+    max-inline-size: min(64vw, 14rem);
+    padding: clamp(0.35rem, 0.6vw, 0.55rem) clamp(0.65rem, 0.9vw, 0.95rem);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 78%, #fff);
+    border-radius: clamp(0.8rem, 1.7vw, 1.25rem);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: clamp(0.62rem, 0.82vw, 0.84rem);
+    font-weight: 400;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 12px 26px rgba(15, 63, 255, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 260ms ease,
+      transform 260ms ease;
+  }
+
+  [data-client-badge]::after {
+    position: absolute;
+    bottom: -0.48rem;
+    width: 1rem;
+    height: 0.8rem;
+    background: var(--color-primary);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    content: '';
+    transform: skewX(12deg);
+  }
+
+  [data-client-card][data-bubble-tail='right'] [data-client-badge]::after {
+    right: clamp(0.75rem, 13%, 1.25rem);
+  }
+
+  [data-client-card][data-bubble-tail='center'] [data-client-badge]::after {
+    left: 50%;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform: translateX(-50%);
+  }
+
+  [data-client-card][data-bubble-tail='left'] [data-client-badge]::after {
+    left: clamp(0.75rem, 13%, 1.25rem);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    transform: skewX(-12deg);
+  }
+
+  @media (max-width: 1279px) {
+    [data-client-card][data-bubble-tail] [data-client-badge]::after {
+      right: auto;
+      left: 50%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: translateX(-50%);
+    }
+  }
+
+  [data-client-card].is-active [data-client-badge] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  [data-theme='light'] [data-client-trigger] {
+    box-shadow:
+      0 14px 26px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  [data-theme='light'] [data-client-badge] {
+    box-shadow: 0 12px 24px rgba(15, 63, 255, 0.28);
+  }
+
+  @media (min-width: 640px) {
+    [data-clients-grid] {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    [data-clients-grid] {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    [data-clients-section] {
+      height: 100vh;
+      min-height: 44rem;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    [data-clients-header] {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      margin: 0;
+      place-content: center;
+      padding: clamp(0.75rem, 1.5vw, 1.25rem);
+      background: transparent;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    [data-clients-title] {
+      font-size: clamp(2.5rem, 4.8vw, 5.8rem);
+      text-align: center;
+    }
+
+    [data-clients-subtitle] {
+      max-width: 50ch;
+      font-size: clamp(1.05rem, 1.25vw, 1.4rem);
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    [data-clients-grid-wrap] {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.25rem, 2.4vw, 2.25rem);
+    }
+
+    [data-clients-grid] {
+      grid-template-columns: repeat(var(--desktop-columns), minmax(0, 1fr));
+      gap: clamp(0.5rem, 0.9vw, 0.9rem);
+      width: min(100%, var(--desktop-grid-max-width));
+    }
+
+    [data-clients-intro] {
+      display: block;
+      grid-column: span 3;
+      order: 0;
+      aspect-ratio: 3 / 1;
+    }
+
+    [data-client-card] {
+      aspect-ratio: 1;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@motion/gsap';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const CARD_DWELL = 2600;
+
+  function initClients() {
+    const section = document.querySelector<HTMLElement>('[data-clients-section]');
+    if (!section || section.dataset.clientsReady === 'true') return;
+
+    section.dataset.clientsReady = 'true';
+
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-client-card]'));
+    const titleWords = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-clients-title-word]'),
+    );
+    const subtitle = section.querySelector<HTMLElement>('[data-clients-subtitle]');
+    const intro = section.querySelector<HTMLElement>('[data-clients-intro]');
+    if (cards.length === 0) return;
+
+    const buttons = cards.map((card) =>
+      card.querySelector<HTMLButtonElement>('[data-client-trigger]'),
+    );
+    const reduced = prefersReducedMotion();
+    let activeIndex = 0;
+    let playbackTimer: number | undefined;
+    let autoplayStarted = false;
+
+    const setCardInteractivity = (enabled: boolean) => {
+      buttons.forEach((button) => {
+        if (!button) return;
+        button.disabled = !enabled;
+        button.tabIndex = enabled ? 0 : -1;
+      });
+    };
+
+    const setActive = (index: number) => {
+      activeIndex = index;
+      cards.forEach((card, i) => {
+        const isActive = i === activeIndex;
+        card.classList.toggle('is-active', isActive);
+        buttons[i]?.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    const clearPlayback = () => {
+      if (playbackTimer === undefined) return;
+      window.clearTimeout(playbackTimer);
+      playbackTimer = undefined;
+    };
+
+    const scheduleAdvance = () => {
+      clearPlayback();
+      if (!autoplayStarted || reduced) return;
+      playbackTimer = window.setTimeout(() => {
+        setActive((activeIndex + 1) % cards.length);
+        scheduleAdvance();
+      }, CARD_DWELL);
+    };
+
+    buttons.forEach((button, index) => {
+      if (!button) return;
+
+      const activateFromInteraction = () => {
+        setActive(index);
+        scheduleAdvance();
+      };
+
+      button.addEventListener('pointerenter', (event) => {
+        if ((event as PointerEvent).pointerType !== 'touch') activateFromInteraction();
+      });
+      button.addEventListener('focus', activateFromInteraction);
+      button.addEventListener('click', activateFromInteraction);
+    });
+
+    const startAutoplay = () => {
+      if (autoplayStarted) return;
+      autoplayStarted = true;
+      setCardInteractivity(true);
+      setActive(0);
+      scheduleAdvance();
+    };
+
+    if (reduced) {
+      gsap.set(titleWords, { opacity: 1, y: 0 });
+      if (subtitle) gsap.set(subtitle, { opacity: 1, y: 0 });
+      if (intro) gsap.set(intro, { autoAlpha: 1, y: 0, scale: 1 });
+      gsap.set(cards, { autoAlpha: 1, y: 0, scale: 1 });
+      startAutoplay();
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1280px)', () => {
+      gsap.set(titleWords, { opacity: 0, y: -24 });
+      if (subtitle) gsap.set(subtitle, { opacity: 0, y: -14 });
+      if (intro) gsap.set(intro, { autoAlpha: 0, y: 24, scale: 0.96 });
+      const getCollapsedOffset = (card: HTMLElement) => {
+        const sectionBox = section.getBoundingClientRect();
+        const cardBox = card.getBoundingClientRect();
+        return {
+          x: sectionBox.left + sectionBox.width / 2 - (cardBox.left + cardBox.width / 2),
+          y: sectionBox.top + sectionBox.height / 2 - (cardBox.top + cardBox.height / 2) + 42,
+        };
+      };
+      gsap.set(cards, {
+        autoAlpha: 0,
+        scale: 0.82,
+        x: (_, target) => getCollapsedOffset(target as HTMLElement).x,
+        y: (_, target) => getCollapsedOffset(target as HTMLElement).y,
+      });
+      setCardInteractivity(false);
+
+      let completed = false;
+
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: '+=180%',
+          pin: true,
+          scrub: 0.85,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate(self) {
+            if (self.progress < 0.99 || completed) return;
+            completed = true;
+            startAutoplay();
+          },
+        },
+      });
+
+      timeline
+        .to(cards, {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          duration: 1,
+          stagger: 0.06,
+          ease: 'power3.out',
+        })
+        .to(intro, { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out' })
+        .to(
+          titleWords,
+          { opacity: 1, y: 0, duration: 0.4, stagger: 0.03, ease: 'power3.out' },
+          '-=0.12',
+        )
+        .to(subtitle, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, '-=0.25');
+
+      return () => {
+        timeline.scrollTrigger?.kill();
+        timeline.kill();
+        completed = false;
+        autoplayStarted = false;
+        clearPlayback();
+      };
+    });
+
+    mm.add('(max-width: 1279px)', () => {
+      gsap.set(titleWords, { opacity: 0, y: -24 });
+      if (subtitle) gsap.set(subtitle, { opacity: 0, y: -14 });
+
+      const headerReveal = gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 78%',
+            toggleActions: 'play none none reverse',
+          },
+        })
+        .to(titleWords, { opacity: 1, y: 0, duration: 0.5, stagger: 0.035, ease: 'power3.out' })
+        .to(subtitle, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, '-=0.3');
+
+      gsap.set(cards, { autoAlpha: 0, y: 32, scale: 0.9 });
+      const cardReveals = cards.map((card) =>
+        gsap.to(card, {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.55,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 90%',
+            toggleActions: 'play none none reverse',
+          },
+        }),
+      );
+
+      setCardInteractivity(false);
+      startAutoplay();
+
+      return () => {
+        headerReveal.scrollTrigger?.kill();
+        headerReveal.kill();
+        cardReveals.forEach((tween) => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        });
+      };
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initClients);
+  } else {
+    initClients();
+  }
+</script>

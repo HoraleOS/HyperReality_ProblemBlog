@@ -1,18 +1,11 @@
 import type { Locale } from '../i18n/types';
 
 export type ProductSlug =
-  | 'hyper-fit'
-  | 'hyper-avatar-ai'
-  | 'hyper-menu'
-  | 'hyper-play'
-  | 'hyper-view'
-  | 'hyper-build'
-  | 'hyper-beauty';
+  '3d-cgi' | 'augmented-reality' | 'virtual-reality' | 'artificial-intelligence';
 
 export interface ProductCard {
   slug: ProductSlug;
-  name: string;
-  technology: string;
+  name: Record<Locale, string>;
   gradient: string;
 }
 
@@ -26,6 +19,11 @@ export interface LocalizedProductLanding {
     title: string;
     body: string;
   }[];
+  clientStories?: {
+    client: string;
+    slug: string;
+    quote: string;
+  }[];
 }
 
 export interface ProductLanding extends ProductCard {
@@ -34,65 +32,304 @@ export interface ProductLanding extends ProductCard {
 
 export const products: ProductLanding[] = [
   {
-    slug: 'hyper-fit',
-    name: 'Hyper Fit',
-    technology: 'Augmented Reality',
+    slug: '3d-cgi',
+    name: { es: '3D + CGI', en: '3D + CGI' },
     gradient:
-      'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #0a2aaa 100%)',
+      'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
     landing: {
       es: {
-        eyebrow: 'Virtual Try-On',
-        headline: 'Prueba productos en AR antes de comprar.',
+        eyebrow: 'Contenido 3D',
+        headline:
+          'Haz que tu marca destaque con contenido hiperrealista diseñado para captar miradas y aumentar las ventas en tu marca.',
         summary:
-          'Una maqueta para experiencias de probador virtual que conectan catálogo, visualización 3D y decisiones de compra más rápidas.',
-        tags: ['AR Commerce', 'Retail', '3D Fit'],
+          'Renders, animaciones y assets 3D de alta calidad para campañas, productos y experiencias que necesitan verse impecables en cualquier pantalla.',
+        tags: ['3D Render', 'CGI', 'Animation'],
         sections: [
           {
-            kicker: 'Experiencia',
-            title: 'Una prueba digital clara y memorable',
-            body: 'El usuario puede explorar tallas, color, proporción y presencia visual del producto desde el navegador o una activación móvil.',
+            kicker: 'Producción',
+            title: 'De la idea al render final',
+            body: 'Modelado, texturizado, iluminación y animación 3D pensados para comunicar producto, marca o concepto con precisión visual.',
           },
           {
-            kicker: 'Resultado',
-            title: 'Menos fricción antes de la compra',
-            body: 'La landing muestra cómo se puede reducir incertidumbre con visuales interactivos, CTA directos y una narrativa de producto simple.',
+            kicker: 'Aplicación',
+            title: 'Contenido listo para cualquier canal',
+            body: 'Los assets 3D se adaptan a video, redes, e-commerce, AR/VR y presentaciones, manteniendo consistencia visual en todos los formatos.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Kia',
+            slug: 'kia',
+            quote:
+              'Creamos una experiencia visual para KIA que combina creatividad y tecnología para presentar sus vehículos de una manera más impactante y memorable.',
+          },
+          {
+            client: 'Oakland',
+            slug: 'oakland',
+            quote:
+              'Con creatividad y tecnología, ayudamos a Oakland Space a captar la atención del público y fortalecer su posicionamiento mediante contenido innovador.',
+          },
+          {
+            client: 'Bayer',
+            slug: 'bayer',
+            quote:
+              'Creamos una experiencia para Bayer que combina tecnología e innovación para comunicar sus mensajes de forma más dinámica, clara e impactante.',
+          },
+          {
+            client: 'Chíky',
+            slug: 'chikys',
+            quote:
+              'Llevamos el universo de Stranger Things a Chíky mediante una experiencia inmersiva que convirtió una promoción en un momento divertido, compartible y memorable.',
           },
         ],
       },
       en: {
-        eyebrow: 'Virtual Try-On',
-        headline: 'Try products in AR before buying.',
+        eyebrow: '3D Content',
+        headline:
+          'Make your brand stand out with hyperrealistic content designed to capture attention and drive more sales.',
         summary:
-          'A mockup for virtual fitting experiences that connect catalog browsing, 3D visualization, and faster buying decisions.',
-        tags: ['AR Commerce', 'Retail', '3D Fit'],
+          'High-quality 3D renders, animations, and assets for campaigns, products, and experiences that need to look flawless on any screen.',
+        tags: ['3D Render', 'CGI', 'Animation'],
         sections: [
           {
-            kicker: 'Experience',
-            title: 'A clear and memorable digital try-on',
-            body: 'Users can explore size, color, proportion, and product presence directly from the browser or a mobile activation.',
+            kicker: 'Production',
+            title: 'From concept to final render',
+            body: 'Modeling, texturing, lighting, and 3D animation built to communicate product, brand, or concept with visual precision.',
           },
           {
-            kicker: 'Outcome',
-            title: 'Less friction before purchase',
-            body: 'The landing shows how interactive visuals, direct CTAs, and simple product storytelling can reduce uncertainty.',
+            kicker: 'Application',
+            title: 'Content ready for any channel',
+            body: '3D assets adapt to video, social, e-commerce, AR/VR, and presentations while keeping visual consistency across formats.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Kia',
+            slug: 'kia',
+            quote:
+              'We created a visual experience for KIA that combines creativity and technology to present their vehicles in a more impactful and memorable way.',
+          },
+          {
+            client: 'Oakland',
+            slug: 'oakland',
+            quote:
+              "With creativity and technology, we helped Oakland Space capture the audience's attention and strengthen its positioning through innovative content.",
+          },
+          {
+            client: 'Bayer',
+            slug: 'bayer',
+            quote:
+              'We created an experience for Bayer that combines technology and innovation to communicate their messages in a more dynamic, clear, and impactful way.',
+          },
+          {
+            client: 'Chíky',
+            slug: 'chikys',
+            quote:
+              'We brought the Stranger Things universe to Chíky through an immersive experience that turned a promotion into a fun, shareable, and memorable moment.',
           },
         ],
       },
     },
   },
   {
-    slug: 'hyper-avatar-ai',
-    name: 'Hyper Avatar AI',
-    technology: 'Artificial Intelligence',
+    slug: 'augmented-reality',
+    name: { es: 'Realidad Aumentada', en: 'Augmented Reality' },
     gradient:
-      'radial-gradient(circle at 72% 18%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
+      'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
     landing: {
       es: {
-        eyebrow: 'AI Experience',
-        headline: 'Avatares inteligentes para atención y contenido.',
+        eyebrow: 'Realidad Aumentada',
+        headline:
+          'Transforma la forma en que tus clientes interactúan con tu marca mediante experiencias de Realidad Aumentada que generan impacto y aumentan el engagement.',
         summary:
-          'Una maqueta para presentar asistentes visuales, voceros digitales y experiencias conversacionales diseñadas para marca.',
-        tags: ['AI Avatar', 'Conversational UX', 'Brand Voice'],
+          'Activaciones, probadores virtuales y capas interactivas en AR que transforman productos, espacios y campañas en experiencias memorables.',
+        tags: ['AR Commerce', 'Activaciones', 'Retail'],
+        sections: [
+          {
+            kicker: 'Experiencia',
+            title: 'Interacción inmediata desde cualquier dispositivo',
+            body: 'El usuario puede explorar productos, espacios o contenido en AR directamente desde el navegador o una app, sin fricción.',
+          },
+          {
+            kicker: 'Resultado',
+            title: 'Más atención, más conversión',
+            body: 'La capa aumentada agrega contexto y valor real al momento de decisión, ideal para retail, eventos y campañas de marca.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Adrenaline',
+            slug: 'adrenaline',
+            quote:
+              'Una experiencia inmersiva creada para Adrenaline que combina innovación, emoción y tecnología para generar un impacto que los usuarios recuerdan.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'Con Realidad Aumentada ayudamos a Pollo Campero a ofrecer una experiencia innovadora que captó la atención del público y convirtió una visita en un momento memorable.',
+          },
+          {
+            client: "McDonald's",
+            slug: 'mcdonalds',
+            quote:
+              "Diseñamos una experiencia inmersiva para McDonald's que combina tecnología y entretenimiento para crear momentos que los clientes recuerdan y comparten.",
+          },
+          {
+            client: 'Toyota',
+            slug: 'toyota',
+            quote:
+              'Con Realidad Aumentada ayudamos a Toyota a ofrecer una experiencia innovadora que acerca a los clientes a sus vehículos antes de tomar una decisión de compra.',
+          },
+        ],
+      },
+      en: {
+        eyebrow: 'Augmented Reality',
+        headline: 'AR experiences that connect the physical and the digital.',
+        summary:
+          'Activations, virtual try-ons, and interactive AR layers that turn products, spaces, and campaigns into memorable experiences.',
+        tags: ['AR Commerce', 'Activations', 'Retail'],
+        sections: [
+          {
+            kicker: 'Experience',
+            title: 'Instant interaction from any device',
+            body: 'Users can explore products, spaces, or content in AR directly from the browser or an app, with zero friction.',
+          },
+          {
+            kicker: 'Outcome',
+            title: 'More attention, more conversion',
+            body: 'The augmented layer adds real context and value at the moment of decision, ideal for retail, events, and brand campaigns.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Adrenaline',
+            slug: 'adrenaline',
+            quote:
+              'An immersive experience created for Adrenaline that combines innovation, emotion, and technology to generate an impact users remember.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              "With Augmented Reality, we helped Pollo Campero offer an innovative experience that captured the audience's attention and turned a visit into a memorable moment.",
+          },
+          {
+            client: "McDonald's",
+            slug: 'mcdonalds',
+            quote:
+              "We designed an immersive experience for McDonald's that combines technology and entertainment to create moments customers remember and share.",
+          },
+          {
+            client: 'Toyota',
+            slug: 'toyota',
+            quote:
+              'With Augmented Reality, we helped Toyota offer an innovative experience that brings customers closer to their vehicles before making a purchase decision.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'virtual-reality',
+    name: { es: 'Realidad Virtual', en: 'Virtual Reality' },
+    gradient:
+      'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
+    landing: {
+      es: {
+        eyebrow: 'Realidad Virtual',
+        headline:
+          'Convierte una idea en una experiencia inmersiva. Diseñamos soluciones de Realidad Virtual que atraen clientes, fortalecen tu marca y generan resultados.',
+        summary:
+          'Experiencias en VR que transportan a la audiencia a espacios, productos y narrativas imposibles de replicar en el mundo físico.',
+        tags: ['VR Experience', 'Inmersión', 'Storytelling'],
+        sections: [
+          {
+            kicker: 'Inmersión',
+            title: 'Un espacio diseñado para explorar',
+            body: 'Cada experiencia en VR se construye para que el usuario sienta presencia real dentro del entorno de marca.',
+          },
+          {
+            kicker: 'Impacto',
+            title: 'Historias que se recuerdan',
+            body: 'La inmersión total convierte un mensaje simple en una experiencia memorable, ideal para eventos, showrooms y lanzamientos.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Colgate',
+            slug: 'colgate',
+            quote:
+              'Con Realidad Virtual ayudamos a Colgate a convertir un mensaje en una experiencia memorable, captando la atención del público y fortaleciendo la conexión con la marca.',
+          },
+          {
+            client: 'Solventum',
+            slug: 'solventum',
+            quote:
+              'La Realidad Virtual permitió a Solventum ofrecer una demostración mucho más atractiva, haciendo que los usuarios comprendieran y recordaran mejor la experiencia.',
+          },
+          {
+            client: 'Suzuki',
+            slug: 'suzuki',
+            quote:
+              'Con Realidad Virtual ayudamos a Suzuki a transformar una demostración tradicional en una experiencia inmersiva que genera mayor impacto y recordación de marca.',
+          },
+        ],
+      },
+      en: {
+        eyebrow: 'Virtual Reality',
+        headline: 'Immersive virtual worlds that tell different stories.',
+        summary:
+          'VR experiences that transport audiences into spaces, products, and narratives impossible to replicate in the physical world.',
+        tags: ['VR Experience', 'Immersion', 'Storytelling'],
+        sections: [
+          {
+            kicker: 'Immersion',
+            title: 'A space designed to explore',
+            body: 'Every VR experience is built so users feel real presence inside the brand environment.',
+          },
+          {
+            kicker: 'Impact',
+            title: 'Stories that stay with you',
+            body: 'Full immersion turns a simple message into a memorable experience, ideal for events, showrooms, and launches.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Colgate',
+            slug: 'colgate',
+            quote:
+              "With Virtual Reality, we helped Colgate turn a message into a memorable experience, capturing the audience's attention and strengthening their connection with the brand.",
+          },
+          {
+            client: 'Solventum',
+            slug: 'solventum',
+            quote:
+              'Virtual Reality allowed Solventum to offer a far more engaging demonstration, helping users better understand and remember the experience.',
+          },
+          {
+            client: 'Suzuki',
+            slug: 'suzuki',
+            quote:
+              'With Virtual Reality, we helped Suzuki transform a traditional demonstration into an immersive experience that drives greater impact and brand recall.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'artificial-intelligence',
+    name: { es: 'Inteligencia Artificial', en: 'Artificial Intelligence' },
+    gradient:
+      'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
+    landing: {
+      es: {
+        eyebrow: 'Inteligencia Artificial',
+        headline:
+          'Impulsa el crecimiento de tu empresa con soluciones de inteligencia artificial que automatizan tareas, mejoran la atención al cliente y aumentan la eficiencia.',
+        summary:
+          'Avatares inteligentes, generación de contenido y experiencias conversacionales que escalan la presencia de marca en cualquier punto de contacto.',
+        tags: ['AI Avatar', 'Conversational UX', 'Automatización'],
         sections: [
           {
             kicker: 'Interacción',
@@ -102,16 +339,48 @@ export const products: ProductLanding[] = [
           {
             kicker: 'Escala',
             title: 'Consistencia de marca en cada punto',
-            body: 'La estructura permite mostrar casos de uso para retail, eventos, formación, soporte y campañas personalizadas.',
+            body: 'La IA permite mostrar casos de uso para retail, eventos, formación, soporte y campañas personalizadas.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Pepsi',
+            slug: 'pepsi',
+            quote:
+              'Una experiencia con Inteligencia Artificial creada para Pepsi, diseñada para captar la atención, generar interacción y reforzar la innovación de la marca.',
+          },
+          {
+            client: 'Botran',
+            slug: 'botran',
+            quote:
+              'Creamos una experiencia con Inteligencia Artificial para Botran, combinando innovación y creatividad para ofrecer una nueva forma de interactuar con la marca.',
+          },
+          {
+            client: 'Remington',
+            slug: 'remington',
+            quote:
+              'Este proyecto para Remington muestra cómo la Inteligencia Artificial puede transformar una campaña en una experiencia interactiva que genera mayor engagement y recordación.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'Con Inteligencia Artificial ayudamos a Pollo Campero a crear una experiencia que impulsa el engagement, aumenta la participación y genera mayor recordación.',
+          },
+          {
+            client: 'Unión Europea',
+            slug: 'union-europea',
+            quote:
+              'Una solución de Inteligencia Artificial diseñada para ofrecer una experiencia más inteligente, accesible y eficiente para los usuarios.',
           },
         ],
       },
       en: {
-        eyebrow: 'AI Experience',
-        headline: 'Intelligent avatars for support and content.',
+        eyebrow: 'Artificial Intelligence',
+        headline: 'AI applied to content, support, and brand experiences.',
         summary:
-          'A mockup for presenting visual assistants, digital spokespeople, and branded conversational experiences.',
-        tags: ['AI Avatar', 'Conversational UX', 'Brand Voice'],
+          'Intelligent avatars, content generation, and conversational experiences that scale brand presence across every touchpoint.',
+        tags: ['AI Avatar', 'Conversational UX', 'Automation'],
         sections: [
           {
             kicker: 'Interaction',
@@ -121,242 +390,39 @@ export const products: ProductLanding[] = [
           {
             kicker: 'Scale',
             title: 'Brand consistency at every touchpoint',
-            body: 'The structure supports retail, events, training, support, and personalized campaign use cases.',
+            body: 'AI supports retail, events, training, support, and personalized campaign use cases.',
           },
         ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-menu',
-    name: 'Hyper Menu',
-    technology: 'AR + 3D',
-    gradient:
-      'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Food & Retail',
-        headline: 'Menús 3D que hacen visible el antojo.',
-        summary:
-          'Una maqueta para restaurantes, food courts y marcas de consumo que quieren transformar platos en experiencias explorables.',
-        tags: ['3D Menu', 'Food AR', 'Conversion'],
-        sections: [
+        clientStories: [
           {
-            kicker: 'Visualización',
-            title: 'El producto se entiende antes de pedir',
-            body: 'Los platos pueden mostrarse en escala, detalle y contexto para que el usuario tome decisiones con más confianza.',
+            client: 'Pepsi',
+            slug: 'pepsi',
+            quote:
+              "An Artificial Intelligence experience created for Pepsi, designed to capture attention, drive interaction, and reinforce the brand's innovation.",
           },
           {
-            kicker: 'Activación',
-            title: 'Del QR a una experiencia de marca',
-            body: 'El flujo puede iniciar desde mesa, empaque, vitrina o campaña social y terminar en orden, reserva o captura de leads.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Food & Retail',
-        headline: '3D menus that make cravings visible.',
-        summary:
-          'A mockup for restaurants, food courts, and consumer brands that want to turn dishes into explorable experiences.',
-        tags: ['3D Menu', 'Food AR', 'Conversion'],
-        sections: [
-          {
-            kicker: 'Visualization',
-            title: 'The product is clear before ordering',
-            body: 'Dishes can be shown in scale, detail, and context so users make decisions with more confidence.',
+            client: 'Botran',
+            slug: 'botran',
+            quote:
+              'We created an Artificial Intelligence experience for Botran, combining innovation and creativity to offer a new way to interact with the brand.',
           },
           {
-            kicker: 'Activation',
-            title: 'From QR to branded experience',
-            body: 'The flow can start from a table, package, display, or social campaign and end in an order, booking, or lead capture.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-play',
-    name: 'Hyper Play',
-    technology: 'AR Gaming',
-    gradient:
-      'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Interactive Campaign',
-        headline: 'Juegos de marca que convierten atención en participación.',
-        summary:
-          'Una maqueta para campañas gamificadas, activaciones en punto de venta y experiencias AR con mecánicas simples.',
-        tags: ['AR Game', 'Engagement', 'Activation'],
-        sections: [
-          {
-            kicker: 'Mecánica',
-            title: 'Interacción inmediata y fácil de compartir',
-            body: 'La experiencia puede usar retos, recompensas, filtros o dinámicas por tiempo para aumentar participación.',
+            client: 'Remington',
+            slug: 'remington',
+            quote:
+              'This project for Remington shows how Artificial Intelligence can transform a campaign into an interactive experience that drives greater engagement and recall.',
           },
           {
-            kicker: 'Campaña',
-            title: 'Una capa interactiva para eventos y lanzamientos',
-            body: 'El formato permite extender campañas físicas y digitales con medición, contenido social y llamadas a la acción.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Interactive Campaign',
-        headline: 'Brand games that turn attention into participation.',
-        summary:
-          'A mockup for gamified campaigns, point-of-sale activations, and AR experiences with simple mechanics.',
-        tags: ['AR Game', 'Engagement', 'Activation'],
-        sections: [
-          {
-            kicker: 'Mechanic',
-            title: 'Immediate interaction that is easy to share',
-            body: 'The experience can use challenges, rewards, filters, or timed dynamics to increase participation.',
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'With Artificial Intelligence, we helped Pollo Campero create an experience that boosts engagement, increases participation, and drives greater recall.',
           },
           {
-            kicker: 'Campaign',
-            title: 'An interactive layer for events and launches',
-            body: 'The format extends physical and digital campaigns with measurement, social content, and clear calls to action.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-view',
-    name: 'Hyper View',
-    technology: '3D Visualization',
-    gradient:
-      'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.4), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Product Visualization',
-        headline: 'Modelos 3D para explicar productos complejos.',
-        summary:
-          'Una maqueta para catálogos interactivos, lanzamientos y demostraciones donde el detalle visual vende la idea.',
-        tags: ['3D Viewer', 'Catalog', 'Product Demo'],
-        sections: [
-          {
-            kicker: 'Detalle',
-            title: 'Explorar, rotar y entender',
-            body: 'La experiencia puede mostrar materiales, escala, configuraciones y puntos clave sin depender solo de fotografía.',
-          },
-          {
-            kicker: 'Ventas',
-            title: 'Una demo disponible en cualquier pantalla',
-            body: 'Ideal para equipos comerciales, e-commerce, ferias y presentaciones donde el producto debe explicarse rápido.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Product Visualization',
-        headline: '3D models for explaining complex products.',
-        summary:
-          'A mockup for interactive catalogs, launches, and demos where visual detail sells the idea.',
-        tags: ['3D Viewer', 'Catalog', 'Product Demo'],
-        sections: [
-          {
-            kicker: 'Detail',
-            title: 'Explore, rotate, and understand',
-            body: 'The experience can show materials, scale, configurations, and key points without relying only on photography.',
-          },
-          {
-            kicker: 'Sales',
-            title: 'A demo available on any screen',
-            body: 'Built for sales teams, e-commerce, events, and presentations where the product needs to be explained quickly.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-build',
-    name: 'Hyper Build',
-    technology: 'AR + 3D',
-    gradient:
-      'radial-gradient(circle at 76% 28%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #e85d04 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Spatial Preview',
-        headline: 'Visualiza espacios, stands y arquitectura antes de construir.',
-        summary:
-          'Una maqueta para mostrar proyectos inmobiliarios, arquitectura efímera y espacios comerciales con claridad visual.',
-        tags: ['Spatial AR', 'Architecture', 'Preview'],
-        sections: [
-          {
-            kicker: 'Planeación',
-            title: 'Decidir con contexto espacial',
-            body: 'El usuario puede entender dimensiones, recorrido, presencia y materiales antes de pasar a producción.',
-          },
-          {
-            kicker: 'Aprobación',
-            title: 'Menos ambigüedad entre equipos',
-            body: 'La landing plantea un flujo para ventas, aprobación interna y presentación a clientes con visuales concretos.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Spatial Preview',
-        headline: 'Preview spaces, booths, and architecture before building.',
-        summary:
-          'A mockup for real estate, temporary architecture, and commercial spaces that need visual clarity.',
-        tags: ['Spatial AR', 'Architecture', 'Preview'],
-        sections: [
-          {
-            kicker: 'Planning',
-            title: 'Decide with spatial context',
-            body: 'Users can understand dimensions, flow, presence, and materials before moving into production.',
-          },
-          {
-            kicker: 'Approval',
-            title: 'Less ambiguity between teams',
-            body: 'The landing supports sales, internal approval, and client presentations with concrete visuals.',
-          },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'hyper-beauty',
-    name: 'Hyper Beauty',
-    technology: 'Virtual Try-On',
-    gradient:
-      'radial-gradient(circle at 34% 22%, rgba(255,255,255,0.45), transparent 16%), linear-gradient(145deg, #c77dff 0%, #0f3fff 100%)',
-    landing: {
-      es: {
-        eyebrow: 'Beauty Tech',
-        headline: 'Prueba tonos y estilos con una experiencia inmersiva.',
-        summary:
-          'Una maqueta para cosmética, skincare y cuidado personal con visualización interactiva y enfoque mobile first.',
-        tags: ['Beauty AR', 'Try-On', 'Personalization'],
-        sections: [
-          {
-            kicker: 'Personalización',
-            title: 'El usuario encuentra su versión ideal',
-            body: 'La experiencia puede explorar tonos, acabados, combinaciones y recomendaciones de forma rápida y visual.',
-          },
-          {
-            kicker: 'Compra',
-            title: 'Del descubrimiento a la acción',
-            body: 'La landing muestra un camino de decisión simple: probar, comparar, guardar y avanzar hacia compra o contacto.',
-          },
-        ],
-      },
-      en: {
-        eyebrow: 'Beauty Tech',
-        headline: 'Try shades and styles through an immersive experience.',
-        summary:
-          'A mockup for cosmetics, skincare, and personal care with interactive visualization and a mobile-first focus.',
-        tags: ['Beauty AR', 'Try-On', 'Personalization'],
-        sections: [
-          {
-            kicker: 'Personalization',
-            title: 'Users find their ideal version',
-            body: 'The experience can explore shades, finishes, combinations, and recommendations quickly and visually.',
-          },
-          {
-            kicker: 'Purchase',
-            title: 'From discovery to action',
-            body: 'The landing shows a simple decision path: try, compare, save, and move toward purchase or contact.',
+            client: 'European Union',
+            slug: 'union-europea',
+            quote:
+              'An Artificial Intelligence solution designed to offer users a smarter, more accessible, and more efficient experience.',
           },
         ],
       },

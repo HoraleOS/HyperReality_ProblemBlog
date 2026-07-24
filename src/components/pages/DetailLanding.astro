@@ -1,5 +1,11 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Locale } from '../../i18n/types';
+import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
+import ClientStorySet from './detail-cards/ClientStorySet.astro';
+import { products } from '../../config/products';
+import { portfolioLandings } from '../../config/portfolioLandings';
 
 type DetailSection = {
   kicker: string;
@@ -7,15 +13,23 @@ type DetailSection = {
   body: string;
 };
 
+type ClientStory = {
+  client: string;
+  slug: string;
+  quote: string;
+};
+
 interface Props {
   locale: Locale;
   kind: 'product' | 'portfolio';
+  slug: string;
   name: string;
   eyebrow: string;
   headline: string;
   summary: string;
   tags: string[];
   sections: DetailSection[];
+  clientStories?: ClientStory[];
   accent?: string;
   gradient?: string;
   poster?: string;
@@ -25,35 +39,69 @@ interface Props {
 const {
   locale,
   kind,
+  slug,
   name,
   eyebrow,
   headline,
-  summary,
   tags,
-  sections,
+  clientStories = [],
   accent = '#0f3fff',
   gradient = 'linear-gradient(145deg, #0f3fff 0%, #050507 100%)',
   poster,
   video,
 } = Astro.props;
 
+const publicDir = path.resolve(process.cwd(), 'public');
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const VIDEO_EXTS = new Set(['.mp4', '.webm']);
+
+function findMedia(relDir: string) {
+  const absDir = path.join(publicDir, relDir);
+  if (!fs.existsSync(absDir)) return { image: undefined, video: undefined };
+
+  const files = fs.readdirSync(absDir);
+  const videoFile = files.find((f) => VIDEO_EXTS.has(path.extname(f).toLowerCase()));
+  const imageFile = files.find((f) => IMAGE_EXTS.has(path.extname(f).toLowerCase()));
+
+  return {
+    video: videoFile ? `/${relDir}/${videoFile}` : undefined,
+    image: imageFile ? `/${relDir}/${imageFile}` : undefined,
+  };
+}
+
+const kindFolder = kind === 'product' ? 'products' : 'portfolio';
+
+const heroMedia =
+  kind === 'portfolio' ? findMedia(`media/${kindFolder}/${slug}/showcase`) : undefined;
+const resolvedVideo = heroMedia?.video ?? video;
+const resolvedPoster = heroMedia?.image ?? poster;
+
+const clientStoriesWithMedia = clientStories.map((story) => {
+  const base = `media/${kindFolder}/${slug}/${story.slug}`;
+  const showcase = findMedia(`${base}/showcase`);
+  const image = findMedia(`${base}/image`);
+
+  return {
+    ...story,
+    showcasePoster: showcase.image,
+    showcaseVideo: showcase.video,
+    imagePoster: image.image,
+    imageVideo: image.video,
+  };
+});
+
 const labels = {
   es: {
-    overview: 'Vision',
+    overview: 'Visión',
     video: kind === 'product' ? 'Video de servicio' : 'Video de portfolio',
     play: 'Reproducir',
     settings: 'Ajustes',
     fullscreen: 'Pantalla completa',
     story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
-    explore: 'Explorar',
-    about: 'Acerca de',
-    craft: 'Diseno',
-    impact: 'Impacto',
-    next: 'Siguiente',
-    closing:
-      kind === 'product'
-        ? 'Esta maqueta resume como el servicio puede presentarse con una narrativa visual clara, flexible y lista para adaptar a cada marca.'
-        : 'Esta maqueta muestra como el caso puede expandirse en una historia visual con contexto, piezas clave y resultados faciles de explorar.',
+    getInTouch: 'Contáctanos',
+    prevProduct: 'Anterior',
+    nextProduct: 'Siguiente',
+    siblingsNav: kind === 'product' ? 'Navegación entre servicios' : 'Navegación entre industrias',
   },
   en: {
     overview: 'Overview',
@@ -62,20 +110,42 @@ const labels = {
     settings: 'Settings',
     fullscreen: 'Fullscreen',
     story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
-    explore: 'Explore',
-    about: 'About',
-    craft: 'Craft',
-    impact: 'Impact',
-    next: 'Next',
-    closing:
-      kind === 'product'
-        ? 'This mockup shows how the service can be presented through a clear visual story that adapts to each brand.'
-        : 'This mockup shows how the case can expand into a visual story with context, key assets, and results that are easy to explore.',
+    getInTouch: 'Get in touch',
+    prevProduct: 'Previous',
+    nextProduct: 'Next',
+    siblingsNav: kind === 'product' ? 'Service navigation' : 'Industry navigation',
   },
 }[locale];
 
-const primarySection = sections[0];
-const secondarySection = sections[1] ?? sections[0];
+const homePath = locale === 'en' ? '/en/' : '/';
+const contactHref = `${homePath}#contacto`;
+
+const siblingItems =
+  kind === 'product'
+    ? (() => {
+        const index = products.findIndex((p) => p.slug === slug);
+        if (index === -1) return null;
+        const prev = products[(index - 1 + products.length) % products.length];
+        const next = products[(index + 1) % products.length];
+        const productPath = locale === 'en' ? '/en/products' : '/productos';
+        return {
+          prev: { name: prev.name[locale], href: `${productPath}/${prev.slug}` },
+          next: { name: next.name[locale], href: `${productPath}/${next.slug}` },
+        };
+      })()
+    : (() => {
+        const index = portfolioLandings.findIndex((p) => p.slug === slug);
+        if (index === -1) return null;
+        const prev =
+          portfolioLandings[(index - 1 + portfolioLandings.length) % portfolioLandings.length];
+        const next = portfolioLandings[(index + 1) % portfolioLandings.length];
+        const portfolioPath = locale === 'en' ? '/en/portfolio' : '/portfolio';
+        return {
+          prev: { name: prev.name[locale], href: `${portfolioPath}/${prev.slug}` },
+          next: { name: next.name[locale], href: `${portfolioPath}/${next.slug}` },
+        };
+      })();
+
 const splitTitleLines = (text: string, firstWordOnly = false) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length <= 1) return [text, ''];
@@ -85,34 +155,6 @@ const splitTitleLines = (text: string, firstWordOnly = false) => {
 };
 
 const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hyper '));
-const primaryTitleLines = splitTitleLines(primarySection.title);
-const secondaryTitleLines = splitTitleLines(secondarySection.title);
-const visualCards = [
-  {
-    label: tags[0] ?? name,
-    tilt: '-5deg',
-    shift: '0%',
-    position: 'right',
-    reveal: 'right',
-    variant: 'summary',
-  },
-  {
-    label: tags[1] ?? labels.story,
-    tilt: '4deg',
-    shift: '6%',
-    position: 'center',
-    reveal: 'right',
-    variant: 'showcase',
-  },
-  {
-    label: tags[2] ?? eyebrow,
-    tilt: '-6deg',
-    shift: '2%',
-    position: 'left',
-    reveal: 'left',
-    variant: 'image',
-  },
-];
 ---
 
 <main
@@ -122,19 +164,20 @@ const visualCards = [
 >
   <section data-detail-hero>
     <div data-detail-copy data-reveal-left>
-      <span data-detail-kicker>{eyebrow}</span>
       <h1>
         <span data-detail-title-line>{heroTitleLines[0]}</span>
         {
           heroTitleLines[1] ? (
-            <span data-detail-title-line data-detail-title-accent>
-              {heroTitleLines[1]}
-            </span>
+            <>
+              {' '}
+              <span data-detail-title-line data-detail-title-accent>
+                {heroTitleLines[1]}
+              </span>
+            </>
           ) : null
         }
       </h1>
       <p data-detail-headline>{headline}</p>
-      <p data-detail-summary>{summary}</p>
       <ul data-detail-tags aria-label={labels.overview}>
         {tags.map((tag) => <li>{tag}</li>)}
       </ul>
@@ -143,9 +186,15 @@ const visualCards = [
     <div data-detail-media-wrap data-follow-media data-reveal-right>
       <div data-detail-video-frame aria-label={labels.video}>
         {
-          video ? (
-            <video controls poster={poster} playsinline preload="metadata" data-detail-video>
-              <source src={video} type="video/mp4" />
+          resolvedVideo ? (
+            <video
+              controls
+              poster={resolvedPoster}
+              playsinline
+              preload="metadata"
+              data-detail-video
+            >
+              <source src={resolvedVideo} type="video/mp4" />
               <track kind="captions" />
             </video>
           ) : (
@@ -169,117 +218,172 @@ const visualCards = [
   </section>
 
   <section data-detail-story aria-label={labels.story}>
-    <div data-detail-story-copy>
-      <article data-detail-story-panel data-reveal-left>
-        <span>{primarySection.kicker}</span>
-        <h2>
-          <span data-detail-title-line>{primaryTitleLines[0]}</span>
-          {
-            primaryTitleLines[1] ? (
-              <span data-detail-title-line data-detail-title-accent>
-                {primaryTitleLines[1]}
-              </span>
-            ) : null
-          }
-        </h2>
-        <p>{primarySection.body}</p>
-      </article>
-
-      <article data-detail-story-panel data-reveal-right>
-        <span>{secondarySection.kicker}</span>
-        <h2>
-          <span data-detail-title-line>{secondaryTitleLines[0]}</span>
-          {
-            secondaryTitleLines[1] ? (
-              <span data-detail-title-line data-detail-title-accent>
-                {secondaryTitleLines[1]}
-              </span>
-            ) : null
-          }
-        </h2>
-        <p>{secondarySection.body}</p>
-      </article>
-    </div>
-
-    <div data-detail-magnetic-grid>
-      {
-        visualCards.map((card) => (
-          <figure
-            data-detail-magnetic-card
-            data-card-position={card.position}
-            data-card-variant={card.variant}
-            style={`--card-tilt:${card.tilt};--card-shift:${card.shift};`}
-            data-reveal={card.reveal}
-          >
-            <div data-detail-magnet-inner data-follow-media>
-              {card.variant === 'summary' ? (
-                <div data-detail-mock-summary>
-                  <div data-detail-mock-kicker>
-                    <span />
-                    <small>{card.label}</small>
-                  </div>
-                  <strong>{secondarySection.title}</strong>
-                  <p>{secondarySection.body}</p>
-                  <span data-detail-mock-pill>{labels.explore}</span>
-                </div>
-              ) : card.variant === 'showcase' ? (
-                <div data-detail-mock-showcase>
-                  <div data-detail-mock-nav>
-                    <strong>{name}</strong>
-                    <span>{labels.about}</span>
-                    <span>{labels.craft}</span>
-                    <span>{labels.impact}</span>
-                  </div>
-                  <h3>{name}</h3>
-                  <ul>
-                    {tags.slice(0, 4).map((tag) => (
-                      <li>{tag}</li>
-                    ))}
-                  </ul>
-                  <div data-detail-mock-media>
-                    {poster ? (
-                      <img src={poster} alt="" loading="lazy" />
-                    ) : (
-                      <div data-detail-device-fill aria-hidden="true">
-                        <span>{name}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div data-detail-mock-image>
-                    {poster ? (
-                      <img src={poster} alt="" loading="lazy" />
-                    ) : (
-                      <div data-detail-device-fill aria-hidden="true">
-                        <span>{name}</span>
-                      </div>
-                    )}
-                  </div>
-                  <figcaption>{card.label}</figcaption>
-                </>
-              )}
-            </div>
-          </figure>
-        ))
-      }
-    </div>
-
-    <p data-detail-closing data-reveal-right data-detail-closing-label={labels.next}>
-      {labels.closing}
-    </p>
+    {
+      clientStoriesWithMedia.map((story, index) => (
+        <ClientStorySet
+          client={story.client}
+          quote={story.quote}
+          kicker={eyebrow}
+          tags={tags}
+          mirrored={index % 2 === 1}
+          showcasePoster={story.showcasePoster}
+          showcaseVideo={story.showcaseVideo}
+          imagePoster={story.imagePoster}
+          imageVideo={story.imageVideo}
+        />
+      ))
+    }
   </section>
+
+  {
+    siblingItems && (
+      <section data-detail-siblings aria-label={labels.siblingsNav}>
+        <div data-detail-siblings-pill data-kind={kind}>
+          <a data-detail-sibling data-detail-sibling-prev href={siblingItems.prev.href}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20 12H4M4 12l6-6M4 12l6 6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>
+              <small>{labels.prevProduct}</small>
+              {siblingItems.prev.name}
+            </span>
+          </a>
+          <span data-detail-siblings-divider aria-hidden="true" />
+          <a data-detail-sibling data-detail-sibling-next href={siblingItems.next.href}>
+            <span>
+              <small>{labels.nextProduct}</small>
+              {siblingItems.next.name}
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 12h16M20 12l-6-6M20 12l-6 6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+      </section>
+    )
+  }
 </main>
 
-<style>
+<a data-detail-contact-cta href={contactHref}>
+  {labels.getInTouch}
+</a>
+
+<div data-detail-scroll-hint aria-hidden="true">
+  <ScrollHintLabel />
+</div>
+
+<style is:global>
+  [data-detail-contact-cta] {
+    position: fixed;
+    top: clamp(1rem, 2.2vw, 1.4rem);
+    left: 50%;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 38px;
+    padding: 0 1.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    background: linear-gradient(
+      to right,
+      #0f3fff 50%,
+      color-mix(in srgb, var(--color-foreground) 8%, transparent) 50%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--color-foreground);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transform: translateX(-50%);
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease,
+      border-color 0.25s ease,
+      transform 0.2s ease,
+      opacity 0.25s ease;
+  }
+
+  [data-detail-contact-cta].is-story-obscured {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  @media (max-width: 1279px) {
+    [data-detail-contact-cta] {
+      top: max(0.65rem, env(safe-area-inset-top));
+    }
+  }
+
+  @media (max-width: 767px) {
+    [data-detail-contact-cta] {
+      top: calc(max(0.65rem, env(safe-area-inset-top)) + 3rem);
+    }
+  }
+
+  [data-detail-scroll-hint] {
+    display: none;
+  }
+
+  [data-detail-contact-cta]:hover,
+  [data-detail-contact-cta]:focus-visible {
+    background-position: 0% 0;
+    color: #ffffff;
+    border-color: rgba(15, 63, 255, 0.7);
+    transform: translate(-50%, -2px);
+  }
+
+  [data-theme='light'] [data-detail-contact-cta] {
+    background: linear-gradient(to right, #0f3fff 50%, rgba(0, 0, 0, 0.05) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+  }
+
+  [data-theme='light'] [data-detail-contact-cta]:hover,
+  [data-theme='light'] [data-detail-contact-cta]:focus-visible {
+    background-position: 0% 0;
+    color: #ffffff;
+    border-color: #0f3fff;
+  }
+
+  [data-detail-contact-cta]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
   [data-detail-page] {
+    position: relative;
+    z-index: 0;
     min-height: 100vh;
     overflow: clip;
-    background: var(--color-background);
+    background: transparent;
     color: var(--color-foreground);
     --detail-mock-surface: color-mix(in srgb, var(--color-foreground) 92%, var(--color-background));
     --detail-mock-ink: var(--color-background);
+  }
+
+  [data-theme='light'] [data-detail-page] {
+    --detail-mock-surface: #e0e5f2;
+    --detail-mock-ink: #050505;
   }
 
   [data-detail-hero] {
@@ -296,19 +400,7 @@ const visualCards = [
     min-width: 0;
   }
 
-  [data-detail-kicker],
-  [data-detail-story-panel] > span,
-  [data-detail-closing]::before {
-    color: var(--detail-accent);
-    font-size: clamp(0.72rem, 2.8vw, 0.85rem);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-
   [data-detail-copy] h1 {
-    display: grid;
-    gap: 0.02em;
     margin: 0;
     color: var(--color-foreground);
     font-family: var(--font-display);
@@ -319,31 +411,17 @@ const visualCards = [
     text-transform: uppercase;
   }
 
-  [data-detail-title-line] {
-    display: block;
-  }
-
   [data-detail-title-accent] {
     color: var(--detail-accent);
   }
 
-  [data-detail-headline],
-  [data-detail-summary] {
+  [data-detail-headline] {
     margin: 0;
     max-width: 42rem;
-  }
-
-  [data-detail-headline] {
     color: color-mix(in srgb, var(--color-foreground) 90%, transparent);
     font-size: clamp(1.15rem, 5vw, 2.25rem);
     font-weight: 700;
     line-height: 1.04;
-  }
-
-  [data-detail-summary] {
-    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
-    font-size: clamp(0.98rem, 4vw, 1.2rem);
-    line-height: 1.55;
   }
 
   [data-detail-tags] {
@@ -359,8 +437,8 @@ const visualCards = [
     padding: 0.55rem 0.78rem;
     border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-card) 72%, transparent);
-    color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
+    background: var(--detail-accent);
+    color: #ffffff;
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -419,7 +497,9 @@ const visualCards = [
   [data-detail-video-mock],
   [data-detail-product-visual],
   [data-detail-mock-media] img,
+  [data-detail-mock-media] video,
   [data-detail-mock-image] img,
+  [data-detail-mock-image] video,
   [data-detail-device-fill] {
     width: 100%;
     height: 100%;
@@ -435,24 +515,10 @@ const visualCards = [
     object-fit: cover;
   }
 
-  [data-detail-page][data-detail-kind='portfolio']
-    [data-card-position='center']
-    [data-detail-mock-media] {
-    aspect-ratio: auto;
-    display: grid;
-    min-height: 0;
-    place-items: center;
-  }
-
-  [data-detail-page][data-detail-kind='portfolio']
-    [data-card-position='center']
-    [data-detail-mock-media]
-    img {
-    height: auto;
-    max-height: min(54svh, clamp(12rem, 32vw, 22rem));
-    max-width: 100%;
+  [data-detail-mock-media] video,
+  [data-detail-mock-image] video {
+    background: #05050a;
     object-fit: contain;
-    width: auto;
   }
 
   [data-detail-video-mock],
@@ -539,51 +605,151 @@ const visualCards = [
     display: grid;
     gap: clamp(2.2rem, 8vw, 4rem);
     padding: clamp(4.5rem, 14vw, 8rem) clamp(1.25rem, 6vw, 4rem) clamp(5rem, 16vw, 9rem);
-    background:
-      radial-gradient(
-        circle at 50% 36%,
-        color-mix(in srgb, var(--detail-accent) 12%, transparent),
-        transparent 34rem
-      ),
-      var(--color-background);
   }
 
-  [data-detail-story-copy] {
-    display: grid;
-    gap: clamp(1.25rem, 6vw, 2.5rem);
+  [data-detail-siblings] {
+    display: flex;
+    justify-content: center;
+    padding: 0 clamp(1.25rem, 6vw, 4rem) clamp(4rem, 11vw, 5.5rem);
   }
 
-  [data-detail-story-panel] {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 40rem;
+  [data-detail-siblings-pill] {
+    --sibling-width: 14.75rem;
+    display: flex;
+    align-items: stretch;
+    height: 46px;
+    max-width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
   }
 
-  [data-detail-story-panel]:nth-child(2) {
-    justify-self: end;
+  [data-detail-siblings-pill][data-kind='portfolio'] {
+    --sibling-width: 21rem;
   }
 
-  [data-detail-story-panel] h2,
-  [data-detail-story-panel] p,
-  [data-detail-closing] {
-    margin: 0;
-  }
-
-  [data-detail-story-panel] h2 {
-    display: grid;
-    gap: 0.04em;
+  [data-detail-sibling] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: var(--sibling-width);
+    min-width: 0;
+    padding: 0 1.3rem;
+    background-size: 200% 100%;
     color: var(--color-foreground);
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 7vw, 3.5rem);
-    line-height: 0.9;
-    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease;
   }
 
-  [data-detail-story-panel] p,
-  [data-detail-closing] {
-    color: color-mix(in srgb, var(--color-foreground) 74%, transparent);
-    font-size: clamp(1rem, 3.8vw, 1.18rem);
-    line-height: 1.6;
+  [data-detail-sibling-prev] {
+    justify-content: flex-start;
+    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-position: 0% 0;
+  }
+
+  [data-detail-sibling-next] {
+    justify-content: flex-end;
+    text-align: right;
+    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-position: 100% 0;
+  }
+
+  [data-detail-sibling-prev]:hover,
+  [data-detail-sibling-prev]:focus-visible {
+    background-position: 100% 0;
+  }
+
+  [data-detail-sibling-next]:hover,
+  [data-detail-sibling-next]:focus-visible {
+    background-position: 0% 0;
+  }
+
+  [data-detail-sibling]:hover,
+  [data-detail-sibling]:focus-visible {
+    color: #ffffff;
+    outline: none;
+  }
+
+  [data-detail-siblings-divider] {
+    align-self: center;
+    width: 1px;
+    height: 60%;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  }
+
+  [data-detail-sibling] svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  [data-detail-sibling] span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  [data-detail-sibling] small {
+    font-family: inherit;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  [data-theme='light'] [data-detail-siblings-pill] {
+    border-color: rgba(15, 63, 255, 0.2);
+    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  }
+
+  [data-theme='light'] [data-detail-sibling-prev] {
+    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+  }
+
+  [data-theme='light'] [data-detail-sibling-next] {
+    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+  }
+
+  [data-theme='light'] [data-detail-sibling]:hover,
+  [data-theme='light'] [data-detail-sibling]:focus-visible {
+    color: #ffffff;
+  }
+
+  @media (max-width: 639px) {
+    [data-detail-siblings-pill] {
+      width: 100%;
+      height: auto;
+      min-height: 46px;
+    }
+
+    [data-detail-sibling] {
+      flex: 1 1 0;
+      width: auto;
+      padding: 0.5rem 0.75rem;
+    }
+
+    [data-detail-sibling] span {
+      font-size: 0.62rem;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
   }
 
   [data-detail-magnetic-grid] {
@@ -591,7 +757,12 @@ const visualCards = [
     gap: clamp(2rem, 8vw, 3.5rem);
   }
 
+  [data-detail-magnetic-grid][data-client-story-set] {
+    margin-top: clamp(3rem, 12vw, 5rem);
+  }
+
   [data-detail-magnetic-card] {
+    position: relative;
     margin: 0;
     transform: perspective(900px) rotate(var(--card-tilt))
       translateY(calc(var(--card-shift) + var(--card-extra-shift, 0%)));
@@ -649,63 +820,35 @@ const visualCards = [
   }
 
   [data-detail-mock-summary] strong {
-    max-width: 12ch;
+    max-width: 14ch;
     color: var(--detail-mock-ink);
     font-family: var(--font-display);
-    font-size: clamp(1.55rem, 3.4vw, 3rem);
+    font-size: clamp(1.9rem, 4vw, 3.6rem);
     font-weight: 700;
     line-height: 0.98;
   }
 
   [data-detail-mock-summary] p {
-    max-width: 28rem;
+    max-width: 32rem;
     margin: 0;
     color: color-mix(in srgb, var(--detail-mock-ink) 70%, transparent);
-    font-size: clamp(0.78rem, 1.5vw, 0.98rem);
-    line-height: 1.35;
-  }
-
-  [data-detail-mock-pill] {
-    width: max-content;
-    margin-top: 0.25rem;
-    padding: 0.72rem 1.2rem;
-    border-radius: 999rem;
-    background: color-mix(in srgb, var(--detail-accent) 18%, var(--detail-mock-surface));
-    color: var(--detail-mock-ink);
-    font-size: clamp(0.76rem, 1.2vw, 0.9rem);
-    font-weight: 700;
+    font-size: clamp(0.95rem, 1.7vw, 1.16rem);
+    line-height: 1.45;
   }
 
   [data-detail-mock-showcase] {
+    container-type: inline-size;
     display: grid;
     gap: clamp(0.9rem, 2vw, 1.35rem);
-    padding: clamp(1.3rem, 3vw, 2.4rem);
+    padding: clamp(2.2rem, 4.5vw, 3rem) clamp(1.3rem, 3vw, 2.4rem) clamp(1.3rem, 3vw, 2.4rem);
     border-radius: clamp(1.3rem, 3.2vw, 2.4rem);
   }
 
-  [data-detail-mock-nav] {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.8rem, 2.4vw, 2rem);
-    color: color-mix(in srgb, var(--detail-mock-ink) 72%, transparent);
-    font-size: clamp(0.62rem, 1.2vw, 0.82rem);
-    line-height: 1;
-  }
-
-  [data-detail-mock-nav] strong {
-    margin-right: auto;
-    color: var(--detail-accent);
-    font-family: var(--font-display);
-    font-size: clamp(0.8rem, 1.7vw, 1.1rem);
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
   [data-detail-mock-showcase] h3 {
-    margin: clamp(0.5rem, 2vw, 1.3rem) 0 0;
+    margin: 0;
     color: var(--detail-mock-ink);
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6.6vw, 6.9rem);
+    font-size: clamp(2.25rem, 14cqi, 4.75rem);
     font-weight: 700;
     line-height: 0.82;
     text-align: center;
@@ -715,32 +858,49 @@ const visualCards = [
   [data-detail-mock-showcase] ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem 1.1rem;
+    gap: 0.35rem 0.55rem;
     margin: 0;
     padding: 0;
     list-style: none;
     color: color-mix(in srgb, var(--detail-accent) 70%, var(--detail-mock-ink));
-    font-size: clamp(0.62rem, 1.2vw, 0.82rem);
+    font-size: clamp(0.55rem, 1vw, 0.7rem);
     line-height: 1.1;
   }
 
   [data-detail-mock-showcase] li::before {
     content: '/';
-    margin-right: 0.55rem;
+    margin-right: 0.35rem;
     color: color-mix(in srgb, var(--detail-accent) 42%, transparent);
   }
 
   [data-detail-mock-media] {
     position: relative;
     overflow: hidden;
+    aspect-ratio: 1.42 / 1;
     min-height: clamp(11rem, 23vw, 21rem);
     border-radius: clamp(0.9rem, 2vw, 1.45rem);
     background: var(--detail-gradient);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.12),
+      0 10px 28px rgba(15, 23, 42, 0.16),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   }
 
   [data-detail-mock-image] {
     aspect-ratio: 1.42 / 1;
     border-radius: clamp(1.05rem, 3vw, 2rem);
+  }
+
+  [data-detail-mock-media][data-video-orientation='portrait'],
+  [data-detail-mock-image][data-video-orientation='portrait'] {
+    aspect-ratio: var(--detail-video-aspect, 9 / 16);
+    min-height: 0;
+  }
+
+  [data-detail-mock-media][data-video-orientation='landscape'],
+  [data-detail-mock-image][data-video-orientation='landscape'] {
+    aspect-ratio: var(--detail-video-aspect, 16 / 9);
+    min-height: 0;
   }
 
   [data-detail-magnetic-card] figcaption {
@@ -758,23 +918,16 @@ const visualCards = [
     text-align: right;
   }
 
-  [data-detail-closing] {
-    max-width: 46rem;
-    justify-self: start;
-  }
-
-  [data-detail-closing]::before {
-    content: attr(data-detail-closing-label);
-    display: block;
-    margin-bottom: 0.8rem;
-    font-size: clamp(1.55rem, 5vw, 2.25rem);
-    line-height: 0.9;
-  }
-
   [data-theme='light'] [data-detail-product-visual] span,
   [data-theme='light'] [data-detail-device-fill] span,
   [data-theme='light'] [data-detail-video-controls] {
     color: #ffffff;
+  }
+
+  [data-theme='light'] [data-detail-mock-summary],
+  [data-theme='light'] [data-detail-mock-showcase],
+  [data-theme='light'] [data-detail-mock-image] {
+    background: #e0e5f2;
   }
 
   @media (min-width: 760px) {
@@ -782,16 +935,11 @@ const visualCards = [
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
     }
 
-    [data-detail-story-copy] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-    }
-
     [data-detail-magnetic-grid] {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(4rem, auto));
       align-items: center;
-      min-height: clamp(48rem, 82vw, 68rem);
+      min-height: clamp(48rem, 84vw, 68rem);
       gap: clamp(1rem, 2.4vw, 2rem);
     }
 
@@ -806,61 +954,82 @@ const visualCards = [
 
     [data-card-position='center'] {
       grid-column: 3 / 11;
-      grid-row: 2 / 7;
+      grid-row: 3 / 7;
       align-self: center;
       justify-self: center;
       width: min(100%, 64rem);
       z-index: 3;
     }
 
-    [data-detail-page][data-detail-kind='portfolio'] [data-card-position='center'] {
-      width: min(100%, 34rem);
+    [data-detail-page][data-detail-kind='portfolio']
+      [data-client-story-set]
+      [data-card-variant='summary'] {
+      inset-inline-start: clamp(-6rem, -6vw, -3rem);
     }
 
     [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-showcase] {
-      padding: clamp(1rem, 2vw, 1.6rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-showcase]
-      h3 {
-      font-size: clamp(2rem, 4vw, 4.25rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-media] {
-      height: auto;
-      min-height: 0;
+      [data-client-story-set][data-mirrored]
+      [data-card-variant='summary'] {
+      inset-inline-start: clamp(3rem, 6vw, 6rem);
     }
 
     [data-card-position='left'] {
       grid-column: 1 / 6;
-      grid-row: 6 / 9;
+      grid-row: 7 / 9;
       align-self: end;
       justify-self: start;
       width: min(100%, 42rem);
       z-index: 2;
-      --card-extra-shift: 10%;
+      --card-extra-shift: 2%;
     }
 
-    [data-detail-closing] {
-      max-width: min(42vw, 34rem);
+    [data-detail-magnetic-grid][data-mirrored] [data-card-position='right'] {
+      grid-column: 1 / 6;
+      justify-self: start;
+    }
+
+    [data-detail-magnetic-grid][data-mirrored] [data-card-position='left'] {
+      grid-column: 8 / 13;
       justify-self: end;
+    }
+
+    [data-detail-magnetic-grid][data-client-story-set] {
+      margin-top: clamp(4rem, 10vw, 8rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-client-story-set][data-showcase-kind='video'] [data-card-variant='summary'] {
+      inset-inline-start: clamp(-6rem, -6vw, -3rem);
+    }
+
+    [data-client-story-set][data-showcase-kind='video'][data-mirrored]
+      [data-card-variant='summary'] {
+      inset-inline-start: clamp(3rem, 6vw, 6rem);
+    }
+
+    [data-card-position='center'][data-card-has-video] {
+      width: min(56%, 29rem);
+    }
+
+    [data-card-position='center'][data-card-has-video]:has([data-video-orientation='landscape']) {
+      width: min(84%, 44rem);
+    }
+
+    [data-card-position='left'][data-card-has-video] {
+      width: min(50%, 21rem);
     }
   }
 
   @media (min-width: 1180px) {
     [data-detail-hero],
-    [data-detail-story] {
+    [data-detail-story],
+    [data-detail-siblings] {
       padding-inline: clamp(4rem, 9vw, 11rem);
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(4.3rem, 6.2vw, 7.2rem);
+      font-size: clamp(3.6rem, 4.8vw, 5.8rem);
     }
   }
 
@@ -884,15 +1053,19 @@ const visualCards = [
       width: min(100%, calc(100vw - 2.5rem));
       max-height: min(58svh, 35rem);
     }
-
-    [data-card-position='left'] {
-      --card-extra-shift: 13%;
-    }
   }
 
   @media (max-width: 1023px) and (orientation: portrait) {
     [data-detail-hero] {
       grid-template-columns: 1fr;
+    }
+
+    [data-detail-copy] h1 {
+      font-size: clamp(3rem, 7.6vw, 4.7rem);
+    }
+
+    [data-detail-headline] {
+      font-size: clamp(1.1rem, 3.6vw, 1.7rem);
     }
   }
 
@@ -917,22 +1090,12 @@ const visualCards = [
       --card-extra-shift: 0%;
     }
 
-    [data-card-position='left'] {
-      margin-top: clamp(1.4rem, 9vw, 2.8rem);
-    }
-
     [data-card-position='right'] figcaption,
     [data-card-position='center'] figcaption,
     [data-card-position='left'] figcaption {
       justify-self: end;
       max-width: min(100%, 16rem);
       text-align: right;
-    }
-
-    [data-detail-closing] {
-      justify-self: end;
-      max-width: min(100%, 22rem);
-      text-align: left;
     }
   }
 
@@ -945,15 +1108,11 @@ const visualCards = [
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(2.4rem, 7.5vw, 4.6rem);
+      font-size: clamp(2.2rem, 6.4vw, 4rem);
     }
 
     [data-detail-headline] {
       font-size: clamp(1rem, 3.1vw, 1.45rem);
-    }
-
-    [data-detail-summary] {
-      font-size: clamp(0.85rem, 2vw, 1rem);
     }
 
     [data-detail-video-frame] {
@@ -1007,6 +1166,22 @@ const visualCards = [
     }
   }
 
+  @media (max-width: 1279px) {
+    html[data-mobile-scroll-indicator-active] [data-detail-scroll-hint] {
+      position: fixed;
+      right: calc(
+        max(1rem, env(safe-area-inset-right)) + var(--scroll-indicator-visual-inset-right, 0px) +
+          2.1rem
+      );
+      bottom: calc(
+        max(1rem, env(safe-area-inset-bottom)) + var(--scroll-indicator-visual-inset, 0px) + 1.2rem
+      );
+      z-index: 40;
+      display: block;
+      pointer-events: none;
+    }
+  }
+
   @media (hover: none), (max-width: 759px) {
     [data-detail-media-wrap],
     [data-detail-magnet-inner] {
@@ -1025,9 +1200,43 @@ const visualCards = [
     const page = document.querySelector<HTMLElement>('[data-detail-page]');
     if (!page) return;
 
+    const contactCta = document.querySelector<HTMLElement>('[data-detail-contact-cta]');
+
+    const storyCards = Array.from(
+      page.querySelectorAll<HTMLElement>('[data-detail-story] [data-detail-magnetic-card]'),
+    );
+    if (contactCta && storyCards.length > 0) {
+      let ticking = false;
+      const checkStoryOverlap = () => {
+        ticking = false;
+        const ctaRect = contactCta.getBoundingClientRect();
+        const overlaps = storyCards.some((card) => {
+          const rect = card.getBoundingClientRect();
+          return (
+            rect.top < ctaRect.bottom &&
+            rect.bottom > ctaRect.top &&
+            rect.left < ctaRect.right &&
+            rect.right > ctaRect.left
+          );
+        });
+        contactCta.classList.toggle('is-story-obscured', overlaps);
+      };
+      const queueCheck = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(checkStoryOverlap);
+      };
+      window.addEventListener('scroll', queueCheck, { passive: true });
+      window.addEventListener('resize', queueCheck);
+      queueCheck();
+    }
+
     const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
+    const orientationFrameSelector =
+      '[data-detail-video-frame], [data-detail-mock-media], [data-detail-mock-image]';
+
     for (const video of videos) {
-      const frame = video.closest<HTMLElement>('[data-detail-video-frame]');
+      const frame = video.closest<HTMLElement>(orientationFrameSelector);
       if (!frame) continue;
 
       const applyVideoOrientation = () => {
@@ -1051,16 +1260,35 @@ const visualCards = [
       video.muted = true;
     };
 
+    let activeVideo: HTMLVideoElement | null = null;
+
+    const activateVideo = (video: HTMLVideoElement) => {
+      if (activeVideo && activeVideo !== video) deactivateVideo(activeVideo);
+      activeVideo = video;
+      video.muted = false;
+      const playAttempt = video.play();
+      if (playAttempt !== undefined) {
+        playAttempt.catch(() => {
+          video.muted = true;
+          void video.play().catch(() => {});
+        });
+      }
+    };
+
     if ('IntersectionObserver' in window && videos.length > 0) {
       const videoLifecycleObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (!entry.isIntersecting) {
-              deactivateVideo(entry.target as HTMLVideoElement);
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) {
+              activateVideo(video);
+            } else {
+              if (activeVideo === video) activeVideo = null;
+              deactivateVideo(video);
             }
           }
         },
-        { threshold: 0.15 },
+        { threshold: 0.5 },
       );
 
       for (const video of videos) {
@@ -1070,6 +1298,7 @@ const visualCards = [
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        activeVideo = null;
         for (const video of videos) {
           deactivateVideo(video);
         }

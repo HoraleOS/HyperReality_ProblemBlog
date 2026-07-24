@@ -10,7 +10,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
+  width: var(--sm-visual-viewport-width, 100vw);
   height: 100vh;
   z-index: 40;
   overflow: hidden;
@@ -79,15 +79,17 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 38px;
   background: transparent;
   border: none;
   cursor: pointer;
   font-weight: 500;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   letter-spacing: 0.04em;
   line-height: 1;
-  padding: 0.4rem 0.2rem;
+  padding: 0 0.4rem;
 }
 
 .sm-toggle:focus-visible {
@@ -118,9 +120,9 @@
 
 .sm-icon {
   position: relative;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -474,8 +476,8 @@
   border-radius: 8px;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.85);
-  height: 2.1rem;
-  min-width: 2.1rem;
+  height: 38px;
+  min-width: 38px;
   padding: 0 0.55rem;
   transition:
     background-position 0.4s ease,
@@ -524,15 +526,16 @@
 }
 
 @media (max-width: 1279px) {
+  .staggered-menu-header {
+    padding: max(0.65rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.65rem
+      max(0.75rem, env(safe-area-inset-left));
+  }
+
   .staggered-menu-panel,
   .sm-prelayers {
     width: 100%;
     left: 0;
     right: 0;
-  }
-
-  .sm-header-right {
-    gap: 0;
   }
 
   .sm-header-right .sm-menu-controls {

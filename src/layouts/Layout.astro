@@ -3,6 +3,8 @@ import '../styles/global.css';
 import { defaultLocale } from '../i18n/config';
 import type { Locale } from '../i18n/types';
 import Preloader from '../components/ui/Preloader';
+import GlobalScrollIndicator from '../components/ui/GlobalScrollIndicator.astro';
+import CursorGlow from '../components/ui/CursorGlow.astro';
 
 interface Props {
   title?: string;
@@ -11,6 +13,8 @@ interface Props {
   canonical?: string;
   theme?: 'dark' | 'light';
   showPreloader?: boolean;
+  preloadStatueModel?: boolean;
+  showScrollHintLabel?: boolean;
 }
 
 const {
@@ -20,6 +24,8 @@ const {
   canonical,
   theme = 'dark',
   showPreloader = true,
+  preloadStatueModel = false,
+  showScrollHintLabel = false,
 } = Astro.props;
 
 const siteUrl = Astro.site || Astro.url.origin;
@@ -32,6 +38,18 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    {
+      preloadStatueModel ? (
+        <link
+          rel="preload"
+          href="/models/statue-humanoid.glb"
+          as="fetch"
+          type="model/gltf-binary"
+          crossorigin="anonymous"
+          media="(min-width: 1280px)"
+        />
+      ) : null
+    }
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -92,6 +110,8 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
     class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring"
   >
     {showPreloader ? <Preloader client:load /> : null}
+    <CursorGlow />
     <slot />
+    <GlobalScrollIndicator showLabel={showScrollHintLabel} />
   </body>
 </html>

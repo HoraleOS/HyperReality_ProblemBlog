@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { StaggeredMenu } from './StaggeredMenu';
 import type { StaggeredMenuItem } from './StaggeredMenu';
 import { socialLinks } from '@config/socials';
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function ThemeToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
   return (
@@ -85,15 +87,29 @@ interface NavigationHeaderProps {
 }
 
 export default function NavigationHeader({ logoUrl, items, locale }: NavigationHeaderProps) {
-  const [availableItems, setAvailableItems] = useState<StaggeredMenuItem[]>([]);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const stored = localStorage.getItem('hr-theme');
-    const current = document.documentElement.getAttribute('data-theme');
-    return (stored ?? current ?? 'dark') !== 'light';
-  });
+  const [isDark, setIsDark] = useState(true);
+  const isEN = locale === 'en';
+  const menuLabels = isEN
+    ? {
+        navAriaLabel: 'Main navigation',
+        logoAriaLabel: 'HyperReality — Home',
+        openMenuAriaLabel: 'Open menu',
+        closeMenuAriaLabel: 'Close menu',
+        panelAriaLabel: 'Navigation menu',
+        openLabel: 'Menu',
+        closeLabel: 'Close',
+      }
+    : {
+        navAriaLabel: 'Navegación principal',
+        logoAriaLabel: 'HyperReality — Inicio',
+        openMenuAriaLabel: 'Abrir menú',
+        closeMenuAriaLabel: 'Cerrar menú',
+        panelAriaLabel: 'Menú de navegación',
+        openLabel: 'Menú',
+        closeLabel: 'Cerrar',
+      };
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const stored = localStorage.getItem('hr-theme');
     const current = document.documentElement.getAttribute('data-theme');
     const resolved = stored ?? current ?? 'dark';
@@ -101,14 +117,6 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
     setIsDark(dark);
     document.documentElement.setAttribute('data-theme', resolved);
   }, []);
-
-  useEffect(() => {
-    const resolvedItems = items.filter((item) => {
-      if (!item.link.startsWith('#')) return true;
-      return Boolean(document.getElementById(item.link.slice(1)));
-    });
-    setAvailableItems(resolvedItems);
-  }, [items]);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -127,7 +135,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
     </div>
   );
 
-  const socialAria = locale === 'en' ? 'Social media' : 'Redes sociales';
+  const socialAria = isEN ? 'Social media' : 'Redes sociales';
 
   const renderPanelExtras = () => (
     <div className="sm-panel-extras-inner">
@@ -156,7 +164,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
   return (
     <StaggeredMenu
       position="right"
-      items={availableItems}
+      items={items}
       logoUrl={logoUrl}
       logoLabel={logoLabel}
       colors={isDark ? ['#0a0a12', '#0F3FFF'] : ['#f0f0f0', '#0F3FFF']}
@@ -171,8 +179,7 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
       rightExtras={renderControls()}
       panelTopExtras={renderControls()}
       panelExtras={renderPanelExtras()}
-      openLabel="Menu"
-      closeLabel="Close"
+      {...menuLabels}
     />
   );
 }

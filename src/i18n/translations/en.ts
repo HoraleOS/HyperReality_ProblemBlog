@@ -13,8 +13,9 @@ export const en: TranslationSchema = {
     about: 'About',
     problem: 'The Problem',
     products: 'Products',
-    portfolio: 'Portfolio',
+    portfolio: 'Industries',
     process: 'Process',
+    clients: 'Clients',
     blog: 'Blog',
     contact: 'Contact',
   },
@@ -29,6 +30,8 @@ export const en: TranslationSchema = {
     subtitle: 'We create immersive experiences that connect, surprise, and generate impact.',
     cta: 'SEE EXPERIENCES',
     scrollHint: 'SCROLL TO EXPLORE',
+    readyLine1: 'READY FOR',
+    readyLine2: 'HYPERREALITY?',
   },
   about: {
     label: 'About Us',
@@ -132,6 +135,9 @@ export const en: TranslationSchema = {
     title1: 'FROM THE',
     title2: 'BLOG',
     readMore: 'Read article',
+    openInNewTab: 'opens in a new tab',
+    tagsLabel: 'Tags',
+    tagContent3d: '3D Content',
     empty: 'New stories coming soon.',
     viewAll: 'Read more blogs',
   },
@@ -176,7 +182,7 @@ export const en: TranslationSchema = {
     ],
   },
   footer: {
-    headline: ['Ready for', 'Hyperrreality?'],
+    headline: ['Ready for', 'Hyperreality?'],
     cta: 'Get in touch',
     home: 'Home',
     officesLabel: 'Offices',
@@ -184,27 +190,35 @@ export const en: TranslationSchema = {
     phoneLabel: 'Phone',
     tagline: 'We amplify the interactions between consumers and brands.',
     rights: 'All rights reserved.',
+    socialsAriaLabel: 'Social links',
   },
   highlights: {
-    titleLead: 'Customer',
-    titleAccent: 'Highlights',
+    titleLead: 'Our',
+    titleAccent: 'Industries',
     seeMore: 'See more',
     items: {
-      cantonesa:
-        'We elevated cravings with a dynamic, delicious FOOH that highlights the essence of Cantonesa through texture, color and flavor.',
-      cayala:
-        'We created an interactive installation blending 3D, motion and ambiance to turn a physical space into a memorable experience.',
-      distefano:
-        'We produced a FOOH that brought an epic Evangelion battle to the city, delivering an unforgettable urban moment.',
-      dominos:
-        'We developed a monumental FOOH for “Cinco Quesos”, combining 3D and motion tracking for delivery on a grand scale.',
-      parqueLasAmericas:
-        'We recreated the shopping center in Minecraft, bringing its space to life with creative ambiance and a unique visual composition.',
-      oaklandPlace:
-        'We transformed Oakland Place with a FOOH of giant oranges on the rooftop, driving impact and virality.',
-      portales:
-        'We unleashed a Jurassic invasion with an immersive FOOH: a T-Rex and raptors roamed the mall for a one-of-a-kind experience.',
+      'agencias-marketing':
+        'We put FOOH, AR, VR, and AI at the service of any campaign your agency needs to create for its clients.',
+      salud:
+        'Lab simulators, AI avatars, and AR mini-games that bring health brands closer to patients and professionals.',
+      'consumo-masivo':
+        'Packaging and products that come to life through 3D worlds, mini-games, and AI-driven promotional ecosystems.',
+      automotriz:
+        'VR simulators, AR, and AI avatars that let people experience driving before the test drive.',
+      'educacion-universidades':
+        'Labs, campuses, and technical processes you can explore in AR and VR before living them.',
+      'moda-lujo-ropa':
+        'Hyper Mirror, promotional AR, and VR experiences that turn every collection into a branded world.',
+      'turismo-realestate-ciudad':
+        'Digital twins, 360° tours, and interactive maps to explore destinations, projects, and cities remotely.',
+      industrial:
+        'Hyper View, Hyper Build, and AI simulators to visualize industrial processes before building them.',
     },
+  },
+  clients: {
+    titleLead: 'OUR',
+    titleAccent: 'CLIENTS',
+    subtitle: 'Brands that trusted us to create immersive experiences.',
   },
   errors: {
     generic: 'An unexpected error occurred.',

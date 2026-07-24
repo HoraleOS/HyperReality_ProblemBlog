@@ -16,7 +16,7 @@ const content = product.landing.es;
 ---
 
 <Layout
-  title={`${product.name} | Hyper Reality`}
+  title={`${product.name.es} | Hyper Reality`}
   description={content.summary}
   lang="es"
   showPreloader={false}
@@ -25,12 +25,14 @@ const content = product.landing.es;
   <DetailLanding
     locale="es"
     kind="product"
-    name={product.name}
+    slug={product.slug}
+    name={product.name.es}
     eyebrow={content.eyebrow}
     headline={content.headline}
     summary={content.summary}
     tags={content.tags}
     sections={content.sections}
+    clientStories={content.clientStories}
     accent="#0f3fff"
     gradient={product.gradient}
   />

@@ -30,6 +30,8 @@ const getNavigationTarget = (id: string, fallback: HTMLElement) => {
 const getElementTop = (element: HTMLElement) =>
   window.scrollY + element.getBoundingClientRect().top;
 
+const normalizePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+
 const getDesktopStoryTarget = (id: string) => {
   if (!window.matchMedia('(min-width: 1280px)').matches) return null;
 
@@ -37,11 +39,14 @@ const getDesktopStoryTarget = (id: string) => {
   const productsSection = document.querySelector<HTMLElement>('[data-products-section]');
   const highlightsSection = document.querySelector<HTMLElement>('[data-highlights-section]');
   const processSection = document.querySelector<HTMLElement>('[data-process-section]');
+  const clientsSection = document.querySelector<HTMLElement>('[data-clients-section]');
+  const contactSection = document.querySelector<HTMLElement>('[data-contact-section]');
+  const blogSection = document.querySelector<HTMLElement>('[data-blog-section]');
 
   if ((id === 'hero-section' || id === 'nosotros') && introTrack && isVisibleElement(introTrack)) {
     const top = getElementTop(introTrack);
     const distance = Math.max(0, introTrack.offsetHeight - window.innerHeight);
-    const progress = id === 'hero-section' ? 0.34 : 0.92;
+    const progress = id === 'hero-section' ? 0.34 : 0.97;
 
     return Math.max(0, top + distance * progress);
   }
@@ -51,11 +56,28 @@ const getDesktopStoryTarget = (id: string) => {
   }
 
   if (id === 'casos' && highlightsSection) {
-    return Math.max(0, getElementTop(highlightsSection));
+    const isPinnedCarousel = window.matchMedia('(min-width: 1280px)').matches;
+    const engageOffset = isPinnedCarousel ? window.innerHeight * 0.05 : 0;
+    return Math.max(0, getElementTop(highlightsSection) + engageOffset);
   }
 
   if (id === 'proceso' && processSection) {
-    return Math.max(0, getElementTop(processSection) + processSection.offsetHeight * 0.29);
+    return Math.max(0, getElementTop(processSection) + processSection.offsetHeight * 0.33);
+  }
+
+  if (id === 'clientes' && clientsSection) {
+    return Math.max(0, getElementTop(clientsSection) + window.innerHeight * 0.82 * 0.99);
+  }
+
+  if (id === 'contacto' && contactSection) {
+    const rect = contactSection.getBoundingClientRect();
+    const centerY = window.scrollY + rect.top + rect.height / 2;
+    return Math.max(0, centerY - window.innerHeight * 0.42);
+  }
+
+  if (id === 'blog' && blogSection) {
+    const viewportPadding = Math.min(Math.max(window.innerHeight * 0.1, 72), 120);
+    return Math.max(0, getElementTop(blogSection) - viewportPadding);
   }
 
   return null;
@@ -136,6 +158,11 @@ export interface StaggeredMenuProps {
   panelExtras?: React.ReactNode;
   openLabel?: string;
   closeLabel?: string;
+  navAriaLabel?: string;
+  logoAriaLabel?: string;
+  openMenuAriaLabel?: string;
+  closeMenuAriaLabel?: string;
+  panelAriaLabel?: string;
   onMenuOpen?: () => void;
   onMenuClose?: () => void;
 }
@@ -161,12 +188,18 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   panelExtras,
   openLabel = 'Menu',
   closeLabel = 'Close',
+  navAriaLabel = 'Main navigation',
+  logoAriaLabel = 'Home',
+  openMenuAriaLabel = 'Open menu',
+  closeMenuAriaLabel = 'Close menu',
+  panelAriaLabel = 'Navigation menu',
   onMenuOpen,
   onMenuClose,
 }) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [heroSocialsHidden, setHeroSocialsHidden] = useState(false);
+  const [visualViewportWidth, setVisualViewportWidth] = useState<number | null>(null);
   const openRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const preLayersRef = useRef<HTMLDivElement>(null);
@@ -213,6 +246,24 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     });
     return () => ctx.revert();
   }, [menuButtonColor, position]);
+
+  useEffect(() => {
+    const syncVisualViewportWidth = () => {
+      const width = window.visualViewport?.width;
+      if (width) setVisualViewportWidth(width);
+    };
+
+    syncVisualViewportWidth();
+    const timeout = window.setTimeout(syncVisualViewportWidth, 250);
+    window.visualViewport?.addEventListener('resize', syncVisualViewportWidth, { passive: true });
+    window.visualViewport?.addEventListener('scroll', syncVisualViewportWidth, { passive: true });
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.visualViewport?.removeEventListener('resize', syncVisualViewportWidth);
+      window.visualViewport?.removeEventListener('scroll', syncVisualViewportWidth);
+    };
+  }, []);
 
   const buildOpenTimeline = useCallback(() => {
     const panel = panelRef.current;
@@ -450,7 +501,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     (event: React.MouseEvent<HTMLAnchorElement>, link: string) => {
       const nextUrl = new URL(link, window.location.href);
       const isSamePage =
-        nextUrl.origin === window.location.origin && nextUrl.pathname === window.location.pathname;
+        nextUrl.origin === window.location.origin &&
+        normalizePath(nextUrl.pathname) === normalizePath(window.location.pathname);
 
       if (!nextUrl.hash || !isSamePage) return;
 
@@ -554,7 +606,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       className={['staggered-menu-wrapper', isFixed ? 'fixed-wrapper' : '', className ?? '']
         .filter(Boolean)
         .join(' ')}
-      style={accentColor ? ({ '--sm-accent': accentColor } as React.CSSProperties) : undefined}
+      style={
+        {
+          ...(accentColor ? { '--sm-accent': accentColor } : {}),
+          ...(visualViewportWidth
+            ? { '--sm-visual-viewport-width': `${visualViewportWidth}px` }
+            : {}),
+        } as React.CSSProperties
+      }
       data-position={position}
       data-open={open || undefined}
       data-scrolled={scrolled && !open ? '' : undefined}
@@ -566,8 +625,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         ))}
       </div>
 
-      <header className="staggered-menu-header" aria-label="Navegación principal">
-        <a href="/" className="sm-logo" aria-label="HyperReality — Inicio">
+      <header className="staggered-menu-header" aria-label={navAriaLabel}>
+        <a href="/" className="sm-logo" aria-label={logoAriaLabel}>
           {logoUrl && (
             <img
               src={logoUrl}
@@ -586,7 +645,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           <button
             ref={toggleBtnRef}
             className="sm-toggle"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={open ? closeMenuAriaLabel : openMenuAriaLabel}
             aria-expanded={open}
             aria-controls="staggered-menu-panel"
             onClick={toggleMenu}
@@ -614,7 +673,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         ref={panelRef}
         className="staggered-menu-panel"
         aria-hidden={!open}
-        aria-label="Menú de navegación"
+        aria-label={panelAriaLabel}
       >
         <div className="sm-panel-inner">
           {panelTopExtras && <div className="sm-panel-top-extras">{panelTopExtras}</div>}

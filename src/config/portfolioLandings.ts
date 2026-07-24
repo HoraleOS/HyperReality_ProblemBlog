@@ -11,11 +11,16 @@ export interface LocalizedPortfolioLanding {
     title: string;
     body: string;
   }[];
+  clientStories?: {
+    client: string;
+    slug: string;
+    quote: string;
+  }[];
 }
 
 export interface PortfolioLanding {
   slug: HighlightSlug;
-  name: string;
+  name: Record<Locale, string>;
   accent: string;
   video: string;
   poster: string;
@@ -23,282 +28,486 @@ export interface PortfolioLanding {
 }
 
 const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioLanding>> = {
-  cantonesa: {
+  'agencias-marketing': {
     es: {
-      eyebrow: 'FOOH Campaign',
-      headline: 'Un antojo convertido en impacto visual.',
+      eyebrow: 'Para Agencias',
+      headline:
+        'Ponemos FOOH, AR, VR e IA al servicio de cualquier campaña que tu agencia necesite crear para sus clientes.',
       summary:
-        'Maqueta de caso para una pieza FOOH enfocada en textura, color y una presentación de producto imposible de ignorar.',
-      tags: ['FOOH', 'Food CGI', 'Social Content'],
+        'Ponemos todo el ecosistema de Hyper Reality al servicio de tu agencia: FOOH, AR, VR, IA y gemelos digitales listos para integrarse en la campaña que tu cliente necesite.',
+      tags: ['FOOH', 'AR/VR', 'IA', 'White Label'],
       sections: [
         {
-          kicker: 'Concepto',
-          title: 'Hacer que el producto se sienta cercano',
-          body: 'La narrativa visual lleva el antojo a escala urbana para crear reconocimiento inmediato y recuerdo de marca.',
+          kicker: 'Flexibilidad',
+          title: 'Sin un formato fijo, con todas las tecnologías',
+          body: 'No limitamos la propuesta a un solo formato: combinamos FOOH, realidad aumentada, mundos virtuales e IA según lo que la campaña de tu cliente realmente necesite.',
         },
         {
-          kicker: 'Entrega',
-          title: 'Contenido listo para campaña',
-          body: 'El caso se estructura para mostrar concepto, producción 3D, composición y adaptación a formatos sociales.',
+          kicker: 'Colaboración',
+          title: 'Un equipo técnico detrás de tu creatividad',
+          body: 'Trabajamos como extensión del equipo creativo de la agencia, entregando piezas listas para presentar y ejecutar bajo tu marca.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Cayalá',
+          slug: 'cayala',
+          quote:
+            'Desarrollamos un video FOOH para Cayalá que transformó una idea creativa en una campaña capaz de captar millones de miradas y generar conversación en redes sociales.',
         },
       ],
     },
     en: {
-      eyebrow: 'FOOH Campaign',
-      headline: 'A craving turned into visual impact.',
+      eyebrow: 'For Agencies',
+      headline:
+        'We put FOOH, AR, VR, and AI at the service of any campaign your agency needs to create for its clients.',
       summary:
-        'A case mockup for a FOOH piece focused on texture, color, and an impossible-to-ignore product presentation.',
-      tags: ['FOOH', 'Food CGI', 'Social Content'],
+        "We put the entire Hyper Reality ecosystem at your agency's service: FOOH, AR, VR, AI, and digital twins ready to plug into whatever your client needs.",
+      tags: ['FOOH', 'AR/VR', 'AI', 'White Label'],
       sections: [
         {
-          kicker: 'Concept',
-          title: 'Make the product feel close',
-          body: 'The visual narrative takes craving to urban scale to create instant recognition and brand recall.',
+          kicker: 'Flexibility',
+          title: 'No fixed format, every technology available',
+          body: "We don't limit the proposal to one format: we combine FOOH, augmented reality, virtual worlds, and AI based on what your client's campaign actually needs.",
         },
         {
-          kicker: 'Delivery',
-          title: 'Campaign-ready content',
-          body: 'The case is structured to show concept, 3D production, compositing, and adaptation for social formats.',
+          kicker: 'Collaboration',
+          title: 'A technical team behind your creativity',
+          body: "We work as an extension of the agency's creative team, delivering pieces ready to present and execute under your brand.",
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Cayalá',
+          slug: 'cayala',
+          quote:
+            'We developed a FOOH video for Cayalá that turned a creative idea into a campaign capable of capturing millions of views and sparking conversation on social media.',
         },
       ],
     },
   },
-  cayala: {
+  salud: {
     es: {
-      eyebrow: 'Interactive Installation',
-      headline: 'Un espacio físico convertido en experiencia digital.',
+      eyebrow: 'Salud',
+      headline:
+        'Simuladores de laboratorio, avatares de IA y minijuegos en AR que acercan marcas de salud a pacientes y profesionales.',
       summary:
-        'Maqueta de caso para una instalación que mezcla 3D, motion y ambientación para elevar la visita en sitio.',
-      tags: ['Installation', '3D Motion', 'Experience'],
+        'Simuladores de laboratorio, avatares de IA y experiencias gamificadas que acercan marcas de salud y farmacéuticas a pacientes y profesionales.',
+      tags: ['Simuladores', 'AR Minijuegos', 'IA Avatar', 'Gemelos Digitales'],
       sections: [
         {
-          kicker: 'Espacio',
-          title: 'Diseñar una experiencia que se recorre',
-          body: 'La propuesta permite transformar una ubicación en un momento interactivo, medible y fácil de compartir.',
+          kicker: 'Educación',
+          title: 'Simular para enseñar sin riesgo',
+          body: 'Los simuladores de laboratorio y los gemelos digitales permiten practicar procesos y explicar productos de forma clara y segura.',
         },
         {
-          kicker: 'Memoria',
-          title: 'Crear una razón para detenerse',
-          body: 'La composición visual ayuda a que el público conecte con el lugar y recuerde la activación.',
+          kicker: 'Cercanía',
+          title: 'Promociones que generan participación',
+          body: 'Minijuegos en AR, ruletas y preguntas con IA convierten un punto de venta o evento en una experiencia memorable para pacientes y profesionales de salud.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Bayer',
+          slug: 'bayer',
+          quote:
+            'Este proyecto con BAYER demuestra cómo el FOOH puede convertir una campaña tradicional en contenido impactante, aumentando el alcance y la conexión con la audiencia.',
+        },
+        {
+          client: 'Solventum',
+          slug: 'solventum',
+          quote:
+            'Con Realidad Virtual ayudamos a Solventum a llevar la educación médica a otro nivel, permitiendo a especialistas entrenar y visualizar procedimientos quirúrgicos en un entorno seguro y controlado.',
         },
       ],
     },
     en: {
-      eyebrow: 'Interactive Installation',
-      headline: 'A physical space turned into a digital experience.',
+      eyebrow: 'Health',
+      headline:
+        'Lab simulators, AI avatars, and AR mini-games that bring health brands closer to patients and professionals.',
       summary:
-        'A case mockup for an installation blending 3D, motion, and ambience to elevate an on-site visit.',
-      tags: ['Installation', '3D Motion', 'Experience'],
+        'Lab simulators, AI avatars, and gamified experiences that bring health and pharma brands closer to patients and professionals.',
+      tags: ['Simulators', 'AR Mini-games', 'AI Avatar', 'Digital Twins'],
       sections: [
         {
-          kicker: 'Space',
-          title: 'Design an experience people move through',
-          body: 'The proposal turns a location into an interactive, measurable, and shareable moment.',
+          kicker: 'Education',
+          title: 'Simulate to teach without risk',
+          body: 'Lab simulators and digital twins let people practice processes and understand products clearly and safely.',
         },
         {
-          kicker: 'Memory',
-          title: 'Create a reason to stop',
-          body: 'The visual composition helps audiences connect with the place and remember the activation.',
+          kicker: 'Connection',
+          title: 'Promotions that drive participation',
+          body: 'AR mini-games, wheel-of-fortune promos, and AI-driven quizzes turn a point of sale or event into a memorable experience for patients and health professionals.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Bayer',
+          slug: 'bayer',
+          quote:
+            'This project with Bayer shows how FOOH can turn a traditional campaign into impactful content, increasing reach and connection with the audience.',
+        },
+        {
+          client: 'Solventum',
+          slug: 'solventum',
+          quote:
+            'With Virtual Reality, we helped Solventum take medical education to the next level, letting specialists train and visualize surgical procedures in a safe, controlled environment.',
         },
       ],
     },
   },
-  distefano: {
+  'consumo-masivo': {
     es: {
-      eyebrow: 'Urban CGI',
-      headline: 'Una batalla épica llevada a la ciudad.',
+      eyebrow: 'Consumo Masivo',
+      headline:
+        'Empaques y productos que cobran vida en mundos 3D, minijuegos y ecosistemas promocionales con IA.',
       summary:
-        'Maqueta de caso para una pieza CGI con narrativa de alto impacto, escala urbana y estética fandom.',
-      tags: ['CGI', 'FOOH', 'Entertainment'],
-      sections: [
-        {
-          kicker: 'Narrativa',
-          title: 'Usar cultura visual para capturar atención',
-          body: 'La pieza funciona como un evento digital que mezcla sorpresa, referencia cultural y una marca en primer plano.',
-        },
-        {
-          kicker: 'Producción',
-          title: 'Integrar escala, movimiento y credibilidad',
-          body: 'El caso muestra cómo una escena imposible puede sentirse presente si la composición respeta espacio y cámara.',
-        },
-      ],
-    },
-    en: {
-      eyebrow: 'Urban CGI',
-      headline: 'An epic battle brought into the city.',
-      summary:
-        'A case mockup for a high-impact CGI piece with urban scale and fandom-driven aesthetics.',
-      tags: ['CGI', 'FOOH', 'Entertainment'],
-      sections: [
-        {
-          kicker: 'Narrative',
-          title: 'Use visual culture to capture attention',
-          body: 'The piece works as a digital event that blends surprise, cultural reference, and a brand in the foreground.',
-        },
-        {
-          kicker: 'Production',
-          title: 'Integrate scale, motion, and credibility',
-          body: 'The case shows how an impossible scene can feel present when composition respects space and camera.',
-        },
-      ],
-    },
-  },
-  dominos: {
-    es: {
-      eyebrow: 'Product FOOH',
-      headline: 'Un lanzamiento de producto llevado a escala monumental.',
-      summary:
-        'Maqueta de caso para una campaña donde 3D y tracking visual convierten un producto en una escena memorable.',
-      tags: ['3D Tracking', 'Food Campaign', 'Launch'],
+        'Mundos 3D de marca, minijuegos y ecosistemas promocionales con IA que convierten cada empaque en una experiencia interactiva.',
+      tags: ['Mundos 3D', 'Minijuegos VR', 'IA Promocional', 'Pantallas Digitales'],
       sections: [
         {
           kicker: 'Producto',
-          title: 'Hacer visible el diferencial',
-          body: 'La pieza amplifica textura, tamaño y movimiento para que la oferta sea entendible en segundos.',
+          title: 'El empaque como punto de partida',
+          body: 'Convertimos empaques y productos en mundos 3D explorables que refuerzan identidad de marca en punto de venta y redes.',
         },
         {
-          kicker: 'Distribución',
-          title: 'Diseñar para alcance social',
-          body: 'El caso plantea entregables para video corto, teasers, piezas verticales y adaptaciones de campaña.',
+          kicker: 'Promoción',
+          title: 'Ecosistemas que premian la interacción',
+          body: 'Ruletas, preguntas y minijuegos con IA aumentan tiempo de exposición y generan datos de consumidor en cada activación.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Ziggi',
+          slug: 'ziggi',
+          quote:
+            'Con Realidad Aumentada ayudamos a Ziggi a ofrecer una experiencia divertida e interactiva que impulsa el engagement y hace que la marca permanezca en la mente de los consumidores.',
         },
       ],
     },
     en: {
-      eyebrow: 'Product FOOH',
-      headline: 'A product launch taken to monumental scale.',
+      eyebrow: 'Consumer Goods',
+      headline:
+        'Packaging and products that come to life through 3D worlds, mini-games, and AI-driven promotional ecosystems.',
       summary:
-        'A case mockup for a campaign where 3D and visual tracking turn a product into a memorable scene.',
-      tags: ['3D Tracking', 'Food Campaign', 'Launch'],
+        'Branded 3D worlds, mini-games, and AI-driven promotional ecosystems that turn every package into an interactive experience.',
+      tags: ['3D Worlds', 'VR Mini-games', 'AI Promotions', 'Digital Screens'],
       sections: [
         {
           kicker: 'Product',
-          title: 'Make the differentiator visible',
-          body: 'The piece amplifies texture, size, and motion so the offer is understood in seconds.',
+          title: 'Packaging as the starting point',
+          body: 'We turn packaging and products into explorable 3D worlds that reinforce brand identity at retail and on social.',
         },
         {
-          kicker: 'Distribution',
-          title: 'Design for social reach',
-          body: 'The case supports short video, teasers, vertical pieces, and campaign adaptations.',
+          kicker: 'Promotion',
+          title: 'Ecosystems that reward interaction',
+          body: 'Wheel-of-fortune promos, quizzes, and AI mini-games increase exposure time and generate consumer data with every activation.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Ziggi',
+          slug: 'ziggi',
+          quote:
+            'With Augmented Reality, we helped Ziggi deliver a fun, interactive experience that drives engagement and keeps the brand top of mind for consumers.',
         },
       ],
     },
   },
-  parqueLasAmericas: {
+  automotriz: {
     es: {
-      eyebrow: 'Virtual World',
-      headline: 'Un centro comercial reinterpretado como universo jugable.',
+      eyebrow: 'Automotriz',
+      headline:
+        'Simuladores en VR, AR y avatares de IA que permiten vivir la experiencia de manejo antes del test drive.',
       summary:
-        'Maqueta de caso para llevar un espacio físico a un lenguaje digital familiar, creativo y participativo.',
-      tags: ['Minecraft', 'Virtual Space', 'Community'],
+        'FOOH, simuladores VR y avatares de IA que permiten a marcas automotrices mostrar producto, tecnología y experiencia antes del test drive.',
+      tags: ['FOOH', 'Simuladores VR', 'AR', 'IA Avatar'],
       sections: [
         {
-          kicker: 'Mundo',
-          title: 'Traducir arquitectura en exploración',
-          body: 'La experiencia convierte un lugar reconocible en un entorno donde el público puede mirar, recorrer y compartir.',
+          kicker: 'Experiencia',
+          title: 'Sentir el vehículo antes de manejarlo',
+          body: 'Los simuladores en VR y las piezas en AR permiten explorar diseño, interior y tecnología del vehículo desde cualquier punto de contacto.',
+        },
+        {
+          kicker: 'Conversión',
+          title: 'De la exhibición al lead calificado',
+          body: 'Un avatar de IA guía al usuario, resuelve dudas y conecta el interés generado con el equipo comercial.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Transequipos',
+          slug: 'transequipos',
+          quote:
+            'Este proyecto demuestra cómo la Realidad Aumentada puede acercar a los clientes a un vehículo antes de conducirlo, mejorando la experiencia y el proceso de decisión. Una experiencia de Realidad Virtual creada para Transequipos que convierte la demostración de equipos en una experiencia inmersiva, interactiva y memorable. Este proyecto demuestra cómo la Realidad Virtual puede elevar la experiencia del cliente, convirtiendo una demostración en un recorrido inmersivo que fortalece la percepción de la marca.',
+        },
+      ],
+    },
+    en: {
+      eyebrow: 'Automotive',
+      headline:
+        'VR simulators, AR, and AI avatars that let people experience driving before the test drive.',
+      summary:
+        'FOOH, VR simulators, and AI avatars that let automotive brands showcase product, technology, and experience before the test drive.',
+      tags: ['FOOH', 'VR Simulators', 'AR', 'AI Avatar'],
+      sections: [
+        {
+          kicker: 'Experience',
+          title: 'Feel the vehicle before driving it',
+          body: "VR simulators and AR pieces let people explore a vehicle's design, interior, and technology from any touchpoint.",
+        },
+        {
+          kicker: 'Conversion',
+          title: 'From showroom to qualified lead',
+          body: 'An AI avatar guides the user, answers questions, and connects generated interest with the sales team.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Transequipos',
+          slug: 'transequipos',
+          quote:
+            'This project shows how Augmented Reality can bring customers closer to a vehicle before driving it, improving the experience and the decision-making process. A Virtual Reality experience created for Transequipos that turns equipment demonstrations into an immersive, interactive, and memorable experience. This project shows how Virtual Reality can elevate the customer experience, turning a demonstration into an immersive journey that strengthens brand perception.',
+        },
+      ],
+    },
+  },
+  'educacion-universidades': {
+    es: {
+      eyebrow: 'Educación',
+      headline:
+        'Laboratorios, campus y procesos técnicos que se exploran en AR y VR antes de vivirlos.',
+      summary:
+        'Simuladores de laboratorio, AR educativo y avatares de IA que acercan a estudiantes y familias a la experiencia real de estudiar en la institución.',
+      tags: ['Simuladores', 'AR Educativo', 'IA Avatar', 'Ecosistema Gamificado'],
+      sections: [
+        {
+          kicker: 'Aprendizaje',
+          title: 'Simular procesos complejos sin riesgo',
+          body: 'Los simuladores de laboratorio permiten practicar y entender procesos técnicos de forma segura y repetible.',
+        },
+        {
+          kicker: 'Admisiones',
+          title: 'Una experiencia que ayuda a decidir',
+          body: 'AR, minijuegos y un avatar de IA acompañan a futuros estudiantes en preguntas frecuentes, recorridos y promociones de campus.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Universidad Francisco Marroquín',
+          slug: 'ufm',
+          quote:
+            'Diseñamos una experiencia de Realidad Virtual para la Universidad Francisco Marroquín que acerca la tecnología a la educación, creando experiencias que inspiran y generan mayor impacto. Creamos un juego personalizado diseñado para aumentar la participación de los usuarios y convertir una idea en una experiencia digital atractiva.',
+        },
+      ],
+    },
+    en: {
+      eyebrow: 'Education',
+      headline:
+        'Labs, campuses, and technical processes you can explore in AR and VR before living them.',
+      summary:
+        'Lab simulators, educational AR, and AI avatars that bring students and families closer to the real experience of studying at the institution.',
+      tags: ['Simulators', 'Educational AR', 'AI Avatar', 'Gamified Ecosystem'],
+      sections: [
+        {
+          kicker: 'Learning',
+          title: 'Simulate complex processes without risk',
+          body: 'Lab simulators let students practice and understand technical processes safely and repeatably.',
+        },
+        {
+          kicker: 'Admissions',
+          title: 'An experience that helps you decide',
+          body: 'AR, mini-games, and an AI avatar support prospective students with FAQs, campus tours, and promotions.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Universidad Francisco Marroquín',
+          slug: 'ufm',
+          quote:
+            'We designed a Virtual Reality experience for Universidad Francisco Marroquín that brings technology closer to education, creating experiences that inspire and drive greater impact. We created a custom game designed to boost user participation and turn an idea into an engaging digital experience.',
+        },
+      ],
+    },
+  },
+  'moda-lujo-ropa': {
+    es: {
+      eyebrow: 'Moda y Lujo',
+      headline:
+        'Hyper Mirror, AR de promociones y experiencias en VR que convierten cada colección en un mundo de marca.',
+      summary:
+        'Hyper Mirror, AR de promociones y experiencias en VR que convierten una tienda o campaña de moda en un mundo que une marca y comunidad.',
+      tags: ['Hyper Mirror', 'AR Try-On', 'VR Games', 'Pantallas Digitales'],
+      sections: [
+        {
+          kicker: 'Prueba',
+          title: 'Probar sin fricción, en tienda o en casa',
+          body: 'Hyper Mirror y el AR de promociones permiten probar prendas, colores y estilos con una experiencia digital que se siente premium.',
         },
         {
           kicker: 'Comunidad',
-          title: 'Conectar con audiencias nuevas',
-          body: 'El formato abre posibilidades para retos, contenido social, activaciones educativas y eventos digitales.',
+          title: 'Un mundo que conecta marca y audiencia',
+          body: 'Juegos en VR, pantallas interactivas y promociones con IA construyen un espacio de marca donde la comunidad quiere volver.',
+        },
+      ],
+      clientStories: [
+        {
+          client: "Kern's",
+          slug: 'kerns',
+          quote:
+            "Desarrollamos un filtro AR para Kern's que invita a los usuarios a interactuar con la marca de una forma innovadora, generando mayor engagement y recordación.",
+        },
+        {
+          client: 'Tommy Hilfiger',
+          slug: 'tommy-hilfiger',
+          quote:
+            'Ayudamos a Tommy Hilfiger a ampliar el alcance de su campaña con una experiencia de Realidad Aumentada diseñada para generar interacción y contenido orgánico.',
         },
       ],
     },
     en: {
-      eyebrow: 'Virtual World',
-      headline: 'A mall reimagined as a playable universe.',
+      eyebrow: 'Fashion & Luxury',
+      headline:
+        'Hyper Mirror, promotional AR, and VR experiences that turn every collection into a branded world.',
       summary:
-        'A case mockup for bringing a physical space into a familiar, creative, and participatory digital language.',
-      tags: ['Minecraft', 'Virtual Space', 'Community'],
+        'Hyper Mirror, promotional AR, and VR experiences that turn a store or fashion campaign into a world that connects brand and community.',
+      tags: ['Hyper Mirror', 'AR Try-On', 'VR Games', 'Digital Screens'],
       sections: [
         {
-          kicker: 'World',
-          title: 'Translate architecture into exploration',
-          body: 'The experience turns a recognizable place into an environment people can see, explore, and share.',
+          kicker: 'Try-On',
+          title: 'Frictionless try-on, in store or at home',
+          body: 'Hyper Mirror and promotional AR let people try on garments, colors, and styles through an experience that feels premium.',
         },
         {
           kicker: 'Community',
-          title: 'Connect with new audiences',
-          body: 'The format opens paths for challenges, social content, educational activations, and digital events.',
+          title: 'A world that connects brand and audience',
+          body: 'VR games, interactive screens, and AI-driven promotions build a branded space the community wants to return to.',
+        },
+      ],
+      clientStories: [
+        {
+          client: "Kern's",
+          slug: 'kerns',
+          quote:
+            "We developed an AR filter for Kern's that invites users to interact with the brand in an innovative way, driving greater engagement and recall.",
+        },
+        {
+          client: 'Tommy Hilfiger',
+          slug: 'tommy-hilfiger',
+          quote:
+            'We helped Tommy Hilfiger extend the reach of its campaign with an Augmented Reality experience designed to drive interaction and organic content.',
         },
       ],
     },
   },
-  oaklandPlace: {
+  'turismo-realestate-ciudad': {
     es: {
-      eyebrow: 'Retail FOOH',
-      headline: 'Un rooftop convertido en una escena viral.',
+      eyebrow: 'Turismo y Ciudad',
+      headline:
+        'Gemelos digitales, recorridos 360° y mapas interactivos para explorar destinos, proyectos y ciudades a distancia.',
       summary:
-        'Maqueta de caso para una pieza FOOH que usa escala, sorpresa y producto visual para impulsar recordación.',
-      tags: ['Retail', 'FOOH', 'Viral Content'],
+        'Gemelos digitales, recorridos 360° y mapas interactivos con IA que permiten explorar destinos turísticos, desarrollos inmobiliarios y espacios urbanos a distancia.',
+      tags: ['Gemelos Digitales', 'Recorridos 360°', 'Mapa Interactivo', 'IA Avatar'],
       sections: [
         {
-          kicker: 'Atención',
-          title: 'Interrumpir el scroll con una imagen imposible',
-          body: 'La escena usa un gesto visual simple y grande para que la marca destaque dentro de un entorno cotidiano.',
+          kicker: 'Exploración',
+          title: 'Un recorrido que se siente real',
+          body: 'Los recorridos en 360° y los gemelos digitales muestran espacios completos, desde un destino turístico hasta un proyecto inmobiliario en construcción.',
         },
         {
-          kicker: 'Marca',
-          title: 'Conectar ubicación y campaña',
-          body: 'El caso muestra cómo un punto físico puede volverse contenido digital con narrativa propia.',
+          kicker: 'Orientación',
+          title: 'Un mapa que responde preguntas',
+          body: 'El mapa interactivo y el avatar de IA guían a la audiencia hacia la información que busca, en tiempo real y en cualquier idioma.',
+        },
+      ],
+      clientStories: [
+        {
+          client: "Wendy's",
+          slug: 'wendys',
+          quote:
+            "Diseñamos una experiencia AR para Wendy's que impulsa la interacción con la marca, fortalece el posicionamiento y genera mayor alcance en redes sociales.",
+        },
+        {
+          client: 'Pepsi',
+          slug: 'pepsi',
+          quote:
+            'Con Realidad Aumentada ayudamos a Pepsi a convertir un concierto en una experiencia inmersiva que impulsó la interacción, el entretenimiento y el alcance orgánico en redes sociales.',
         },
       ],
     },
     en: {
-      eyebrow: 'Retail FOOH',
-      headline: 'A rooftop turned into a viral scene.',
+      eyebrow: 'Tourism & City',
+      headline:
+        'Digital twins, 360° tours, and interactive maps to explore destinations, projects, and cities remotely.',
       summary:
-        'A case mockup for a FOOH piece using scale, surprise, and product visuals to increase recall.',
-      tags: ['Retail', 'FOOH', 'Viral Content'],
+        'Digital twins, 360° tours, and AI-driven interactive maps that let people explore tourist destinations, real estate developments, and urban spaces remotely.',
+      tags: ['Digital Twins', '360° Tours', 'Interactive Map', 'AI Avatar'],
       sections: [
         {
-          kicker: 'Attention',
-          title: 'Interrupt the scroll with an impossible image',
-          body: 'The scene uses a simple, large visual gesture so the brand stands out inside an everyday location.',
+          kicker: 'Exploration',
+          title: 'A tour that feels real',
+          body: '360° tours and digital twins show complete spaces, from a tourist destination to a real estate project still under construction.',
         },
         {
-          kicker: 'Brand',
-          title: 'Connect location and campaign',
-          body: 'The case shows how a physical point can become digital content with its own narrative.',
+          kicker: 'Orientation',
+          title: 'A map that answers questions',
+          body: 'The interactive map and the AI avatar guide the audience to the information they need, in real time and in any language.',
+        },
+      ],
+      clientStories: [
+        {
+          client: "Wendy's",
+          slug: 'wendys',
+          quote:
+            "We designed an AR experience for Wendy's that drives brand interaction, strengthens positioning, and generates greater reach on social media.",
+        },
+        {
+          client: 'Pepsi',
+          slug: 'pepsi',
+          quote:
+            'With Augmented Reality, we helped Pepsi turn a concert into an immersive experience that boosted interaction, entertainment, and organic reach on social media.',
         },
       ],
     },
   },
-  portales: {
+  industrial: {
     es: {
-      eyebrow: 'Immersive FOOH',
-      headline: 'Una invasión jurásica creada para sorprender.',
+      eyebrow: 'Industrial',
+      headline:
+        'Hyper View, Hyper Build y simuladores con IA para visualizar procesos industriales antes de construirlos.',
       summary:
-        'Maqueta de caso para una experiencia FOOH inmersiva con criaturas, espacio público y narrativa de alto impacto.',
-      tags: ['Immersive CGI', 'FOOH', 'Mall Activation'],
+        'Hyper View, Hyper Build y simuladores con IA que permiten visualizar maquinaria, plantas y procesos industriales antes de construirlos.',
+      tags: ['Simuladores Industriales', 'Hyper View', 'Hyper Build', 'Gemelos Digitales'],
       sections: [
         {
-          kicker: 'Escala',
-          title: 'Convertir el espacio en escenario',
-          body: 'La pieza usa criaturas, movimiento y contexto real para crear una escena que se siente integrada al lugar.',
+          kicker: 'Visualización',
+          title: 'Ver el proceso antes de construirlo',
+          body: 'Los mapas 3D y los gemelos digitales muestran plantas, maquinaria y procesos completos con precisión técnica.',
         },
         {
-          kicker: 'Impacto',
-          title: 'Diseñar un momento para compartir',
-          body: 'El caso se estructura para generar sorpresa, conversación y distribución orgánica en canales sociales.',
+          kicker: 'Capacitación',
+          title: 'Simular para operar con confianza',
+          body: 'Los simuladores industriales y el avatar de IA apoyan la capacitación de equipos sin detener la operación real.',
         },
       ],
     },
     en: {
-      eyebrow: 'Immersive FOOH',
-      headline: 'A Jurassic invasion built to surprise.',
+      eyebrow: 'Industrial',
+      headline:
+        'Hyper View, Hyper Build, and AI simulators to visualize industrial processes before building them.',
       summary:
-        'A case mockup for an immersive FOOH experience with creatures, public space, and high-impact storytelling.',
-      tags: ['Immersive CGI', 'FOOH', 'Mall Activation'],
+        'Hyper View, Hyper Build, and AI-driven simulators that let you visualize machinery, plants, and industrial processes before building them.',
+      tags: ['Industrial Simulators', 'Hyper View', 'Hyper Build', 'Digital Twins'],
       sections: [
         {
-          kicker: 'Scale',
-          title: 'Turn the space into a stage',
-          body: 'The piece uses creatures, motion, and real context to create a scene that feels integrated into the location.',
+          kicker: 'Visualization',
+          title: 'See the process before you build it',
+          body: '3D maps and digital twins show complete plants, machinery, and processes with technical precision.',
         },
         {
-          kicker: 'Impact',
-          title: 'Design a moment worth sharing',
-          body: 'The case is structured to create surprise, conversation, and organic distribution across social channels.',
+          kicker: 'Training',
+          title: 'Simulate to operate with confidence',
+          body: 'Industrial simulators and the AI avatar support team training without interrupting real operations.',
         },
       ],
     },
@@ -309,8 +518,8 @@ export const portfolioLandings: PortfolioLanding[] = highlights.map((highlight) 
   slug: highlight.slug,
   name: highlight.name,
   accent: highlight.accent,
-  video: highlight.slug === 'distefano' ? '' : highlight.video,
-  poster: highlight.slug === 'distefano' ? '/images/about-visual.png' : highlight.poster,
+  video: '',
+  poster: '/images/about-visual.png',
   landing: portfolioContent[highlight.slug],
 }));
 

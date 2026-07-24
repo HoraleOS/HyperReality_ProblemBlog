@@ -4,11 +4,14 @@ import type { BlogPost } from '../../features/cms/posts';
 interface Props {
   post: BlogPost;
   index: number;
-  readMore: string;
+  openInNewTab: string;
+  tagsLabel: string;
 }
 
-const { post, index, readMore } = Astro.props;
+const { post, index, openInNewTab, tagsLabel } = Astro.props;
 const displayIndex = String(index + 1).padStart(2, '0');
+const isPortrait = post.cover.height > post.cover.width;
+const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
 ---
 
 <article class="blog-card" style={`--accent:${post.accent}`}>
@@ -19,19 +22,38 @@ const displayIndex = String(index + 1).padStart(2, '0');
   </div>
 
   <h3 class="blog-card__title">
-    <a class="blog-card__link" href={post.url}>{post.title}</a>
+    <a
+      class="blog-card__link"
+      href={post.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${post.title} ${openInNewTab}`}
+    >
+      {post.title}
+    </a>
   </h3>
 
-  <a class="blog-card__frame" href={post.url} tabindex="-1" aria-hidden="true">
+  <a
+    class="blog-card__frame"
+    href={post.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    tabindex="-1"
+    aria-hidden="true"
+  >
     <div class="blog-card__gradient">
       <p class="blog-card__excerpt">{post.excerpt}</p>
-      <div class="blog-card__window">
+      <div class:list={['blog-card__window', { 'blog-card__window--portrait': isPortrait }]}>
         <div class="blog-card__dots">
           <span></span>
           <span></span>
           <span></span>
         </div>
-        <div class="blog-card__media">
+        <div
+          class="blog-card__media"
+          data-image-orientation={isPortrait ? 'portrait' : 'landscape'}
+          style={`--blog-media-ratio:${mediaRatio}`}
+        >
           <img
             src={post.cover.url}
             alt={post.cover.alt}
@@ -45,7 +67,7 @@ const displayIndex = String(index + 1).padStart(2, '0');
     </div>
   </a>
 
-  <ul class="blog-card__tags" aria-label={readMore}>
+  <ul class="blog-card__tags" aria-label={tagsLabel}>
     {post.tags.map((tag) => <li class="blog-card__tag">{tag}</li>)}
   </ul>
 
@@ -162,10 +184,10 @@ const displayIndex = String(index + 1).padStart(2, '0');
   .blog-card__window {
     position: absolute;
     left: 50%;
-    bottom: -7%;
+    bottom: 0;
     transform: translateX(-50%);
     z-index: 2;
-    width: 82%;
+    width: 86%;
     overflow: hidden;
     border-radius: clamp(0.5rem, 2vw, 0.85rem) clamp(0.5rem, 2vw, 0.85rem) 0 0;
     background: #0b0b12;
@@ -202,24 +224,43 @@ const displayIndex = String(index + 1).padStart(2, '0');
   }
 
   .blog-card__media {
-    position: relative;
+    display: grid;
     aspect-ratio: 16 / 10;
+    place-items: center;
     overflow: hidden;
+    background: rgba(6, 7, 12, 0.82);
   }
 
   .blog-card__media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: top;
+    object-fit: contain;
+    object-position: center;
     display: block;
-    transform-origin: top center;
-    transition: transform 0.45s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .blog-card__window--portrait {
+    width: clamp(6.25rem, 38%, 12rem);
+    height: calc(100% - clamp(6rem, 18vw, 7.75rem));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blog-card__window--portrait .blog-card__media {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: unset;
+  }
+
+  .blog-card__window--portrait .blog-card__media img {
+    object-fit: cover;
   }
 
   @media (hover: hover) {
-    .blog-card:hover .blog-card__media img {
-      transform: scale(1.06);
+    .blog-card__frame:hover .blog-card__media img {
+      transform: scale(1.025);
     }
   }
 
@@ -234,10 +275,11 @@ const displayIndex = String(index + 1).padStart(2, '0');
 
   .blog-card__tag {
     padding: 0.4rem 0.85rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 78%, #ffffff);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-card) 70%, transparent);
-    color: var(--color-muted-foreground);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--color-primary) 32%, transparent);
     font-size: clamp(0.62rem, 2.2vw, 0.72rem);
     font-weight: 600;
     letter-spacing: 0.12em;

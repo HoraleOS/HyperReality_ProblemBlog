@@ -65,7 +65,7 @@ test('el video de una landing usa el marco vertical del video principal en móvi
     'solo aplica a viewport vertical móvil/tablet',
   );
 
-  await page.goto('/portfolio/cantonesa', { waitUntil: 'domcontentloaded' });
+  await page.goto('/portfolio/agencias-marketing', { waitUntil: 'domcontentloaded' });
 
   const frame = page.locator('[data-detail-video-frame]');
   await expect(frame).toBeVisible();
@@ -103,4 +103,216 @@ test('la distribución del menú conserva la simetría en una tablet vertical', 
   expect(layout.columns).toBe(6);
   expect(layout.socialCount).toBe(6);
   expect(layout.centered).toBeLessThanOrEqual(1);
+});
+
+test('las landings de productos e industrias navegan de forma circular entre sí', async ({
+  page,
+}) => {
+  await page.goto('/en/products/3d-cgi', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-detail-sibling-prev]')).toHaveAttribute(
+    'href',
+    '/en/products/artificial-intelligence',
+  );
+  await expect(page.locator('[data-detail-sibling-next]')).toHaveAttribute(
+    'href',
+    '/en/products/augmented-reality',
+  );
+
+  await page.goto('/en/portfolio/agencias-marketing', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-detail-sibling-prev]')).toHaveAttribute(
+    'href',
+    '/en/portfolio/industrial',
+  );
+  await expect(page.locator('[data-detail-sibling-next]')).toHaveAttribute(
+    'href',
+    '/en/portfolio/salud',
+  );
+});
+
+test('el indicador móvil y su etiqueta están en la esquina inferior derecha desde el inicio', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a móvil y tablet');
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.mobileScrollIndicatorActive === 'true'),
+    )
+    .toBe(true);
+
+  const layout = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+    const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+    const indicatorBox = indicator?.getBoundingClientRect();
+    const mouseBox = mouse?.getBoundingClientRect();
+    const hintBox = hint?.getBoundingClientRect();
+    return {
+      indicatorDisplay: indicator ? getComputedStyle(indicator).display : '',
+      hintDisplay: hint ? getComputedStyle(hint).display : '',
+      indicatorBottom: indicatorBox?.bottom ?? Number.POSITIVE_INFINITY,
+      indicatorRight: indicatorBox?.right ?? Number.POSITIVE_INFINITY,
+      mouseLeft: mouseBox?.left ?? Number.POSITIVE_INFINITY,
+      mouseCenterY: mouseBox ? mouseBox.top + mouseBox.height / 2 : Number.NaN,
+      hintRight: hintBox?.right ?? Number.NEGATIVE_INFINITY,
+      hintCenterY: hintBox ? hintBox.top + hintBox.height / 2 : Number.NaN,
+      visualViewportHeight: window.visualViewport?.height ?? window.innerHeight,
+      visualViewportWidth: window.visualViewport?.width ?? window.innerWidth,
+    };
+  });
+
+  expect(layout.indicatorDisplay).toBe('grid');
+  expect(layout.hintDisplay).toBe('block');
+  expect(layout.indicatorBottom).toBeLessThanOrEqual(layout.visualViewportHeight);
+  expect(layout.indicatorRight).toBeLessThanOrEqual(layout.visualViewportWidth);
+  expect(layout.hintRight).toBeLessThanOrEqual(layout.mouseLeft);
+  expect(Math.abs(layout.hintCenterY - layout.mouseCenterY)).toBeLessThanOrEqual(2);
+
+  await page.evaluate(() => window.scrollTo(0, 24));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),
+    )
+    .toBe(true);
+
+  const afterScroll = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+    const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+    return {
+      hintDisplay: hint ? getComputedStyle(hint).display : 'none',
+      mouseDisplay: mouse ? getComputedStyle(mouse).display : '',
+    };
+  });
+  expect(afterScroll.hintDisplay).toBe('none');
+  expect(afterScroll.mouseDisplay).toBe('block');
+});
+
+test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender el recorrido', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a movil y tablet');
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect
+    .poll(() => page.locator('[data-mobile-welcome-section]').getAttribute('data-dismissed'))
+    .toBe('true');
+
+  const layout = await page.evaluate(() => {
+    const track = document.querySelector<HTMLElement>('[data-mobile-hero-track]');
+    const hero = document.querySelector<HTMLElement>('[data-mobile-hero-sticky]');
+    const trackBox = track?.getBoundingClientRect();
+    const heroBox = hero?.getBoundingClientRect();
+    return {
+      trackHeight: trackBox?.height ?? 0,
+      heroTop: heroBox?.top ?? Number.POSITIVE_INFINITY,
+    };
+  });
+
+  expect(layout.trackHeight).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) * 1.3);
+  expect(layout.heroTop).toBeLessThanOrEqual(1);
+});
+
+test('las landings compactas muestran la guia de scroll y el CTA permanece centrado tras el scroll', async ({
+  page,
+}) => {
+  await page.goto('/en/products/augmented-reality', { waitUntil: 'domcontentloaded' });
+  const compactViewport = await page.evaluate(
+    () => window.matchMedia('(max-width: 1279px)').matches,
+  );
+  test.skip(!compactViewport, 'solo aplica a movil y tablet');
+
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.mobileScrollIndicatorActive))
+    .toBe('true');
+
+  const guide = await page.evaluate(() => {
+    const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+    const label = document.querySelector<HTMLElement>('[data-detail-scroll-hint]');
+    return {
+      indicator: indicator ? getComputedStyle(indicator).display : '',
+      label: label ? getComputedStyle(label).display : '',
+      indicatorBottom: indicator?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      indicatorRight: indicator?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      labelBottom: label?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      labelRight: label?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY,
+      visualViewportHeight: window.visualViewport?.height ?? window.innerHeight,
+      visualViewportWidth: window.visualViewport?.width ?? window.innerWidth,
+    };
+  });
+  expect(guide.indicator).toBe('flex');
+  expect(guide.label).toBe('block');
+  expect(guide.indicatorBottom).toBeLessThanOrEqual(guide.visualViewportHeight);
+  expect(guide.indicatorRight).toBeLessThanOrEqual(guide.visualViewportWidth);
+  expect(guide.labelBottom).toBeLessThanOrEqual(guide.visualViewportHeight);
+  expect(guide.labelRight).toBeLessThanOrEqual(guide.visualViewportWidth);
+
+  const ctaBeforeScroll = await page.locator('[data-detail-contact-cta]').boundingBox();
+  expect(ctaBeforeScroll).not.toBeNull();
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
+
+  await expect
+    .poll(async () => {
+      const box = await page.locator('[data-detail-contact-cta]').boundingBox();
+      return Math.abs(box!.x + box!.width / 2 - (page.viewportSize()?.width ?? 0) / 2);
+    })
+    .toBeLessThanOrEqual(1);
+});
+
+test('el indicador y la etiqueta de escritorio están en la esquina inferior derecha desde el inicio, y la etiqueta desaparece al hacer scroll dejando solo el mouse', async ({
+  page,
+}) => {
+  await gotoReady(page, '/en');
+  const desktopViewport = await page.evaluate(
+    () => window.matchMedia('(min-width: 1280px)').matches,
+  );
+  test.skip(!desktopViewport, 'solo aplica a escritorio');
+
+  const readLayout = () =>
+    page.evaluate(() => {
+      const indicator = document.querySelector<HTMLElement>('[data-scroll-indicator-global]');
+      const mouse = indicator?.querySelector<HTMLElement>('.scroll-indicator__mouse');
+      const hint = indicator?.querySelector<HTMLElement>('.scroll-hint-label');
+      const mouseBox = mouse?.getBoundingClientRect();
+      const hintBox = hint?.getBoundingClientRect();
+      const indicatorBox = indicator?.getBoundingClientRect();
+      return {
+        hintDisplay: hint ? getComputedStyle(hint).display : 'none',
+        hintRight: hintBox?.right ?? Number.NEGATIVE_INFINITY,
+        hintCenterY: hintBox ? hintBox.top + hintBox.height / 2 : Number.NaN,
+        mouseDisplay: mouse ? getComputedStyle(mouse).display : '',
+        mouseLeft: mouseBox?.left ?? Number.POSITIVE_INFINITY,
+        mouseCenterY: mouseBox ? mouseBox.top + mouseBox.height / 2 : Number.NaN,
+        indicatorRight: indicatorBox?.right ?? Number.POSITIVE_INFINITY,
+        viewportWidth: window.innerWidth,
+      };
+    });
+
+  const initial = await readLayout();
+  expect(initial.hintDisplay).toBe('block');
+  expect(initial.hintRight).toBeLessThanOrEqual(initial.mouseLeft);
+  expect(Math.abs(initial.hintCenterY - initial.mouseCenterY)).toBeLessThanOrEqual(2);
+  expect(initial.indicatorRight).toBeGreaterThan(initial.viewportWidth - 60);
+
+  await page.evaluate(() => window.scrollTo(0, 64));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),
+    )
+    .toBe(true);
+
+  const scrolled = await readLayout();
+  expect(scrolled.hintDisplay).toBe('none');
+  expect(scrolled.mouseDisplay).toBe('block');
+  expect(scrolled.indicatorRight).toBeGreaterThan(scrolled.viewportWidth - 60);
 });
