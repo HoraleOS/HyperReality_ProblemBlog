@@ -455,26 +455,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     object-fit: contain;
   }
 
-  [data-detail-page][data-detail-kind='portfolio']
-    [data-card-position='center']
-    [data-detail-mock-media] {
-    aspect-ratio: auto;
-    display: grid;
-    min-height: 0;
-    place-items: center;
-  }
-
-  [data-detail-page][data-detail-kind='portfolio']
-    [data-card-position='center']
-    [data-detail-mock-media]
-    img {
-    height: auto;
-    max-height: min(54svh, clamp(12rem, 32vw, 22rem));
-    max-width: 100%;
-    object-fit: contain;
-    width: auto;
-  }
-
   [data-detail-video-mock],
   [data-detail-product-visual],
   [data-detail-device-fill] {
@@ -770,10 +750,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       z-index: 3;
     }
 
-    [data-detail-page][data-detail-kind='portfolio'] [data-card-position='center'] {
-      width: min(100%, 34rem);
-    }
-
     [data-detail-page][data-detail-kind='portfolio']
       [data-client-story-set]
       [data-card-variant='summary'] {
@@ -784,26 +760,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       [data-client-story-set][data-mirrored]
       [data-card-variant='summary'] {
       inset-inline-start: clamp(3rem, 6vw, 6rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-showcase] {
-      padding: clamp(1rem, 2vw, 1.6rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-showcase]
-      h3 {
-      font-size: clamp(2rem, 4vw, 4.25rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center']
-      [data-detail-mock-media] {
-      height: auto;
-      min-height: 0;
     }
 
     [data-card-position='left'] {
@@ -847,11 +803,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
     [data-card-position='center'][data-card-has-video]:has([data-video-orientation='landscape']) {
       width: min(84%, 44rem);
-    }
-
-    [data-detail-page][data-detail-kind='portfolio']
-      [data-card-position='center'][data-card-has-video] {
-      width: min(50%, 17rem);
     }
 
     [data-card-position='left'][data-card-has-video] {
