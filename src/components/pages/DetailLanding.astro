@@ -90,9 +90,6 @@ const labels = {
     settings: 'Ajustes',
     fullscreen: 'Pantalla completa',
     story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
-    about: 'Acerca de',
-    craft: 'Diseno',
-    impact: 'Impacto',
     back: 'Volver',
     getInTouch: 'Contáctanos',
   },
@@ -103,9 +100,6 @@ const labels = {
     settings: 'Settings',
     fullscreen: 'Fullscreen',
     story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
-    about: 'About',
-    craft: 'Craft',
-    impact: 'Impact',
     back: 'Back',
     getInTouch: 'Get in touch',
   },
@@ -187,9 +181,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
           client={story.client}
           quote={story.quote}
           kicker={eyebrow}
-          aboutLabel={labels.about}
-          craftLabel={labels.craft}
-          impactLabel={labels.impact}
           tags={tags}
           mirrored={index % 2 === 1}
           showcasePoster={story.showcasePoster}
@@ -644,30 +635,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     container-type: inline-size;
     display: grid;
     gap: clamp(0.9rem, 2vw, 1.35rem);
-    padding: clamp(1.3rem, 3vw, 2.4rem);
+    padding: clamp(2.2rem, 4.5vw, 3rem) clamp(1.3rem, 3vw, 2.4rem) clamp(1.3rem, 3vw, 2.4rem);
     border-radius: clamp(1.3rem, 3.2vw, 2.4rem);
   }
 
-  [data-detail-mock-nav] {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.8rem, 2.4vw, 2rem);
-    color: color-mix(in srgb, var(--detail-mock-ink) 72%, transparent);
-    font-size: clamp(0.62rem, 1.2vw, 0.82rem);
-    line-height: 1;
-  }
-
-  [data-detail-mock-nav] strong {
-    margin-right: auto;
-    color: var(--detail-accent);
-    font-family: var(--font-display);
-    font-size: clamp(0.8rem, 1.7vw, 1.1rem);
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
   [data-detail-mock-showcase] h3 {
-    margin: clamp(0.5rem, 2vw, 1.3rem) 0 0;
+    margin: 0;
     color: var(--detail-mock-ink);
     font-family: var(--font-display);
     font-size: clamp(2.25rem, 14cqi, 4.75rem);
@@ -675,7 +648,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     line-height: 0.82;
     text-align: center;
     text-transform: uppercase;
-    white-space: nowrap;
   }
 
   [data-detail-mock-showcase] ul {
@@ -717,6 +689,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-mock-media][data-video-orientation='portrait'],
   [data-detail-mock-image][data-video-orientation='portrait'] {
     aspect-ratio: var(--detail-video-aspect, 9 / 16);
+    min-height: 0;
+  }
+
+  [data-detail-mock-media][data-video-orientation='landscape'],
+  [data-detail-mock-image][data-video-orientation='landscape'] {
+    aspect-ratio: var(--detail-video-aspect, 16 / 9);
     min-height: 0;
   }
 
@@ -850,7 +828,11 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
 
     [data-card-position='center'][data-card-has-video] {
-      width: min(50%, 26rem);
+      width: min(56%, 29rem);
+    }
+
+    [data-card-position='center'][data-card-has-video]:has([data-video-orientation='landscape']) {
+      width: min(84%, 44rem);
     }
 
     [data-detail-page][data-detail-kind='portfolio']

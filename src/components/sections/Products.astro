@@ -7,7 +7,11 @@ const t = useTranslations(locale);
 
 const productHref = (slug: string) =>
   locale === 'en' ? `/en/products/${slug}` : `/productos/${slug}`;
-const productCards = products.map((product) => ({ ...product, href: productHref(product.slug) }));
+const productCards = products.map((product) => ({
+  ...product,
+  name: product.name[locale],
+  href: productHref(product.slug),
+}));
 const allCards = [...productCards, ...productCards, ...productCards];
 ---
 

@@ -7,9 +7,6 @@ interface Props {
   client: string;
   quote: string;
   kicker: string;
-  aboutLabel: string;
-  craftLabel: string;
-  impactLabel: string;
   tags: string[];
   mirrored?: boolean;
   showcasePoster?: string;
@@ -22,9 +19,6 @@ const {
   client,
   quote,
   kicker,
-  aboutLabel,
-  craftLabel,
-  impactLabel,
   tags,
   mirrored = false,
   showcasePoster,
@@ -65,15 +59,7 @@ const imageTilt = mirrored ? '6deg' : '-6deg';
     data-reveal={mirrored ? 'left' : 'right'}
   >
     <div data-detail-magnet-inner data-follow-media>
-      <DetailCardShowcase
-        name={client}
-        aboutLabel={aboutLabel}
-        craftLabel={craftLabel}
-        impactLabel={impactLabel}
-        tags={tags}
-        poster={showcasePoster}
-        video={showcaseVideo}
-      />
+      <DetailCardShowcase name={client} tags={tags} poster={showcasePoster} video={showcaseVideo} />
     </div>
   </figure>
 

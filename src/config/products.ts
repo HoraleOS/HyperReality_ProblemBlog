@@ -5,7 +5,7 @@ export type ProductSlug =
 
 export interface ProductCard {
   slug: ProductSlug;
-  name: string;
+  name: Record<Locale, string>;
   gradient: string;
 }
 
@@ -33,7 +33,7 @@ export interface ProductLanding extends ProductCard {
 export const products: ProductLanding[] = [
   {
     slug: '3d-cgi',
-    name: '3D + CGI',
+    name: { es: '3D + CGI', en: '3D + CGI' },
     gradient:
       'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
     landing: {
@@ -133,13 +133,14 @@ export const products: ProductLanding[] = [
   },
   {
     slug: 'augmented-reality',
-    name: 'Augmented Reality',
+    name: { es: 'Realidad Aumentada', en: 'Augmented Reality' },
     gradient:
       'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
     landing: {
       es: {
         eyebrow: 'Realidad Aumentada',
-        headline: 'Experiencias de AR que conectan lo físico con lo digital.',
+        headline:
+          'Transforma la forma en que tus clientes interactúan con tu marca mediante experiencias de Realidad Aumentada que generan impacto y aumentan el engagement.',
         summary:
           'Activaciones, probadores virtuales y capas interactivas en AR que transforman productos, espacios y campañas en experiencias memorables.',
         tags: ['AR Commerce', 'Activaciones', 'Retail'],
@@ -231,13 +232,14 @@ export const products: ProductLanding[] = [
   },
   {
     slug: 'virtual-reality',
-    name: 'Virtual Reality',
+    name: { es: 'Realidad Virtual', en: 'Virtual Reality' },
     gradient:
       'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
     landing: {
       es: {
         eyebrow: 'Realidad Virtual',
-        headline: 'Mundos virtuales inmersivos para contar historias distintas.',
+        headline:
+          'Convierte una idea en una experiencia inmersiva. Diseñamos soluciones de Realidad Virtual que atraen clientes, fortalecen tu marca y generan resultados.',
         summary:
           'Experiencias en VR que transportan a la audiencia a espacios, productos y narrativas imposibles de replicar en el mundo físico.',
         tags: ['VR Experience', 'Inmersión', 'Storytelling'],
@@ -317,13 +319,14 @@ export const products: ProductLanding[] = [
   },
   {
     slug: 'artificial-intelligence',
-    name: 'Artificial Intelligence',
+    name: { es: 'Inteligencia Artificial', en: 'Artificial Intelligence' },
     gradient:
       'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
     landing: {
       es: {
         eyebrow: 'Inteligencia Artificial',
-        headline: 'IA aplicada a contenido, atención y experiencias de marca.',
+        headline:
+          'Impulsa el crecimiento de tu empresa con soluciones de inteligencia artificial que automatizan tareas, mejoran la atención al cliente y aumentan la eficiencia.',
         summary:
           'Avatares inteligentes, generación de contenido y experiencias conversacionales que escalan la presencia de marca en cualquier punto de contacto.',
         tags: ['AI Avatar', 'Conversational UX', 'Automatización'],

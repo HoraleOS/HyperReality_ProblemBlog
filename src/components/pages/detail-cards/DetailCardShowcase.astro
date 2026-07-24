@@ -1,24 +1,15 @@
 ---
 interface Props {
   name: string;
-  aboutLabel: string;
-  craftLabel: string;
-  impactLabel: string;
   tags: string[];
   poster?: string;
   video?: string;
 }
 
-const { name, aboutLabel, craftLabel, impactLabel, tags, poster, video } = Astro.props;
+const { name, tags, poster, video } = Astro.props;
 ---
 
 <div data-detail-mock-showcase>
-  <div data-detail-mock-nav>
-    <strong>{name}</strong>
-    <span>{aboutLabel}</span>
-    <span>{craftLabel}</span>
-    <span>{impactLabel}</span>
-  </div>
   <h3>{name}</h3>
   <ul>
     {tags.slice(0, 4).map((tag) => <li>{tag}</li>)}
