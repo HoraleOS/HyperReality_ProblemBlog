@@ -79,7 +79,9 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
+  height: 38px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -87,7 +89,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.04em;
   line-height: 1;
-  padding: 0.4rem 0.2rem;
+  padding: 0 0.2rem;
 }
 
 .sm-toggle:focus-visible {
@@ -474,8 +476,8 @@
   border-radius: 8px;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.85);
-  height: 2.1rem;
-  min-width: 2.1rem;
+  height: 38px;
+  min-width: 38px;
   padding: 0 0.55rem;
   transition:
     background-position 0.4s ease,
