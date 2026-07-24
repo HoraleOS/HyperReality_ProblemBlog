@@ -6,9 +6,10 @@ interface Props {
   impactLabel: string;
   tags: string[];
   poster?: string;
+  video?: string;
 }
 
-const { name, aboutLabel, craftLabel, impactLabel, tags, poster } = Astro.props;
+const { name, aboutLabel, craftLabel, impactLabel, tags, poster, video } = Astro.props;
 ---
 
 <div data-detail-mock-showcase>
@@ -24,7 +25,19 @@ const { name, aboutLabel, craftLabel, impactLabel, tags, poster } = Astro.props;
   </ul>
   <div data-detail-mock-media>
     {
-      poster ? (
+      video ? (
+        <video
+          src={video}
+          poster={poster}
+          controls
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="none"
+          data-detail-video
+        />
+      ) : poster ? (
         <img src={poster} alt="" loading="lazy" />
       ) : (
         <div data-detail-device-fill aria-hidden="true">

@@ -1,0 +1,87 @@
+---
+import DetailCardText from './DetailCardText.astro';
+import DetailCardShowcase from './DetailCardShowcase.astro';
+import DetailCardImage from './DetailCardImage.astro';
+
+interface Props {
+  client: string;
+  quote: string;
+  kicker: string;
+  aboutLabel: string;
+  craftLabel: string;
+  impactLabel: string;
+  tags: string[];
+  mirrored?: boolean;
+  showcasePoster?: string;
+  showcaseVideo?: string;
+  imagePoster?: string;
+  imageVideo?: string;
+}
+
+const {
+  client,
+  quote,
+  kicker,
+  aboutLabel,
+  craftLabel,
+  impactLabel,
+  tags,
+  mirrored = false,
+  showcasePoster,
+  showcaseVideo,
+  imagePoster,
+  imageVideo,
+} = Astro.props;
+
+const textTilt = mirrored ? '5deg' : '-5deg';
+const showcaseTilt = mirrored ? '-4deg' : '4deg';
+const imageTilt = mirrored ? '6deg' : '-6deg';
+---
+
+<div data-detail-magnetic-grid data-client-story-set data-mirrored={mirrored ? '' : undefined}>
+  <figure
+    data-detail-magnetic-card
+    data-card-position="right"
+    data-card-variant="summary"
+    style={`--card-tilt:${textTilt};--card-shift:-16%;`}
+    data-reveal={mirrored ? 'left' : 'right'}
+  >
+    <div data-detail-magnet-inner data-follow-media>
+      <DetailCardText label={kicker} title={client} body={quote} />
+    </div>
+  </figure>
+
+  <figure
+    data-detail-magnetic-card
+    data-card-position="center"
+    data-card-variant="showcase"
+    data-card-has-video={showcaseVideo ? '' : undefined}
+    style={`--card-tilt:${showcaseTilt};--card-shift:6%;`}
+    data-reveal={mirrored ? 'left' : 'right'}
+  >
+    <div data-detail-magnet-inner data-follow-media>
+      <DetailCardShowcase
+        name={client}
+        aboutLabel={aboutLabel}
+        craftLabel={craftLabel}
+        impactLabel={impactLabel}
+        tags={tags}
+        poster={showcasePoster}
+        video={showcaseVideo}
+      />
+    </div>
+  </figure>
+
+  <figure
+    data-detail-magnetic-card
+    data-card-position="left"
+    data-card-variant="image"
+    data-card-has-video={imageVideo ? '' : undefined}
+    style={`--card-tilt:${imageTilt};--card-shift:2%;`}
+    data-reveal={mirrored ? 'right' : 'left'}
+  >
+    <div data-detail-magnet-inner data-follow-media>
+      <DetailCardImage label={client} name={client} poster={imagePoster} video={imageVideo} />
+    </div>
+  </figure>
+</div>

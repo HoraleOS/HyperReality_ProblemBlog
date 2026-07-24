@@ -19,6 +19,11 @@ export interface LocalizedProductLanding {
     title: string;
     body: string;
   }[];
+  clientStories?: {
+    client: string;
+    slug: string;
+    quote: string;
+  }[];
 }
 
 export interface ProductLanding extends ProductCard {
@@ -34,7 +39,8 @@ export const products: ProductLanding[] = [
     landing: {
       es: {
         eyebrow: 'Contenido 3D',
-        headline: 'Contenido 3D y CGI que da vida a cualquier idea.',
+        headline:
+          'Haz que tu marca destaque con contenido hiperrealista diseñado para captar miradas y aumentar las ventas en tu marca.',
         summary:
           'Renders, animaciones y assets 3D de alta calidad para campañas, productos y experiencias que necesitan verse impecables en cualquier pantalla.',
         tags: ['3D Render', 'CGI', 'Animation'],
@@ -50,10 +56,37 @@ export const products: ProductLanding[] = [
             body: 'Los assets 3D se adaptan a video, redes, e-commerce, AR/VR y presentaciones, manteniendo consistencia visual en todos los formatos.',
           },
         ],
+        clientStories: [
+          {
+            client: 'Kia',
+            slug: 'kia',
+            quote:
+              'Creamos una experiencia visual para KIA que combina creatividad y tecnología para presentar sus vehículos de una manera más impactante y memorable.',
+          },
+          {
+            client: 'Oakland',
+            slug: 'oakland',
+            quote:
+              'Con creatividad y tecnología, ayudamos a Oakland Space a captar la atención del público y fortalecer su posicionamiento mediante contenido innovador.',
+          },
+          {
+            client: 'Bayer',
+            slug: 'bayer',
+            quote:
+              'Creamos una experiencia para Bayer que combina tecnología e innovación para comunicar sus mensajes de forma más dinámica, clara e impactante.',
+          },
+          {
+            client: 'Chíky',
+            slug: 'chikys',
+            quote:
+              'Llevamos el universo de Stranger Things a Chíky mediante una experiencia inmersiva que convirtió una promoción en un momento divertido, compartible y memorable.',
+          },
+        ],
       },
       en: {
         eyebrow: '3D Content',
-        headline: '3D and CGI content that brings any idea to life.',
+        headline:
+          'Make your brand stand out with hyperrealistic content designed to capture attention and drive more sales.',
         summary:
           'High-quality 3D renders, animations, and assets for campaigns, products, and experiences that need to look flawless on any screen.',
         tags: ['3D Render', 'CGI', 'Animation'],
@@ -67,6 +100,32 @@ export const products: ProductLanding[] = [
             kicker: 'Application',
             title: 'Content ready for any channel',
             body: '3D assets adapt to video, social, e-commerce, AR/VR, and presentations while keeping visual consistency across formats.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Kia',
+            slug: 'kia',
+            quote:
+              'We created a visual experience for KIA that combines creativity and technology to present their vehicles in a more impactful and memorable way.',
+          },
+          {
+            client: 'Oakland',
+            slug: 'oakland',
+            quote:
+              "With creativity and technology, we helped Oakland Space capture the audience's attention and strengthen its positioning through innovative content.",
+          },
+          {
+            client: 'Bayer',
+            slug: 'bayer',
+            quote:
+              'We created an experience for Bayer that combines technology and innovation to communicate their messages in a more dynamic, clear, and impactful way.',
+          },
+          {
+            client: 'Chíky',
+            slug: 'chikys',
+            quote:
+              'We brought the Stranger Things universe to Chíky through an immersive experience that turned a promotion into a fun, shareable, and memorable moment.',
           },
         ],
       },
@@ -96,6 +155,32 @@ export const products: ProductLanding[] = [
             body: 'La capa aumentada agrega contexto y valor real al momento de decisión, ideal para retail, eventos y campañas de marca.',
           },
         ],
+        clientStories: [
+          {
+            client: 'Adrenaline',
+            slug: 'adrenaline',
+            quote:
+              'Una experiencia inmersiva creada para Adrenaline que combina innovación, emoción y tecnología para generar un impacto que los usuarios recuerdan.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'Con Realidad Aumentada ayudamos a Pollo Campero a ofrecer una experiencia innovadora que captó la atención del público y convirtió una visita en un momento memorable.',
+          },
+          {
+            client: "McDonald's",
+            slug: 'mcdonalds',
+            quote:
+              "Diseñamos una experiencia inmersiva para McDonald's que combina tecnología y entretenimiento para crear momentos que los clientes recuerdan y comparten.",
+          },
+          {
+            client: 'Toyota',
+            slug: 'toyota',
+            quote:
+              'Con Realidad Aumentada ayudamos a Toyota a ofrecer una experiencia innovadora que acerca a los clientes a sus vehículos antes de tomar una decisión de compra.',
+          },
+        ],
       },
       en: {
         eyebrow: 'Augmented Reality',
@@ -113,6 +198,32 @@ export const products: ProductLanding[] = [
             kicker: 'Outcome',
             title: 'More attention, more conversion',
             body: 'The augmented layer adds real context and value at the moment of decision, ideal for retail, events, and brand campaigns.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Adrenaline',
+            slug: 'adrenaline',
+            quote:
+              'An immersive experience created for Adrenaline that combines innovation, emotion, and technology to generate an impact users remember.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              "With Augmented Reality, we helped Pollo Campero offer an innovative experience that captured the audience's attention and turned a visit into a memorable moment.",
+          },
+          {
+            client: "McDonald's",
+            slug: 'mcdonalds',
+            quote:
+              "We designed an immersive experience for McDonald's that combines technology and entertainment to create moments customers remember and share.",
+          },
+          {
+            client: 'Toyota',
+            slug: 'toyota',
+            quote:
+              'With Augmented Reality, we helped Toyota offer an innovative experience that brings customers closer to their vehicles before making a purchase decision.',
           },
         ],
       },
@@ -142,6 +253,26 @@ export const products: ProductLanding[] = [
             body: 'La inmersión total convierte un mensaje simple en una experiencia memorable, ideal para eventos, showrooms y lanzamientos.',
           },
         ],
+        clientStories: [
+          {
+            client: 'Colgate',
+            slug: 'colgate',
+            quote:
+              'Con Realidad Virtual ayudamos a Colgate a convertir un mensaje en una experiencia memorable, captando la atención del público y fortaleciendo la conexión con la marca.',
+          },
+          {
+            client: 'Solventum',
+            slug: 'solventum',
+            quote:
+              'La Realidad Virtual permitió a Solventum ofrecer una demostración mucho más atractiva, haciendo que los usuarios comprendieran y recordaran mejor la experiencia.',
+          },
+          {
+            client: 'Suzuki',
+            slug: 'suzuki',
+            quote:
+              'Con Realidad Virtual ayudamos a Suzuki a transformar una demostración tradicional en una experiencia inmersiva que genera mayor impacto y recordación de marca.',
+          },
+        ],
       },
       en: {
         eyebrow: 'Virtual Reality',
@@ -159,6 +290,26 @@ export const products: ProductLanding[] = [
             kicker: 'Impact',
             title: 'Stories that stay with you',
             body: 'Full immersion turns a simple message into a memorable experience, ideal for events, showrooms, and launches.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Colgate',
+            slug: 'colgate',
+            quote:
+              "With Virtual Reality, we helped Colgate turn a message into a memorable experience, capturing the audience's attention and strengthening their connection with the brand.",
+          },
+          {
+            client: 'Solventum',
+            slug: 'solventum',
+            quote:
+              'Virtual Reality allowed Solventum to offer a far more engaging demonstration, helping users better understand and remember the experience.',
+          },
+          {
+            client: 'Suzuki',
+            slug: 'suzuki',
+            quote:
+              'With Virtual Reality, we helped Suzuki transform a traditional demonstration into an immersive experience that drives greater impact and brand recall.',
           },
         ],
       },
@@ -188,6 +339,38 @@ export const products: ProductLanding[] = [
             body: 'La IA permite mostrar casos de uso para retail, eventos, formación, soporte y campañas personalizadas.',
           },
         ],
+        clientStories: [
+          {
+            client: 'Pepsi',
+            slug: 'pepsi',
+            quote:
+              'Una experiencia con Inteligencia Artificial creada para Pepsi, diseñada para captar la atención, generar interacción y reforzar la innovación de la marca.',
+          },
+          {
+            client: 'Botran',
+            slug: 'botran',
+            quote:
+              'Creamos una experiencia con Inteligencia Artificial para Botran, combinando innovación y creatividad para ofrecer una nueva forma de interactuar con la marca.',
+          },
+          {
+            client: 'Remington',
+            slug: 'remington',
+            quote:
+              'Este proyecto para Remington muestra cómo la Inteligencia Artificial puede transformar una campaña en una experiencia interactiva que genera mayor engagement y recordación.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'Con Inteligencia Artificial ayudamos a Pollo Campero a crear una experiencia que impulsa el engagement, aumenta la participación y genera mayor recordación.',
+          },
+          {
+            client: 'Unión Europea',
+            slug: 'union-europea',
+            quote:
+              'Una solución de Inteligencia Artificial diseñada para ofrecer una experiencia más inteligente, accesible y eficiente para los usuarios.',
+          },
+        ],
       },
       en: {
         eyebrow: 'Artificial Intelligence',
@@ -205,6 +388,38 @@ export const products: ProductLanding[] = [
             kicker: 'Scale',
             title: 'Brand consistency at every touchpoint',
             body: 'AI supports retail, events, training, support, and personalized campaign use cases.',
+          },
+        ],
+        clientStories: [
+          {
+            client: 'Pepsi',
+            slug: 'pepsi',
+            quote:
+              "An Artificial Intelligence experience created for Pepsi, designed to capture attention, drive interaction, and reinforce the brand's innovation.",
+          },
+          {
+            client: 'Botran',
+            slug: 'botran',
+            quote:
+              'We created an Artificial Intelligence experience for Botran, combining innovation and creativity to offer a new way to interact with the brand.',
+          },
+          {
+            client: 'Remington',
+            slug: 'remington',
+            quote:
+              'This project for Remington shows how Artificial Intelligence can transform a campaign into an interactive experience that drives greater engagement and recall.',
+          },
+          {
+            client: 'Pollo Campero',
+            slug: 'pollo-campero',
+            quote:
+              'With Artificial Intelligence, we helped Pollo Campero create an experience that boosts engagement, increases participation, and drives greater recall.',
+          },
+          {
+            client: 'European Union',
+            slug: 'union-europea',
+            quote:
+              'An Artificial Intelligence solution designed to offer users a smarter, more accessible, and more efficient experience.',
           },
         ],
       },

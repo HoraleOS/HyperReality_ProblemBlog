@@ -3,10 +3,9 @@ interface Props {
   label: string;
   title: string;
   body: string;
-  exploreLabel: string;
 }
 
-const { label, title, body, exploreLabel } = Astro.props;
+const { label, title, body } = Astro.props;
 ---
 
 <div data-detail-mock-summary>
@@ -16,5 +15,4 @@ const { label, title, body, exploreLabel } = Astro.props;
   </div>
   <strong>{title}</strong>
   <p>{body}</p>
-  <span data-detail-mock-pill>{exploreLabel}</span>
 </div>

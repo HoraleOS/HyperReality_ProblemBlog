@@ -1,9 +1,9 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
-import DetailCardText from './detail-cards/DetailCardText.astro';
-import DetailCardShowcase from './detail-cards/DetailCardShowcase.astro';
-import DetailCardImage from './detail-cards/DetailCardImage.astro';
+import ClientStorySet from './detail-cards/ClientStorySet.astro';
 
 type DetailSection = {
   kicker: string;
@@ -11,15 +11,23 @@ type DetailSection = {
   body: string;
 };
 
+type ClientStory = {
+  client: string;
+  slug: string;
+  quote: string;
+};
+
 interface Props {
   locale: Locale;
   kind: 'product' | 'portfolio';
+  slug: string;
   name: string;
   eyebrow: string;
   headline: string;
   summary: string;
   tags: string[];
   sections: DetailSection[];
+  clientStories?: ClientStory[];
   accent?: string;
   gradient?: string;
   poster?: string;
@@ -29,16 +37,50 @@ interface Props {
 const {
   locale,
   kind,
+  slug,
   name,
   eyebrow,
   headline,
   tags,
-  sections,
+  clientStories = [],
   accent = '#0f3fff',
   gradient = 'linear-gradient(145deg, #0f3fff 0%, #050507 100%)',
   poster,
   video,
 } = Astro.props;
+
+const publicDir = path.resolve(process.cwd(), 'public');
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const VIDEO_EXTS = new Set(['.mp4', '.webm']);
+
+function findMedia(relDir: string) {
+  const absDir = path.join(publicDir, relDir);
+  if (!fs.existsSync(absDir)) return { image: undefined, video: undefined };
+
+  const files = fs.readdirSync(absDir);
+  const videoFile = files.find((f) => VIDEO_EXTS.has(path.extname(f).toLowerCase()));
+  const imageFile = files.find((f) => IMAGE_EXTS.has(path.extname(f).toLowerCase()));
+
+  return {
+    video: videoFile ? `/${relDir}/${videoFile}` : undefined,
+    image: imageFile ? `/${relDir}/${imageFile}` : undefined,
+  };
+}
+
+const kindFolder = kind === 'product' ? 'products' : 'portfolio';
+const clientStoriesWithMedia = clientStories.map((story) => {
+  const base = `media/${kindFolder}/${slug}/${story.slug}`;
+  const showcase = findMedia(`${base}/showcase`);
+  const image = findMedia(`${base}/image`);
+
+  return {
+    ...story,
+    showcasePoster: showcase.image,
+    showcaseVideo: showcase.video,
+    imagePoster: image.image,
+    imageVideo: image.video,
+  };
+});
 
 const labels = {
   es: {
@@ -48,7 +90,6 @@ const labels = {
     settings: 'Ajustes',
     fullscreen: 'Pantalla completa',
     story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
-    explore: 'Explorar',
     about: 'Acerca de',
     craft: 'Diseno',
     impact: 'Impacto',
@@ -62,7 +103,6 @@ const labels = {
     settings: 'Settings',
     fullscreen: 'Fullscreen',
     story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
-    explore: 'Explore',
     about: 'About',
     craft: 'Craft',
     impact: 'Impact',
@@ -75,7 +115,6 @@ const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
 const backHref = `${homePath}#${kind === 'product' ? 'productos' : 'casos'}`;
 
-const secondarySection = sections[1] ?? sections[0];
 const splitTitleLines = (text: string, firstWordOnly = false) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length <= 1) return [text, ''];
@@ -142,55 +181,24 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   </section>
 
   <section data-detail-story aria-label={labels.story}>
-    <div data-detail-magnetic-grid>
-      <figure
-        data-detail-magnetic-card
-        data-card-position="right"
-        data-card-variant="summary"
-        style="--card-tilt:-5deg;--card-shift:-16%;"
-        data-reveal="right"
-      >
-        <div data-detail-magnet-inner data-follow-media>
-          <DetailCardText
-            label={tags[0] ?? name}
-            title={secondarySection.title}
-            body={secondarySection.body}
-            exploreLabel={labels.explore}
-          />
-        </div>
-      </figure>
-
-      <figure
-        data-detail-magnetic-card
-        data-card-position="center"
-        data-card-variant="showcase"
-        style="--card-tilt:4deg;--card-shift:6%;"
-        data-reveal="right"
-      >
-        <div data-detail-magnet-inner data-follow-media>
-          <DetailCardShowcase
-            name={name}
-            aboutLabel={labels.about}
-            craftLabel={labels.craft}
-            impactLabel={labels.impact}
-            tags={tags}
-            poster={poster}
-          />
-        </div>
-      </figure>
-
-      <figure
-        data-detail-magnetic-card
-        data-card-position="left"
-        data-card-variant="image"
-        style="--card-tilt:-6deg;--card-shift:2%;"
-        data-reveal="left"
-      >
-        <div data-detail-magnet-inner data-follow-media>
-          <DetailCardImage label={tags[2] ?? eyebrow} name={name} poster={poster} />
-        </div>
-      </figure>
-    </div>
+    {
+      clientStoriesWithMedia.map((story, index) => (
+        <ClientStorySet
+          client={story.client}
+          quote={story.quote}
+          kicker={eyebrow}
+          aboutLabel={labels.about}
+          craftLabel={labels.craft}
+          impactLabel={labels.impact}
+          tags={tags}
+          mirrored={index % 2 === 1}
+          showcasePoster={story.showcasePoster}
+          showcaseVideo={story.showcaseVideo}
+          imagePoster={story.imagePoster}
+          imageVideo={story.imageVideo}
+        />
+      ))
+    }
   </section>
 </main>
 
@@ -408,7 +416,9 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-video-mock],
   [data-detail-product-visual],
   [data-detail-mock-media] img,
+  [data-detail-mock-media] video,
   [data-detail-mock-image] img,
+  [data-detail-mock-image] video,
   [data-detail-device-fill] {
     width: 100%;
     height: 100%;
@@ -422,6 +432,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-mock-media] img,
   [data-detail-mock-image] img {
     object-fit: cover;
+  }
+
+  [data-detail-mock-media] video,
+  [data-detail-mock-image] video {
+    background: #05050a;
+    object-fit: contain;
   }
 
   [data-detail-page][data-detail-kind='portfolio']
@@ -540,6 +556,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     gap: clamp(2rem, 8vw, 3.5rem);
   }
 
+  [data-detail-magnetic-grid][data-client-story-set] {
+    margin-top: clamp(3rem, 12vw, 5rem);
+  }
+
   [data-detail-magnetic-card] {
     margin: 0;
     transform: perspective(900px) rotate(var(--card-tilt))
@@ -598,34 +618,24 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   }
 
   [data-detail-mock-summary] strong {
-    max-width: 12ch;
+    max-width: 14ch;
     color: var(--detail-mock-ink);
     font-family: var(--font-display);
-    font-size: clamp(1.55rem, 3.4vw, 3rem);
+    font-size: clamp(1.9rem, 4vw, 3.6rem);
     font-weight: 700;
     line-height: 0.98;
   }
 
   [data-detail-mock-summary] p {
-    max-width: 28rem;
+    max-width: 32rem;
     margin: 0;
     color: color-mix(in srgb, var(--detail-mock-ink) 70%, transparent);
-    font-size: clamp(0.78rem, 1.5vw, 0.98rem);
-    line-height: 1.35;
-  }
-
-  [data-detail-mock-pill] {
-    width: max-content;
-    margin-top: 0.25rem;
-    padding: 0.72rem 1.2rem;
-    border-radius: 999rem;
-    background: color-mix(in srgb, var(--detail-accent) 18%, var(--detail-mock-surface));
-    color: var(--detail-mock-ink);
-    font-size: clamp(0.76rem, 1.2vw, 0.9rem);
-    font-weight: 700;
+    font-size: clamp(0.95rem, 1.7vw, 1.16rem);
+    line-height: 1.45;
   }
 
   [data-detail-mock-showcase] {
+    container-type: inline-size;
     display: grid;
     gap: clamp(0.9rem, 2vw, 1.35rem);
     padding: clamp(1.3rem, 3vw, 2.4rem);
@@ -654,11 +664,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     margin: clamp(0.5rem, 2vw, 1.3rem) 0 0;
     color: var(--detail-mock-ink);
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6.6vw, 6.9rem);
+    font-size: clamp(2.25rem, 14cqi, 4.75rem);
     font-weight: 700;
     line-height: 0.82;
     text-align: center;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   [data-detail-mock-showcase] ul {
@@ -682,6 +693,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-mock-media] {
     position: relative;
     overflow: hidden;
+    aspect-ratio: 1.42 / 1;
     min-height: clamp(11rem, 23vw, 21rem);
     border-radius: clamp(0.9rem, 2vw, 1.45rem);
     background: var(--detail-gradient);
@@ -690,6 +702,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   [data-detail-mock-image] {
     aspect-ratio: 1.42 / 1;
     border-radius: clamp(1.05rem, 3vw, 2rem);
+  }
+
+  [data-detail-mock-media][data-video-orientation='portrait'],
+  [data-detail-mock-image][data-video-orientation='portrait'] {
+    aspect-ratio: var(--detail-video-aspect, 9 / 16);
+    min-height: 0;
   }
 
   [data-detail-magnetic-card] figcaption {
@@ -776,6 +794,35 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       width: min(100%, 42rem);
       z-index: 2;
       --card-extra-shift: 2%;
+    }
+
+    [data-detail-magnetic-grid][data-mirrored] [data-card-position='right'] {
+      grid-column: 1 / 6;
+      justify-self: start;
+    }
+
+    [data-detail-magnetic-grid][data-mirrored] [data-card-position='left'] {
+      grid-column: 8 / 13;
+      justify-self: end;
+    }
+
+    [data-detail-magnetic-grid][data-client-story-set] {
+      margin-top: clamp(4rem, 10vw, 8rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-card-position='center'][data-card-has-video] {
+      width: min(50%, 26rem);
+    }
+
+    [data-detail-page][data-detail-kind='portfolio']
+      [data-card-position='center'][data-card-has-video] {
+      width: min(50%, 17rem);
+    }
+
+    [data-card-position='left'][data-card-has-video] {
+      width: min(50%, 21rem);
     }
   }
 
@@ -987,8 +1034,11 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
 
     const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
+    const orientationFrameSelector =
+      '[data-detail-video-frame], [data-detail-mock-media], [data-detail-mock-image]';
+
     for (const video of videos) {
-      const frame = video.closest<HTMLElement>('[data-detail-video-frame]');
+      const frame = video.closest<HTMLElement>(orientationFrameSelector);
       if (!frame) continue;
 
       const applyVideoOrientation = () => {
@@ -1012,16 +1062,35 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       video.muted = true;
     };
 
+    let activeVideo: HTMLVideoElement | null = null;
+
+    const activateVideo = (video: HTMLVideoElement) => {
+      if (activeVideo && activeVideo !== video) deactivateVideo(activeVideo);
+      activeVideo = video;
+      video.muted = false;
+      const playAttempt = video.play();
+      if (playAttempt !== undefined) {
+        playAttempt.catch(() => {
+          video.muted = true;
+          void video.play().catch(() => {});
+        });
+      }
+    };
+
     if ('IntersectionObserver' in window && videos.length > 0) {
       const videoLifecycleObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (!entry.isIntersecting) {
-              deactivateVideo(entry.target as HTMLVideoElement);
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) {
+              activateVideo(video);
+            } else {
+              if (activeVideo === video) activeVideo = null;
+              deactivateVideo(video);
             }
           }
         },
-        { threshold: 0.15 },
+        { threshold: 0.5 },
       );
 
       for (const video of videos) {
@@ -1031,6 +1100,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        activeVideo = null;
         for (const video of videos) {
           deactivateVideo(video);
         }
