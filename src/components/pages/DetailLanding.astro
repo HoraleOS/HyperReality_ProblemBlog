@@ -5,6 +5,7 @@ import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 import ClientStorySet from './detail-cards/ClientStorySet.astro';
 import { products } from '../../config/products';
+import { portfolioLandings } from '../../config/portfolioLandings';
 
 type DetailSection = {
   kicker: string;
@@ -100,7 +101,7 @@ const labels = {
     getInTouch: 'Contáctanos',
     prevProduct: 'Anterior',
     nextProduct: 'Siguiente',
-    siblingsNav: 'Navegación entre servicios',
+    siblingsNav: kind === 'product' ? 'Navegación entre servicios' : 'Navegación entre industrias',
   },
   en: {
     overview: 'Overview',
@@ -112,14 +113,14 @@ const labels = {
     getInTouch: 'Get in touch',
     prevProduct: 'Previous',
     nextProduct: 'Next',
-    siblingsNav: 'Service navigation',
+    siblingsNav: kind === 'product' ? 'Service navigation' : 'Industry navigation',
   },
 }[locale];
 
 const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
 
-const siblingProducts =
+const siblingItems =
   kind === 'product'
     ? (() => {
         const index = products.findIndex((p) => p.slug === slug);
@@ -132,7 +133,18 @@ const siblingProducts =
           next: { name: next.name[locale], href: `${productPath}/${next.slug}` },
         };
       })()
-    : null;
+    : (() => {
+        const index = portfolioLandings.findIndex((p) => p.slug === slug);
+        if (index === -1) return null;
+        const prev =
+          portfolioLandings[(index - 1 + portfolioLandings.length) % portfolioLandings.length];
+        const next = portfolioLandings[(index + 1) % portfolioLandings.length];
+        const portfolioPath = locale === 'en' ? '/en/portfolio' : '/portfolio';
+        return {
+          prev: { name: prev.name[locale], href: `${portfolioPath}/${prev.slug}` },
+          next: { name: next.name[locale], href: `${portfolioPath}/${next.slug}` },
+        };
+      })();
 
 const splitTitleLines = (text: string, firstWordOnly = false) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -224,10 +236,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   </section>
 
   {
-    siblingProducts && (
+    siblingItems && (
       <section data-detail-siblings aria-label={labels.siblingsNav}>
-        <div data-detail-siblings-pill>
-          <a data-detail-sibling data-detail-sibling-prev href={siblingProducts.prev.href}>
+        <div data-detail-siblings-pill data-kind={kind}>
+          <a data-detail-sibling data-detail-sibling-prev href={siblingItems.prev.href}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M20 12H4M4 12l6-6M4 12l6 6"
@@ -239,14 +251,14 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
             </svg>
             <span>
               <small>{labels.prevProduct}</small>
-              {siblingProducts.prev.name}
+              {siblingItems.prev.name}
             </span>
           </a>
           <span data-detail-siblings-divider aria-hidden="true" />
-          <a data-detail-sibling data-detail-sibling-next href={siblingProducts.next.href}>
+          <a data-detail-sibling data-detail-sibling-next href={siblingItems.next.href}>
             <span>
               <small>{labels.nextProduct}</small>
-              {siblingProducts.next.name}
+              {siblingItems.next.name}
             </span>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -613,6 +625,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     overflow: hidden;
+  }
+
+  [data-detail-siblings-pill][data-kind='portfolio'] {
+    --sibling-width: 21rem;
   }
 
   [data-detail-sibling] {
