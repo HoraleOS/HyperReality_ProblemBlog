@@ -105,12 +105,28 @@ test('la distribución del menú conserva la simetría en una tablet vertical', 
   expect(layout.centered).toBeLessThanOrEqual(1);
 });
 
-test('las landings tienen un regreso determinista a su sección de origen', async ({ page }) => {
+test('las landings de productos e industrias navegan de forma circular entre sí', async ({
+  page,
+}) => {
   await page.goto('/en/products/3d-cgi', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('[data-detail-back]')).toHaveAttribute('href', '/en/#productos');
+  await expect(page.locator('[data-detail-sibling-prev]')).toHaveAttribute(
+    'href',
+    '/en/products/artificial-intelligence',
+  );
+  await expect(page.locator('[data-detail-sibling-next]')).toHaveAttribute(
+    'href',
+    '/en/products/augmented-reality',
+  );
 
   await page.goto('/en/portfolio/agencias-marketing', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('[data-detail-back]')).toHaveAttribute('href', '/en/#casos');
+  await expect(page.locator('[data-detail-sibling-prev]')).toHaveAttribute(
+    'href',
+    '/en/portfolio/industrial',
+  );
+  await expect(page.locator('[data-detail-sibling-next]')).toHaveAttribute(
+    'href',
+    '/en/portfolio/salud',
+  );
 });
 
 test('el indicador móvil y su etiqueta están en la esquina inferior derecha desde el inicio', async ({
@@ -205,7 +221,7 @@ test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender
   expect(layout.heroTop).toBeLessThanOrEqual(1);
 });
 
-test('las landings compactas muestran la guia de scroll y centran el CTA al compactarse el header', async ({
+test('las landings compactas muestran la guia de scroll y el CTA permanece centrado tras el scroll', async ({
   page,
 }) => {
   await page.goto('/en/products/augmented-reality', { waitUntil: 'domcontentloaded' });
@@ -239,22 +255,18 @@ test('las landings compactas muestran la guia de scroll y centran el CTA al comp
   expect(guide.labelBottom).toBeLessThanOrEqual(guide.visualViewportHeight);
   expect(guide.labelRight).toBeLessThanOrEqual(guide.visualViewportWidth);
 
+  const ctaBeforeScroll = await page.locator('[data-detail-contact-cta]').boundingBox();
+  expect(ctaBeforeScroll).not.toBeNull();
+
   await page.evaluate(() => window.scrollTo(0, 64));
   await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
-  await expect(page.locator('[data-detail-contact-cta]')).toHaveAttribute(
-    'data-header-compact',
-    '',
-  );
 
-  const cta = await page.locator('[data-detail-contact-cta]').boundingBox();
-  expect(cta).not.toBeNull();
   await expect
     .poll(async () => {
       const box = await page.locator('[data-detail-contact-cta]').boundingBox();
       return Math.abs(box!.x + box!.width / 2 - (page.viewportSize()?.width ?? 0) / 2);
     })
     .toBeLessThanOrEqual(1);
-  expect(cta!.y).toBeLessThanOrEqual(20);
 });
 
 test('el indicador y la etiqueta de escritorio están en la esquina inferior derecha desde el inicio, y la etiqueta desaparece al hacer scroll dejando solo el mouse', async ({
