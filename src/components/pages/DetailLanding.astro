@@ -275,9 +275,9 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 <style is:global>
   [data-detail-contact-cta] {
     position: fixed;
-    bottom: var(--detail-contact-bottom, 2.5rem);
-    right: clamp(6.5rem, 11vw, 9rem);
-    z-index: 30;
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 45;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -301,6 +301,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
+    transform: translateX(-50%);
     transition:
       background-position 0.4s ease,
       color 0.3s ease,
@@ -309,18 +310,16 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       opacity 0.25s ease;
   }
 
-  [data-detail-contact-cta][data-header-compact] {
-    top: var(--detail-contact-top, 0.75rem);
-    left: auto;
-    right: var(--detail-contact-right, 4.5rem);
-    bottom: auto;
-    z-index: 45;
-  }
-
-  [data-detail-contact-cta][data-header-compact].is-story-obscured {
+  [data-detail-contact-cta].is-story-obscured {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
+  }
+
+  @media (max-width: 767px) {
+    [data-detail-contact-cta] {
+      top: calc(max(0.65rem, env(safe-area-inset-top)) + 3rem);
+    }
   }
 
   [data-detail-scroll-hint] {
@@ -332,7 +331,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     background-position: 0% 0;
     color: #ffffff;
     border-color: rgba(15, 63, 255, 0.7);
-    transform: translateY(-2px);
+    transform: translate(-50%, -2px);
   }
 
   [data-theme='light'] [data-detail-contact-cta] {
@@ -1180,56 +1179,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     if (!page) return;
 
     const contactCta = document.querySelector<HTMLElement>('[data-detail-contact-cta]');
-    const positionContactCta = () => {
-      if (!contactCta) return;
-      const ctaHeight = contactCta.getBoundingClientRect().height || 38;
-
-      if (contactCta.hasAttribute('data-header-compact')) {
-        const toggle = document.querySelector<HTMLElement>('.sm-toggle');
-        if (!toggle) return;
-        const toggleRect = toggle.getBoundingClientRect();
-        const gap = 12;
-        const right = Math.max(12, window.innerWidth - toggleRect.left + gap);
-        const top = Math.max(4, toggleRect.top + toggleRect.height / 2 - ctaHeight / 2);
-        contactCta.style.setProperty('--detail-contact-right', `${right}px`);
-        contactCta.style.setProperty('--detail-contact-top', `${top}px`);
-        return;
-      }
-
-      const mouseIcon = document.querySelector<HTMLElement>('.scroll-indicator__mouse');
-      if (!mouseIcon) return;
-      const mouseRect = mouseIcon.getBoundingClientRect();
-      if (mouseRect.height === 0) return;
-      const mouseCenterY = mouseRect.top + mouseRect.height / 2;
-      const bottom = Math.max(12, window.innerHeight - mouseCenterY - ctaHeight / 2);
-      contactCta.style.setProperty('--detail-contact-bottom', `${bottom}px`);
-    };
-    window.addEventListener('resize', positionContactCta);
-    window.addEventListener('load', positionContactCta);
-    window.setTimeout(positionContactCta, 300);
-
-    const monitorContactCta = () => {
-      const header = document.querySelector<HTMLElement>('.staggered-menu-wrapper');
-      if (!contactCta || !header) return false;
-      const syncContactCta = () => {
-        contactCta.toggleAttribute('data-header-compact', header.hasAttribute('data-scrolled'));
-        // wait for the header's collapse transition (~0.4s) before measuring the toggle
-        window.setTimeout(positionContactCta, 450);
-      };
-      syncContactCta();
-      new MutationObserver(syncContactCta).observe(header, {
-        attributes: true,
-        attributeFilter: ['data-scrolled'],
-      });
-      return true;
-    };
-
-    if (!monitorContactCta()) {
-      const headerObserver = new MutationObserver(() => {
-        if (monitorContactCta()) headerObserver.disconnect();
-      });
-      headerObserver.observe(document.body, { childList: true, subtree: true });
-    }
 
     const storyCards = Array.from(
       page.querySelectorAll<HTMLElement>('[data-detail-story] [data-detail-magnetic-card]'),
@@ -1238,10 +1187,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       let ticking = false;
       const checkStoryOverlap = () => {
         ticking = false;
-        if (!contactCta.hasAttribute('data-header-compact')) {
-          contactCta.classList.remove('is-story-obscured');
-          return;
-        }
         const ctaRect = contactCta.getBoundingClientRect();
         const overlaps = storyCards.some((card) => {
           const rect = card.getBoundingClientRect();
