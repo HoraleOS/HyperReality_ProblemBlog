@@ -31,3 +31,5 @@ debug.log
 
 # crudos de video (fuente sin optimizar)
 public/videos/raw/
+public/media/**/raw/*
+!public/media/**/raw/.gitkeep
