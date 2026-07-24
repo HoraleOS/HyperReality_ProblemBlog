@@ -236,7 +236,8 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     transition:
       background 0.25s ease,
       border-color 0.25s ease,
-      transform 0.2s ease;
+      transform 0.2s ease,
+      opacity 0.25s ease;
   }
 
   [data-detail-back] {
@@ -266,6 +267,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     left: 50%;
     z-index: 45;
     --detail-contact-x: -50%;
+  }
+
+  [data-detail-contact-cta][data-header-compact].is-story-obscured {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
   }
 
   [data-detail-scroll-hint] {
@@ -1042,6 +1049,39 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
         if (monitorContactCta()) headerObserver.disconnect();
       });
       headerObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    const storyCards = Array.from(
+      page.querySelectorAll<HTMLElement>('[data-detail-story] [data-detail-magnetic-card]'),
+    );
+    if (contactCta && storyCards.length > 0) {
+      let ticking = false;
+      const checkStoryOverlap = () => {
+        ticking = false;
+        if (!contactCta.hasAttribute('data-header-compact')) {
+          contactCta.classList.remove('is-story-obscured');
+          return;
+        }
+        const ctaRect = contactCta.getBoundingClientRect();
+        const overlaps = storyCards.some((card) => {
+          const rect = card.getBoundingClientRect();
+          return (
+            rect.top < ctaRect.bottom &&
+            rect.bottom > ctaRect.top &&
+            rect.left < ctaRect.right &&
+            rect.right > ctaRect.left
+          );
+        });
+        contactCta.classList.toggle('is-story-obscured', overlaps);
+      };
+      const queueCheck = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(checkStoryOverlap);
+      };
+      window.addEventListener('scroll', queueCheck, { passive: true });
+      window.addEventListener('resize', queueCheck);
+      queueCheck();
     }
 
     const videos = Array.from(page.querySelectorAll<HTMLVideoElement>('[data-detail-video]'));
