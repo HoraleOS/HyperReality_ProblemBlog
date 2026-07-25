@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { checkWebGLSupport, getDeviceProfile, MODEL_URL } from './config';
+import { checkWebGLSupport, getDeviceProfile, MODEL_URL, STATUE_MEDIA_QUERY } from './config';
 import { statueController } from './statueController';
 import { StatueModel } from './StatueModel';
 
@@ -70,6 +70,7 @@ export default function StatueScene() {
   const [modelReady, setModelReady] = useState(false);
   const retryRef = useRef(0);
   const recoveryRef = useRef(0);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const profile = useMemo(() => getDeviceProfile(), []);
   const handleModelReady = useCallback(() => {
     setModelReady(true);
@@ -89,6 +90,7 @@ export default function StatueScene() {
 
   const handleContextLost = useCallback((event: Event) => {
     event.preventDefault();
+    setModelReady(false);
     if (recoveryRef.current >= MAX_CONTEXT_RECOVERIES) {
       setFailed(true);
       notifyStatueReady('error');
@@ -100,14 +102,21 @@ export default function StatueScene() {
 
   const handleCanvasCreated = useCallback(
     (state: { gl: { domElement: HTMLCanvasElement } }) => {
-      state.gl.domElement.addEventListener('webglcontextlost', handleContextLost, false);
+      canvasRef.current?.removeEventListener('webglcontextlost', handleContextLost);
+      canvasRef.current = state.gl.domElement;
+      canvasRef.current.addEventListener('webglcontextlost', handleContextLost, false);
     },
     [handleContextLost],
   );
 
+  const handleCanvasError = useCallback(() => {
+    setFailed(true);
+    notifyStatueReady('error');
+  }, []);
+
   useEffect(() => {
     if (!checkWebGLSupport()) setSupported(false);
-    const media = window.matchMedia('(min-width: 1280px)');
+    const media = window.matchMedia(STATUE_MEDIA_QUERY);
     const updateDesktop = () => {
       setDesktop(media.matches);
       setReadyToResolve(true);
@@ -123,46 +132,50 @@ export default function StatueScene() {
   }, [supported, desktop, readyToResolve]);
 
   useEffect(() => {
-    if (supported && desktop) useGLTF.preload(MODEL_URL);
-  }, [supported, desktop]);
+    return () => {
+      canvasRef.current?.removeEventListener('webglcontextlost', handleContextLost);
+      canvasRef.current = null;
+    };
+  }, [handleContextLost]);
 
   if (!supported || !desktop) return null;
 
   if (failed) return null;
 
   return (
-    <Canvas
-      key={canvasKey}
-      onCreated={handleCanvasCreated}
-      dpr={profile.dpr}
-      gl={{
-        alpha: true,
-        antialias: profile.antialias,
-        powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
-      }}
-      camera={{ fov: 32, position: [0, 0.4, 5.5] }}
-      style={{
-        position: 'absolute',
-        top: 'calc(50% - 40vw)',
-        left: '-25%',
-        width: '150%',
-        height: '80vw',
-        opacity: modelReady ? 1 : 0,
-        pointerEvents: 'none',
-        transition: 'opacity 300ms ease-out',
-      }}
-    >
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[3, 5, 4]} intensity={1.8} />
-      <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
-      <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
-      <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
-      <CameraRig />
-      <StatueErrorBoundary key={retry} onError={handleModelError}>
-        <Suspense fallback={null}>
-          <StatueModel onReady={handleModelReady} />
-        </Suspense>
-      </StatueErrorBoundary>
-    </Canvas>
+    <StatueErrorBoundary key={canvasKey} onError={handleCanvasError}>
+      <Canvas
+        onCreated={handleCanvasCreated}
+        dpr={profile.dpr}
+        gl={{
+          alpha: true,
+          antialias: profile.antialias,
+          powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
+        }}
+        camera={{ fov: 32, position: [0, 0.4, 5.5] }}
+        style={{
+          position: 'absolute',
+          top: 'calc(50% - 40vw)',
+          left: '-25%',
+          width: '150%',
+          height: '80vw',
+          opacity: modelReady ? 1 : 0,
+          pointerEvents: 'none',
+          transition: 'opacity 300ms ease-out',
+        }}
+      >
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[3, 5, 4]} intensity={1.8} />
+        <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
+        <pointLight position={[-3, 1, 2]} intensity={1.4} color="#0F3FFF" />
+        <pointLight position={[0, 2, -4]} intensity={2.2} color="#3d6bff" />
+        <CameraRig />
+        <StatueErrorBoundary key={retry} onError={handleModelError}>
+          <Suspense fallback={null}>
+            <StatueModel onReady={handleModelReady} />
+          </Suspense>
+        </StatueErrorBoundary>
+      </Canvas>
+    </StatueErrorBoundary>
   );
 }

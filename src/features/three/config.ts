@@ -1,6 +1,7 @@
 export type SceneQuality = 'low' | 'medium' | 'high';
 
 export const MODEL_URL = '/models/statue-humanoid.glb';
+export const STATUE_MEDIA_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
 
 export const threeConfig = {
   defaultQuality: 'high' as SceneQuality,
@@ -14,11 +15,9 @@ export function checkWebGLSupport(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    const supported = !!(window.WebGLRenderingContext && context);
-    if (context && 'getExtension' in context) {
-      (context as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
-    }
+    const context = canvas.getContext('webgl2');
+    const supported = Boolean(window.WebGL2RenderingContext && context);
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
     return supported;
   } catch {
     return false;

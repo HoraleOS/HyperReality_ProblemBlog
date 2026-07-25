@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { prefersReducedMotion } from '@motion/motion-preferences';
+import { STATUE_MEDIA_QUERY } from '@features/three/config';
 
 type Phase = 'counting' | 'welcome' | 'revealing' | 'done';
 type WipeStage = 'idle' | 'expanding' | 'contracting';
@@ -89,8 +90,7 @@ export default function Preloader() {
       document.readyState === 'complete' || document.documentElement.dataset.pageLoaded === 'true';
     let fontsReady = document.fonts?.status === 'loaded';
     const hasStatueScene = Boolean(document.querySelector('[data-statue-figure]'));
-    const shouldWaitForStatue =
-      window.matchMedia('(min-width: 1280px)').matches && !prefersReducedMotion();
+    const shouldWaitForStatue = window.matchMedia(STATUE_MEDIA_QUERY).matches;
     let statueReady =
       document.documentElement.dataset.statueReady === 'true' ||
       !hasStatueScene ||

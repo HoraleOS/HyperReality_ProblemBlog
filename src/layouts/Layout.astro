@@ -5,6 +5,7 @@ import type { Locale } from '../i18n/types';
 import Preloader from '../components/ui/Preloader';
 import GlobalScrollIndicator from '../components/ui/GlobalScrollIndicator.astro';
 import CursorGlow from '../components/ui/CursorGlow.astro';
+import { MODEL_URL, STATUE_MEDIA_QUERY } from '../features/three/config';
 
 interface Props {
   title?: string;
@@ -42,11 +43,11 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
       preloadStatueModel ? (
         <link
           rel="preload"
-          href="/models/statue-humanoid.glb"
+          href={MODEL_URL}
           as="fetch"
           type="model/gltf-binary"
           crossorigin="anonymous"
-          media="(min-width: 1280px)"
+          media={STATUE_MEDIA_QUERY}
         />
       ) : null
     }
