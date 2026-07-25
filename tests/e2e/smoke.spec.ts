@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { MODEL_URL } from '../../src/features/three/config';
 import { gotoReady, isIgnorableConsoleError } from './helpers';
 
@@ -70,8 +72,18 @@ test('la estatua GLB llega íntegra y renderiza cuando WebGL 2 está disponible'
 
   const response = await modelResponse;
   expect(response.status()).toBe(200);
-  expect(Number(response.headers()['content-length'])).toBe(2_372_356);
-  expect((await response.body()).subarray(0, 4).toString()).toBe('glTF');
+  expect(response.headers()['content-type']).toContain('model/gltf-binary');
+
+  const expectedModel = await readFile(
+    new URL('../../public/models/statue-humanoid.glb', import.meta.url),
+  );
+  const deployedModel = await page.request.get(MODEL_URL);
+  const deployedBytes = await deployedModel.body();
+  const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+  expect(deployedModel.status()).toBe(200);
+  expect(deployedBytes.subarray(0, 4).toString()).toBe('glTF');
+  expect(digest(deployedBytes)).toBe(digest(expectedModel));
 
   const webGL2Available = await page.evaluate(() =>
     Boolean(document.createElement('canvas').getContext('webgl2')),
