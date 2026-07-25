@@ -8,10 +8,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { checkWebGLSupport, getDeviceProfile, MODEL_URL, STATUE_MEDIA_QUERY } from './config';
 import { statueController } from './statueController';
+import { StatueCanvas } from './StatueCanvas';
 import { StatueModel } from './StatueModel';
 
 const MAX_STATUE_RETRIES = 1;
@@ -143,27 +144,25 @@ export default function StatueScene() {
   if (failed) return null;
 
   return (
-    <StatueErrorBoundary key={canvasKey} onError={handleCanvasError}>
-      <Canvas
-        onCreated={handleCanvasCreated}
-        dpr={profile.dpr}
-        gl={{
-          alpha: true,
-          antialias: profile.antialias,
-          powerPreference: profile.quality === 'high' ? 'high-performance' : 'default',
-        }}
-        camera={{ fov: 32, position: [0, 0.4, 5.5] }}
-        style={{
-          position: 'absolute',
-          top: 'calc(50% - 40vw)',
-          left: '-25%',
-          width: '150%',
-          height: '80vw',
-          opacity: modelReady ? 1 : 0,
-          pointerEvents: 'none',
-          transition: 'opacity 300ms ease-out',
-        }}
-      >
+    <StatueCanvas
+      key={canvasKey}
+      onCreated={handleCanvasCreated}
+      onError={handleCanvasError}
+      dpr={profile.dpr}
+      antialias={profile.antialias}
+      powerPreference={profile.quality === 'high' ? 'high-performance' : 'default'}
+      style={{
+        position: 'absolute',
+        top: 'calc(50% - 40vw)',
+        left: '-25%',
+        width: '150%',
+        height: '80vw',
+        opacity: modelReady ? 1 : 0,
+        pointerEvents: 'none',
+        transition: 'opacity 300ms ease-out',
+      }}
+    >
+      <StatueErrorBoundary onError={handleCanvasError}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[3, 5, 4]} intensity={1.8} />
         <directionalLight position={[-2, 2, 5]} intensity={1.1} color="#a8c0ff" />
@@ -175,7 +174,7 @@ export default function StatueScene() {
             <StatueModel onReady={handleModelReady} />
           </Suspense>
         </StatueErrorBoundary>
-      </Canvas>
-    </StatueErrorBoundary>
+      </StatueErrorBoundary>
+    </StatueCanvas>
   );
 }
