@@ -8,9 +8,7 @@ const SOURCE_MODEL_URL = new URL('../public/models/statue-humanoid.glb', import.
 const BUILT_MODEL_URL = new URL('models/statue-humanoid.glb', DIST_URL);
 const INDEX_URLS = [new URL('index.html', DIST_URL), new URL('en/index.html', DIST_URL)];
 const SITE_URL = new URL(
-  process.env.SITE_URL ||
-    process.env.RENDER_EXTERNAL_URL ||
-    'https://hyper-reality-website-v2.onrender.com',
+  process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://hyperrealitycompany.com',
 );
 const KIB = 1024;
 

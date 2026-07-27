@@ -6,9 +6,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 const site =
-  process.env.SITE_URL ||
-  process.env.RENDER_EXTERNAL_URL ||
-  'https://hyper-reality-website-v2.onrender.com';
+  process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://hyperrealitycompany.com';
 
 export default defineConfig({
   site,
