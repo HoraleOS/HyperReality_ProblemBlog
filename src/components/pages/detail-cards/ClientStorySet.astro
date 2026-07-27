@@ -13,6 +13,10 @@ interface Props {
   showcaseVideo?: string;
   imagePoster?: string;
   imageVideo?: string;
+  playLabel: string;
+  muteLabel: string;
+  seekLabel: string;
+  fullscreenLabel: string;
 }
 
 const {
@@ -25,6 +29,10 @@ const {
   showcaseVideo,
   imagePoster,
   imageVideo,
+  playLabel,
+  muteLabel,
+  seekLabel,
+  fullscreenLabel,
 } = Astro.props;
 
 const textTilt = mirrored ? '5deg' : '-5deg';
@@ -59,7 +67,16 @@ const imageTilt = mirrored ? '6deg' : '-6deg';
     data-reveal={mirrored ? 'left' : 'right'}
   >
     <div data-detail-magnet-inner data-follow-media>
-      <DetailCardShowcase name={client} tags={tags} poster={showcasePoster} video={showcaseVideo} />
+      <DetailCardShowcase
+        name={client}
+        tags={tags}
+        poster={showcasePoster}
+        video={showcaseVideo}
+        playLabel={playLabel}
+        muteLabel={muteLabel}
+        seekLabel={seekLabel}
+        fullscreenLabel={fullscreenLabel}
+      />
     </div>
   </figure>
 
@@ -72,7 +89,16 @@ const imageTilt = mirrored ? '6deg' : '-6deg';
     data-reveal={mirrored ? 'right' : 'left'}
   >
     <div data-detail-magnet-inner data-follow-media>
-      <DetailCardImage label={client} name={client} poster={imagePoster} video={imageVideo} />
+      <DetailCardImage
+        label={client}
+        name={client}
+        poster={imagePoster}
+        video={imageVideo}
+        playLabel={playLabel}
+        muteLabel={muteLabel}
+        seekLabel={seekLabel}
+        fullscreenLabel={fullscreenLabel}
+      />
     </div>
   </figure>
 </div>

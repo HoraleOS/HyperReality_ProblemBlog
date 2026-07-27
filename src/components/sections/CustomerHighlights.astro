@@ -385,7 +385,7 @@ const items = highlights.map((h) => ({
 
   @media (min-width: 1280px) {
     [data-highlights-section] {
-      min-height: 460vh;
+      min-height: 492vh;
       padding: 0;
     }
 
@@ -653,11 +653,18 @@ const items = highlights.map((h) => ({
         return;
       }
 
+      const firstCard = cards[0];
+      const centerFirstCard = () => {
+        if (!firstCard) return;
+        const inset = Math.max(0, (viewport.clientWidth - firstCard.offsetWidth) / 2);
+        track.style.paddingLeft = `${inset}px`;
+      };
+      centerFirstCard();
+      window.addEventListener('resize', centerFirstCard);
+
       const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
-      const horizontal = gsap.to(track, {
-        x: () => -getDistance(),
-        ease: 'none',
+      const horizontal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: 'top top',
@@ -666,6 +673,11 @@ const items = highlights.map((h) => ({
           invalidateOnRefresh: true,
         },
       });
+      // Holds the first card centered before the slide starts, so it never
+      // enters mid-animation looking cut off. Weight is ~0.8:9 vs. the move
+      // below (matches the extra 32vh added to the section's min-height).
+      horizontal.to({}, { duration: 0.8 });
+      horizontal.to(track, { x: () => -getDistance(), ease: 'none', duration: 9 });
 
       for (const card of cards) {
         const targets = card.querySelectorAll('[data-highlight-text] > *, [data-highlight-media]');
@@ -694,6 +706,11 @@ const items = highlights.map((h) => ({
           });
         }
       }
+
+      return () => {
+        window.removeEventListener('resize', centerFirstCard);
+        track.style.paddingLeft = '';
+      };
     });
 
     mm.add('(max-width: 1279px)', () => {

@@ -9,6 +9,11 @@ const t = useTranslations(locale);
 const publicDir = path.resolve(process.cwd(), 'public');
 const DESKTOP_TITLE_COLUMNS = 3;
 const DESKTOP_TARGET_RATIO = 2.4;
+// ponytail: fixed slot count so the grid keeps its old 7x3 size as more
+// brands get added to config/clients.ts — extra brands rotate through these
+// same slots client-side instead of growing the grid. 18 is what exactly
+// fills 7 columns x 3 rows (21 cells - 3 for the title block) with no gaps.
+const VISIBLE_SLOTS = 18;
 
 const fileExists = (assetPath: string) => fs.existsSync(path.join(publicDir, assetPath));
 
@@ -49,23 +54,17 @@ function createDesktopGrid(clientCount: number) {
   return bestGrid;
 }
 
-const desktopGrid = createDesktopGrid(clients.length);
+const visibleClients = clients.slice(0, VISIBLE_SLOTS);
+
+const desktopGrid = createDesktopGrid(visibleClients.length);
 const desktopGridMaxWidth = `${((desktopGrid.columns / desktopGrid.rows) * 88).toFixed(3)}vh`;
 
-const pool = clients.map((client, index) => {
-  const gridSlot = index < desktopGrid.titleStart ? index : index + DESKTOP_TITLE_COLUMNS;
-  const column = gridSlot % desktopGrid.columns;
-  const bubbleTail =
-    column === 0 ? 'right' : column === desktopGrid.columns - 1 ? 'left' : 'center';
-
-  return {
-    ...client,
-    index,
-    bubbleTail,
-    hasLogo: fileExists(client.logo),
-    initials: initials(client.name),
-  };
-});
+const pool = visibleClients.map((client, index) => ({
+  ...client,
+  index,
+  hasLogo: fileExists(client.logo),
+  initials: initials(client.name),
+}));
 
 const gridItems = [
   ...pool.slice(0, desktopGrid.titleStart).map((client) => ({ type: 'client' as const, client })),
@@ -112,7 +111,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
             <li
               data-client-card
               data-client-index={item.client.index}
-              data-bubble-tail={item.client.bubbleTail}
               style={`--accent:${item.client.accent}; --client-surface:${item.client.surface ?? '#e0e5f2'};`}
               data-invert-logo={item.client.invertLogo ? '' : undefined}
             >
@@ -148,6 +146,8 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     </ul>
   </div>
 </section>
+
+<script type="application/json" data-clients-pool is:inline set:html={JSON.stringify(clients)} />
 
 <style is:global>
   [data-clients-section] {
@@ -235,6 +235,18 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     transform: translateY(-0.4rem) scale(1.045);
   }
 
+  /* Pure CSS hover/focus lift — separate from .is-active so hovering a card
+     never triggers its name pill, only the random autoplay reveal does. */
+  @media (hover: hover) {
+    [data-client-card]:hover [data-client-fan] {
+      transform: translateY(-0.4rem) scale(1.045);
+    }
+  }
+
+  [data-client-fan]:has([data-client-trigger]:focus-visible) {
+    transform: translateY(-0.4rem) scale(1.045);
+  }
+
   [data-client-trigger] {
     position: absolute;
     inset: 0;
@@ -256,13 +268,19 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     outline-offset: 3px;
   }
 
+  /* Logos always sit on their own white plate — transparent PNGs get a
+     background, and logos that are already solid-color squares get a frame
+     instead of butting straight into the card's rounded corner. */
   [data-client-face] {
     position: absolute;
-    inset: 0;
+    inset: 9%;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14%;
+    padding: 10%;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: clamp(0.5rem, 1vw, 0.8rem);
   }
 
   [data-client-placeholder] {
@@ -288,71 +306,40 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     filter: invert(1);
   }
 
+  /* Name plate floats above the card, free to overflow onto a neighboring
+     tile if the name is long — readability wins over strict containment. */
   [data-client-badge] {
     position: absolute;
-    bottom: calc(100% + clamp(0.6rem, 1vw, 0.85rem));
+    bottom: calc(100% - clamp(0.55rem, 1vw, 0.85rem));
     left: 50%;
-    z-index: 2;
-    min-inline-size: 46%;
-    max-inline-size: min(64vw, 14rem);
+    z-index: 3;
+    max-inline-size: min(70vw, 15rem);
     padding: clamp(0.35rem, 0.6vw, 0.55rem) clamp(0.65rem, 0.9vw, 0.95rem);
-    border: 1px solid color-mix(in srgb, var(--color-primary) 78%, #fff);
     border-radius: clamp(0.8rem, 1.7vw, 1.25rem);
     background: var(--color-primary);
     color: var(--color-primary-foreground);
     font-size: clamp(0.62rem, 0.82vw, 0.84rem);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.15;
     text-align: center;
     white-space: nowrap;
     box-shadow: 0 12px 26px rgba(15, 63, 255, 0.42);
     opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, 4px);
+    transform: translate(-50%, 6px);
     transition:
-      opacity 260ms ease,
-      transform 260ms ease;
-  }
-
-  [data-client-badge]::after {
-    position: absolute;
-    bottom: -0.48rem;
-    width: 1rem;
-    height: 0.8rem;
-    background: var(--color-primary);
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
-    content: '';
-    transform: skewX(12deg);
-  }
-
-  [data-client-card][data-bubble-tail='right'] [data-client-badge]::after {
-    right: clamp(0.75rem, 13%, 1.25rem);
-  }
-
-  [data-client-card][data-bubble-tail='center'] [data-client-badge]::after {
-    left: 50%;
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    transform: translateX(-50%);
-  }
-
-  [data-client-card][data-bubble-tail='left'] [data-client-badge]::after {
-    left: clamp(0.75rem, 13%, 1.25rem);
-    clip-path: polygon(0 0, 100% 0, 0 100%);
-    transform: skewX(-12deg);
-  }
-
-  @media (max-width: 1279px) {
-    [data-client-card][data-bubble-tail] [data-client-badge]::after {
-      right: auto;
-      left: 50%;
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform: translateX(-50%);
-    }
+      opacity 220ms ease,
+      transform 220ms ease;
   }
 
   [data-client-card].is-active [data-client-badge] {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+
+  [data-theme='dark'] [data-client-trigger] {
+    background: color-mix(in srgb, var(--client-surface) 18%, #14141c);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   [data-theme='light'] [data-client-trigger] {
@@ -362,7 +349,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
   }
 
   [data-theme='light'] [data-client-badge] {
-    box-shadow: 0 12px 24px rgba(15, 63, 255, 0.28);
+    box-shadow: 0 8px 16px rgba(15, 63, 255, 0.24);
   }
 
   @media (min-width: 640px) {
@@ -444,7 +431,96 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const CARD_DWELL = 2600;
+  const BADGE_DWELL = 2800;
+  const MAX_CONCURRENT_BADGES = 3;
+  const ROTATE_FADE = 220;
+
+  interface ClientData {
+    slug: string;
+    name: string;
+    logo: string;
+    accent: string;
+    surface?: string;
+    invertLogo?: boolean;
+  }
+
+  const initials = (name: string) =>
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+  function readClientsPool(section: HTMLElement): ClientData[] {
+    const poolEl = section.parentElement?.querySelector<HTMLScriptElement>(
+      'script[data-clients-pool]',
+    );
+    if (!poolEl?.textContent) return [];
+    try {
+      return JSON.parse(poolEl.textContent);
+    } catch {
+      return [];
+    }
+  }
+
+  // A card only moves to its next brand once its own pill has fully hidden —
+  // the logo underneath never changes while the name is on screen.
+  function createCardRotator(
+    card: HTMLElement,
+    pool: ClientData[],
+    slotCount: number,
+    startIndex: number,
+  ) {
+    const img = card.querySelector<HTMLImageElement>('[data-client-logo]');
+    const placeholder = card.querySelector<HTMLElement>('[data-client-placeholder]');
+    const badge = card.querySelector<HTMLElement>('[data-client-badge]');
+    const face = card.querySelector<HTMLElement>('[data-client-face]');
+    const button = card.querySelector<HTMLButtonElement>('[data-client-trigger]');
+    let pointer = startIndex;
+
+    if (face) face.style.transition = `opacity ${ROTATE_FADE}ms ease`;
+
+    const applyClient = (client: ClientData) => {
+      card.style.setProperty('--accent', client.accent);
+      card.style.setProperty('--client-surface', client.surface ?? '#e0e5f2');
+      if (client.invertLogo) card.setAttribute('data-invert-logo', '');
+      else card.removeAttribute('data-invert-logo');
+      button?.setAttribute('aria-label', client.name);
+      if (badge) badge.textContent = client.name;
+      if (img) {
+        img.onerror = () => {
+          img.hidden = true;
+          if (placeholder) placeholder.hidden = false;
+        };
+        img.onload = () => {
+          img.hidden = false;
+          if (placeholder) placeholder.hidden = true;
+        };
+        img.src = client.logo;
+      }
+      if (placeholder) placeholder.textContent = initials(client.name);
+    };
+
+    const advance = (animate: boolean) => {
+      if (pool.length <= slotCount) return;
+      pointer = (pointer + slotCount) % pool.length;
+      const next = pool[pointer];
+      if (!next) return;
+      if (!animate || !face) {
+        applyClient(next);
+        return;
+      }
+      face.style.opacity = '0';
+      window.setTimeout(() => {
+        applyClient(next);
+        face.style.opacity = '1';
+      }, ROTATE_FADE);
+    };
+
+    return { advance };
+  }
 
   function initClients() {
     const section = document.querySelector<HTMLElement>('[data-clients-section]');
@@ -464,9 +540,14 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       card.querySelector<HTMLButtonElement>('[data-client-trigger]'),
     );
     const reduced = prefersReducedMotion();
-    let activeIndex = 0;
-    let playbackTimer: number | undefined;
+    const pool = readClientsPool(section);
+    const rotators = cards.map((card, i) => createCardRotator(card, pool, cards.length, i));
     let autoplayStarted = false;
+    const maxConcurrent = Math.min(MAX_CONCURRENT_BADGES, cards.length);
+    const spawnStagger = Math.round(BADGE_DWELL / (maxConcurrent + 1));
+    const hideTimers = new Map<number, number>();
+    let shuffleBag: number[] = [];
+    let spawnTimer: number | undefined;
 
     const setCardInteractivity = (enabled: boolean) => {
       buttons.forEach((button) => {
@@ -476,41 +557,65 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       });
     };
 
-    const setActive = (index: number) => {
-      activeIndex = index;
+    // Fisher-Yates so every card gets a turn before any card repeats.
+    const refillShuffleBag = () => {
+      shuffleBag = cards.map((_, i) => i);
+      for (let i = shuffleBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]];
+      }
+    };
+
+    const nextFromBag = () => {
+      if (shuffleBag.length === 0) refillShuffleBag();
+      return shuffleBag.pop();
+    };
+
+    const activateCard = (index: number, persist = false) => {
+      const card = cards[index];
+      if (!card) return;
+      card.classList.add('is-active');
+      buttons[index]?.setAttribute('aria-pressed', 'true');
+
+      const existingTimer = hideTimers.get(index);
+      if (existingTimer !== undefined) window.clearTimeout(existingTimer);
+      if (persist) return;
+
+      const timer = window.setTimeout(() => {
+        card.classList.remove('is-active');
+        buttons[index]?.setAttribute('aria-pressed', 'false');
+        hideTimers.delete(index);
+        rotators[index]?.advance(!reduced);
+      }, BADGE_DWELL);
+      hideTimers.set(index, timer);
+    };
+
+    const spawnNext = () => {
+      if (!autoplayStarted) return;
+      const index = nextFromBag();
+      if (index !== undefined) activateCard(index);
+      spawnTimer = window.setTimeout(spawnNext, spawnStagger);
+    };
+
+    const stopAutoplay = () => {
+      autoplayStarted = false;
+      if (spawnTimer !== undefined) window.clearTimeout(spawnTimer);
+      spawnTimer = undefined;
+      hideTimers.forEach((timer) => window.clearTimeout(timer));
+      hideTimers.clear();
       cards.forEach((card, i) => {
-        const isActive = i === activeIndex;
-        card.classList.toggle('is-active', isActive);
-        buttons[i]?.setAttribute('aria-pressed', String(isActive));
+        card.classList.remove('is-active');
+        buttons[i]?.setAttribute('aria-pressed', 'false');
       });
-    };
-
-    const clearPlayback = () => {
-      if (playbackTimer === undefined) return;
-      window.clearTimeout(playbackTimer);
-      playbackTimer = undefined;
-    };
-
-    const scheduleAdvance = () => {
-      clearPlayback();
-      if (!autoplayStarted || reduced) return;
-      playbackTimer = window.setTimeout(() => {
-        setActive((activeIndex + 1) % cards.length);
-        scheduleAdvance();
-      }, CARD_DWELL);
     };
 
     buttons.forEach((button, index) => {
       if (!button) return;
 
-      const activateFromInteraction = () => {
-        setActive(index);
-        scheduleAdvance();
-      };
+      const activateFromInteraction = () => activateCard(index);
 
-      button.addEventListener('pointerenter', (event) => {
-        if ((event as PointerEvent).pointerType !== 'touch') activateFromInteraction();
-      });
+      // Hover only lifts the card (pure CSS above) — the pill stays reserved
+      // for the ambient autoplay reveal and explicit focus/click.
       button.addEventListener('focus', activateFromInteraction);
       button.addEventListener('click', activateFromInteraction);
     });
@@ -519,8 +624,27 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       if (autoplayStarted) return;
       autoplayStarted = true;
       setCardInteractivity(true);
-      setActive(0);
-      scheduleAdvance();
+      refillShuffleBag();
+
+      if (reduced) {
+        // Pills stay up permanently (no motion), but these slots still cycle
+        // through the rest of the pool so those brands aren't left unseen.
+        for (let i = 0; i < maxConcurrent; i++) {
+          const index = nextFromBag();
+          if (index === undefined) continue;
+          activateCard(index, true);
+          window.setInterval(() => rotators[index]?.advance(false), BADGE_DWELL);
+        }
+        return;
+      }
+
+      for (let i = 0; i < maxConcurrent; i++) {
+        window.setTimeout(() => {
+          const index = nextFromBag();
+          if (index !== undefined) activateCard(index);
+        }, i * spawnStagger);
+      }
+      spawnTimer = window.setTimeout(spawnNext, maxConcurrent * spawnStagger);
     };
 
     if (reduced) {
@@ -595,8 +719,7 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
         timeline.scrollTrigger?.kill();
         timeline.kill();
         completed = false;
-        autoplayStarted = false;
-        clearPlayback();
+        stopAutoplay();
       };
     });
 

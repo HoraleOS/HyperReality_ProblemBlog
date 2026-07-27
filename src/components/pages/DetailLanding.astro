@@ -4,6 +4,9 @@ import path from 'node:path';
 import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 import ClientStorySet from './detail-cards/ClientStorySet.astro';
+import DetailVideoPlayer from './detail/DetailVideoPlayer.astro';
+import DetailVideoModal from './detail/DetailVideoModal.astro';
+import DetailSiblingNav from './detail/DetailSiblingNav.astro';
 import { products } from '../../config/products';
 import { portfolioLandings } from '../../config/portfolioLandings';
 
@@ -95,8 +98,13 @@ const labels = {
     overview: 'Visión',
     video: kind === 'product' ? 'Video de servicio' : 'Video de portfolio',
     play: 'Reproducir',
+    pause: 'Pausar',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    seek: 'Buscar en el video',
     settings: 'Ajustes',
-    fullscreen: 'Pantalla completa',
+    fullscreen: 'Ver en grande',
+    closeModal: 'Cerrar',
     story: kind === 'product' ? 'Maqueta de servicio' : 'Maqueta de portfolio',
     getInTouch: 'Contáctanos',
     prevProduct: 'Anterior',
@@ -107,8 +115,13 @@ const labels = {
     overview: 'Overview',
     video: kind === 'product' ? 'Service video' : 'Portfolio video',
     play: 'Play',
+    pause: 'Pause',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    seek: 'Seek video',
     settings: 'Settings',
-    fullscreen: 'Fullscreen',
+    fullscreen: 'View large',
+    closeModal: 'Close',
     story: kind === 'product' ? 'Service mockup' : 'Portfolio mockup',
     getInTouch: 'Get in touch',
     prevProduct: 'Previous',
@@ -184,36 +197,17 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     </div>
 
     <div data-detail-media-wrap data-follow-media data-reveal-right>
-      <div data-detail-video-frame aria-label={labels.video}>
-        {
-          resolvedVideo ? (
-            <video
-              controls
-              poster={resolvedPoster}
-              playsinline
-              preload="metadata"
-              data-detail-video
-            >
-              <source src={resolvedVideo} type="video/mp4" />
-              <track kind="captions" />
-            </video>
-          ) : (
-            <div data-detail-video-mock>
-              <div data-detail-product-visual aria-hidden="true">
-                <span>{name}</span>
-              </div>
-              <div data-detail-video-controls aria-hidden="true">
-                <span data-detail-play>{labels.play}</span>
-                <span data-detail-progress>
-                  <span />
-                </span>
-                <span>{labels.settings}</span>
-                <span>{labels.fullscreen}</span>
-              </div>
-            </div>
-          )
-        }
-      </div>
+      <DetailVideoPlayer
+        video={resolvedVideo}
+        poster={resolvedPoster}
+        name={name}
+        playLabel={labels.play}
+        muteLabel={labels.mute}
+        seekLabel={labels.seek}
+        fullscreenLabel={labels.fullscreen}
+        settingsLabel={labels.settings}
+        frameLabel={labels.video}
+      />
     </div>
   </section>
 
@@ -230,6 +224,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
           showcaseVideo={story.showcaseVideo}
           imagePoster={story.imagePoster}
           imageVideo={story.imageVideo}
+          playLabel={labels.play}
+          muteLabel={labels.mute}
+          seekLabel={labels.seek}
+          fullscreenLabel={labels.fullscreen}
         />
       ))
     }
@@ -238,39 +236,13 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
   {
     siblingItems && (
       <section data-detail-siblings aria-label={labels.siblingsNav}>
-        <div data-detail-siblings-pill data-kind={kind}>
-          <a data-detail-sibling data-detail-sibling-prev href={siblingItems.prev.href}>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M20 12H4M4 12l6-6M4 12l6 6"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span>
-              <small>{labels.prevProduct}</small>
-              {siblingItems.prev.name}
-            </span>
-          </a>
-          <span data-detail-siblings-divider aria-hidden="true" />
-          <a data-detail-sibling data-detail-sibling-next href={siblingItems.next.href}>
-            <span>
-              <small>{labels.nextProduct}</small>
-              {siblingItems.next.name}
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 12h16M20 12l-6-6M20 12l-6 6"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </a>
-        </div>
+        <DetailSiblingNav
+          kind={kind}
+          prevLabel={labels.prevProduct}
+          nextLabel={labels.nextProduct}
+          prev={siblingItems.prev}
+          next={siblingItems.next}
+        />
       </section>
     )
   }
@@ -283,6 +255,17 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 <div data-detail-scroll-hint aria-hidden="true">
   <ScrollHintLabel />
 </div>
+
+{
+  resolvedVideo && (
+    <DetailVideoModal
+      accent={accent}
+      gradient={gradient}
+      closeLabel={labels.closeModal}
+      videoLabel={labels.video}
+    />
+  )
+}
 
 <style is:global>
   [data-detail-contact-cta] {
@@ -481,42 +464,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     -webkit-backdrop-filter: blur(14px);
   }
 
-  [data-detail-video-frame] {
-    display: grid;
-    width: min(100%, 58rem);
-    max-width: calc(100vw - 2.5rem);
-    max-height: min(68svh, 46rem);
-    border-radius: clamp(1rem, 5vw, 1.8rem);
-    aspect-ratio: var(--detail-video-aspect, 16 / 9);
-    place-self: center;
-  }
-
-  [data-detail-video-frame][data-video-orientation='portrait'] {
-    width: auto;
-    height: min(70svh, 46rem);
-    max-width: min(calc(100vw - 2.5rem), 32rem);
-  }
-
-  [data-detail-video-frame][data-video-orientation='landscape'] {
-    width: min(100%, 58rem);
-    max-height: min(66svh, 42rem);
-  }
-
-  [data-detail-video-frame] video,
-  [data-detail-video-mock],
-  [data-detail-product-visual],
   [data-detail-mock-media] img,
-  [data-detail-mock-media] video,
   [data-detail-mock-image] img,
-  [data-detail-mock-image] video,
   [data-detail-device-fill] {
     width: 100%;
     height: 100%;
     display: block;
-  }
-
-  [data-detail-video-frame] video {
-    object-fit: contain;
   }
 
   [data-detail-mock-media] img,
@@ -526,24 +479,20 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
   [data-detail-mock-media] video,
   [data-detail-mock-image] video {
+    width: 100%;
+    height: 100%;
+    display: block;
     background: #05050a;
     object-fit: contain;
   }
 
-  [data-detail-video-mock],
-  [data-detail-product-visual],
   [data-detail-device-fill] {
     position: relative;
-  }
-
-  [data-detail-product-visual],
-  [data-detail-device-fill] {
     display: grid;
     place-items: center;
     background: var(--detail-gradient);
   }
 
-  [data-detail-product-visual]::before,
   [data-detail-device-fill]::before {
     content: '';
     position: absolute;
@@ -554,7 +503,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     transform: rotate(-14deg);
   }
 
-  [data-detail-product-visual] span,
   [data-detail-device-fill] span {
     position: relative;
     max-width: 8ch;
@@ -567,49 +515,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     text-transform: uppercase;
   }
 
-  [data-detail-video-controls] {
-    position: absolute;
-    left: clamp(0.5rem, 2vw, 0.8rem);
-    right: clamp(0.5rem, 2vw, 0.8rem);
-    bottom: clamp(0.5rem, 2vw, 0.8rem);
-    z-index: 2;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: clamp(0.45rem, 2vw, 0.8rem);
-    padding: 0.5rem;
-    border-radius: 0.65rem;
-    background: rgba(0, 0, 0, 0.74);
-    color: #ffffff;
-    font-size: clamp(0.58rem, 2.3vw, 0.72rem);
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
-  [data-detail-play] {
-    display: grid;
-    min-width: 2.25rem;
-    min-height: 2rem;
-    place-items: center;
-    border-radius: 0.45rem;
-    background: color-mix(in srgb, var(--detail-accent) 78%, #000000);
-  }
-
-  [data-detail-progress] {
-    position: relative;
-    height: 0.22rem;
-    overflow: hidden;
-    border-radius: 999rem;
-    background: rgba(255, 255, 255, 0.22);
-  }
-
-  [data-detail-progress] span {
-    display: block;
-    width: 42%;
-    height: 100%;
-    background: var(--detail-accent);
-  }
-
   [data-detail-story] {
     display: grid;
     gap: clamp(2.2rem, 8vw, 4rem);
@@ -620,145 +525,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     display: flex;
     justify-content: center;
     padding: 0 clamp(1.25rem, 6vw, 4rem) clamp(4rem, 11vw, 5.5rem);
-  }
-
-  [data-detail-siblings-pill] {
-    --sibling-width: 14.75rem;
-    display: flex;
-    align-items: stretch;
-    height: 46px;
-    max-width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
-    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    overflow: hidden;
-  }
-
-  [data-detail-siblings-pill][data-kind='portfolio'] {
-    --sibling-width: 21rem;
-  }
-
-  [data-detail-sibling] {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: var(--sibling-width);
-    min-width: 0;
-    padding: 0 1.3rem;
-    background-size: 200% 100%;
-    color: var(--color-foreground);
-    text-decoration: none;
-    transition:
-      background-position 0.4s ease,
-      color 0.3s ease;
-  }
-
-  [data-detail-sibling-prev] {
-    justify-content: flex-start;
-    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
-    background-position: 0% 0;
-  }
-
-  [data-detail-sibling-next] {
-    justify-content: flex-end;
-    text-align: right;
-    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
-    background-position: 100% 0;
-  }
-
-  [data-detail-sibling-prev]:hover,
-  [data-detail-sibling-prev]:focus-visible {
-    background-position: 100% 0;
-  }
-
-  [data-detail-sibling-next]:hover,
-  [data-detail-sibling-next]:focus-visible {
-    background-position: 0% 0;
-  }
-
-  [data-detail-sibling]:hover,
-  [data-detail-sibling]:focus-visible {
-    color: #ffffff;
-    outline: none;
-  }
-
-  [data-detail-siblings-divider] {
-    align-self: center;
-    width: 1px;
-    height: 60%;
-    flex-shrink: 0;
-    background: color-mix(in srgb, var(--color-foreground) 22%, transparent);
-  }
-
-  [data-detail-sibling] svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-
-  [data-detail-sibling] span {
-    display: flex;
-    flex-direction: column;
-    gap: 0.08rem;
-    min-width: 0;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
-    font-weight: 700;
-    line-height: 1.15;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  [data-detail-sibling] small {
-    font-family: inherit;
-    font-size: 0.6rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    opacity: 0.65;
-  }
-
-  [data-theme='light'] [data-detail-siblings-pill] {
-    border-color: rgba(15, 63, 255, 0.2);
-    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
-  }
-
-  [data-theme='light'] [data-detail-sibling-prev] {
-    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
-  }
-
-  [data-theme='light'] [data-detail-sibling-next] {
-    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
-  }
-
-  [data-theme='light'] [data-detail-sibling]:hover,
-  [data-theme='light'] [data-detail-sibling]:focus-visible {
-    color: #ffffff;
-  }
-
-  @media (max-width: 639px) {
-    [data-detail-siblings-pill] {
-      width: 100%;
-      height: auto;
-      min-height: 46px;
-    }
-
-    [data-detail-sibling] {
-      flex: 1 1 0;
-      width: auto;
-      padding: 0.5rem 0.75rem;
-    }
-
-    [data-detail-sibling] span {
-      font-size: 0.62rem;
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
   }
 
   [data-detail-magnetic-grid] {
@@ -927,9 +693,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     text-align: right;
   }
 
-  [data-theme='light'] [data-detail-product-visual] span,
-  [data-theme='light'] [data-detail-device-fill] span,
-  [data-theme='light'] [data-detail-video-controls] {
+  [data-theme='light'] [data-detail-device-fill] span {
     color: #ffffff;
   }
 
@@ -1047,21 +811,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       min-height: auto;
       padding-top: clamp(7rem, 18svh, 8.5rem);
     }
-
-    [data-detail-video-frame] {
-      width: min(100%, calc(100vw - 2.5rem));
-      max-height: min(62svh, 38rem);
-    }
-
-    [data-detail-video-frame][data-video-orientation='portrait'] {
-      height: min(66svh, 39rem);
-      max-width: min(calc(100vw - 2.5rem), 26rem);
-    }
-
-    [data-detail-video-frame][data-video-orientation='landscape'] {
-      width: min(100%, calc(100vw - 2.5rem));
-      max-height: min(58svh, 35rem);
-    }
   }
 
   @media (orientation: portrait) and (max-width: 1279px) {
@@ -1126,56 +875,6 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
     [data-detail-tags] li {
       font-size: clamp(0.78rem, 2svmin, 1rem);
-    }
-
-    [data-detail-video-frame] {
-      width: min(52vw, 38rem);
-      max-height: min(76svh, 30rem);
-    }
-
-    [data-detail-video-frame][data-video-orientation='portrait'] {
-      height: min(78svh, 29rem);
-      max-width: min(34vw, 18rem);
-    }
-
-    [data-detail-video-frame][data-video-orientation='landscape'] {
-      width: min(52vw, 38rem);
-      max-height: min(74svh, 29rem);
-    }
-  }
-
-  @media (max-width: 430px) {
-    [data-detail-video-frame] {
-      max-height: min(58svh, 32rem);
-    }
-
-    [data-detail-video-frame][data-video-orientation='portrait'] {
-      height: min(60svh, 34rem);
-      max-width: min(calc(100vw - 2rem), 22rem);
-    }
-
-    [data-detail-video-controls] {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-    }
-
-    [data-detail-video-controls] span:last-child {
-      display: none;
-    }
-  }
-
-  @media (orientation: portrait) and (max-width: 1279px) {
-    [data-detail-video-frame],
-    [data-detail-video-frame][data-video-orientation='portrait'],
-    [data-detail-video-frame][data-video-orientation='landscape'] {
-      width: min(80vw, 340px);
-      max-width: min(80vw, 340px);
-      height: auto;
-      max-height: none;
-      aspect-ratio: 9 / 16;
-    }
-
-    [data-detail-video-frame] video {
-      object-fit: cover;
     }
   }
 
@@ -1371,12 +1070,12 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     if (canHover) {
-      const padding = 120;
-      const magnetStrength = 4;
+      const padding = 80;
+      const magnetStrength = 18;
       const resetMagnet = (item: HTMLElement) => {
         item.style.setProperty('--magnet-x', '0px');
         item.style.setProperty('--magnet-y', '0px');
-        item.style.setProperty('--magnet-transition', 'transform 0.5s ease-in-out');
+        item.style.setProperty('--magnet-transition', 'transform 0.6s ease-out');
       };
 
       window.addEventListener('mousemove', (event: MouseEvent) => {
@@ -1389,11 +1088,11 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
           const distanceY = Math.abs(centerY - event.clientY);
 
           if (distanceX < rect.width / 2 + padding && distanceY < rect.height / 2 + padding) {
-            const offsetX = (event.clientX - centerX) / magnetStrength;
-            const offsetY = (event.clientY - centerY) / magnetStrength;
+            const offsetX = -(event.clientX - centerX) / magnetStrength;
+            const offsetY = -(event.clientY - centerY) / magnetStrength;
             item.style.setProperty('--magnet-x', `${offsetX}px`);
             item.style.setProperty('--magnet-y', `${offsetY}px`);
-            item.style.setProperty('--magnet-transition', 'transform 0.3s ease-out');
+            item.style.setProperty('--magnet-transition', 'transform 0.45s ease-out');
           } else {
             resetMagnet(item);
           }

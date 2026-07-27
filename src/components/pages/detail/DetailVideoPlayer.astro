@@ -1,0 +1,204 @@
+---
+import DetailVideoShell from './DetailVideoShell.astro';
+
+interface Props {
+  video?: string;
+  poster?: string;
+  name: string;
+  playLabel: string;
+  muteLabel: string;
+  seekLabel: string;
+  fullscreenLabel: string;
+  settingsLabel: string;
+  frameLabel: string;
+}
+
+const {
+  video,
+  poster,
+  name,
+  playLabel,
+  muteLabel,
+  seekLabel,
+  fullscreenLabel,
+  settingsLabel,
+  frameLabel,
+} = Astro.props;
+---
+
+<div data-detail-video-frame aria-label={frameLabel}>
+  {
+    video ? (
+      <DetailVideoShell
+        video={video}
+        poster={poster}
+        playLabel={playLabel}
+        muteLabel={muteLabel}
+        seekLabel={seekLabel}
+        fullscreenLabel={fullscreenLabel}
+      />
+    ) : (
+      <div data-detail-video-mock>
+        <div data-detail-product-visual aria-hidden="true">
+          <span>{name}</span>
+        </div>
+        <div data-detail-video-controls aria-hidden="true">
+          <span data-detail-play>{playLabel}</span>
+          <span data-detail-progress>
+            <span />
+          </span>
+          <span>{settingsLabel}</span>
+          <span>{fullscreenLabel}</span>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style is:global>
+  [data-detail-video-frame] {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--detail-accent) 46%, transparent);
+    background:
+      radial-gradient(
+        circle at 50% 22%,
+        color-mix(in srgb, var(--detail-accent) 32%, transparent),
+        transparent 32rem
+      ),
+      color-mix(in srgb, var(--color-card) 74%, transparent);
+    box-shadow:
+      0 28px 90px rgba(0, 0, 0, 0.54),
+      0 0 38px color-mix(in srgb, var(--detail-accent) 28%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: grid;
+    width: min(100%, 58rem);
+    max-width: calc(100vw - 2.5rem);
+    max-height: min(68svh, 46rem);
+    border-radius: clamp(1rem, 5vw, 1.8rem);
+    aspect-ratio: var(--detail-video-aspect, 16 / 9);
+    place-self: center;
+  }
+
+  [data-detail-video-frame][data-video-orientation='portrait'] {
+    width: auto;
+    height: min(70svh, 46rem);
+    max-width: min(calc(100vw - 2.5rem), 32rem);
+  }
+
+  [data-detail-video-frame][data-video-orientation='landscape'] {
+    width: min(100%, 58rem);
+    max-height: min(66svh, 42rem);
+  }
+
+  [data-detail-video-mock],
+  [data-detail-product-visual] {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+  }
+
+  [data-detail-product-visual] {
+    display: grid;
+    place-items: center;
+    background: var(--detail-gradient);
+  }
+
+  [data-detail-product-visual]::before {
+    content: '';
+    position: absolute;
+    width: 54%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 30%;
+    transform: rotate(-14deg);
+  }
+
+  [data-detail-product-visual] span {
+    position: relative;
+    max-width: 8ch;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 8vw, 4.2rem);
+    font-weight: 700;
+    line-height: 0.88;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  [data-theme='light'] [data-detail-product-visual] span {
+    color: #ffffff;
+  }
+
+  @media (max-width: 1279px) {
+    [data-detail-video-frame] {
+      width: min(100%, calc(100vw - 2.5rem));
+      max-height: min(62svh, 38rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(66svh, 39rem);
+      max-width: min(calc(100vw - 2.5rem), 26rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(100%, calc(100vw - 2.5rem));
+      max-height: min(58svh, 35rem);
+    }
+  }
+
+  @media (orientation: landscape) and (max-width: 1279px) {
+    [data-detail-video-frame] {
+      width: min(52vw, 38rem);
+      max-height: min(76svh, 30rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(78svh, 29rem);
+      max-width: min(34vw, 18rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(52vw, 38rem);
+      max-height: min(74svh, 29rem);
+    }
+  }
+
+  @media (max-width: 430px) {
+    [data-detail-video-frame] {
+      max-height: min(58svh, 32rem);
+    }
+
+    [data-detail-video-frame][data-video-orientation='portrait'] {
+      height: min(60svh, 34rem);
+      max-width: min(calc(100vw - 2rem), 22rem);
+    }
+
+    [data-detail-video-controls]:not([data-detail-video-controls-live]) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    [data-detail-video-controls] > span:last-child {
+      display: none;
+    }
+  }
+
+  @media (orientation: portrait) and (max-width: 1279px) {
+    [data-detail-video-frame],
+    [data-detail-video-frame][data-video-orientation='portrait'],
+    [data-detail-video-frame][data-video-orientation='landscape'] {
+      width: min(80vw, 340px);
+      max-width: min(80vw, 340px);
+      height: auto;
+      max-height: none;
+      aspect-ratio: 9 / 16;
+    }
+
+    [data-detail-video-frame] video {
+      object-fit: cover;
+    }
+  }
+</style>

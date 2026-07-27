@@ -618,7 +618,7 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
 
   @media (min-width: 1180px) {
     [data-process-section] {
-      min-height: 780vh;
+      min-height: 460vh;
       padding: 0 clamp(1.5rem, 4vw, 4rem);
     }
 
@@ -1010,15 +1010,18 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
       const pathLength = path.getTotalLength();
       const viewBoxWidth = 560;
       const viewBoxHeight = 960;
-      const cometStart = 0.02;
-      const cometEnd = 0.84;
-      const cometFadeInEnd = 0.07;
-      const cometFadeOutStart = 0.76;
-      const cometFadeOutEnd = 0.86;
-      const contentExitStart = 0.84;
-      const contentExitEnd = 0.88;
-      const stepStart = 0.16;
-      const stepEnd = 0.72;
+      // Stretches every threshold so the exit fade finishes just shy of progress 1,
+      // leaving a small buffer of scroll before the next section (was 1/0.88 with zero buffer).
+      const tailStretch = 1 / 0.95;
+      const cometStart = 0.02 * tailStretch;
+      const cometEnd = 0.84 * tailStretch;
+      const cometFadeInEnd = 0.07 * tailStretch;
+      const cometFadeOutStart = 0.76 * tailStretch;
+      const cometFadeOutEnd = 0.86 * tailStretch;
+      const contentExitStart = 0.84 * tailStretch;
+      const contentExitEnd = 0.88 * tailStretch;
+      const stepStart = 0.16 * tailStretch;
+      const stepEnd = 0.72 * tailStretch;
       const visibleGroups = [header, stepsLayer].filter((element): element is HTMLElement =>
         Boolean(element),
       );

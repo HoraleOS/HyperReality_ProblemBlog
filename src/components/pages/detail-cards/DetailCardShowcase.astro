@@ -1,12 +1,19 @@
 ---
+import DetailVideoShell from '../detail/DetailVideoShell.astro';
+
 interface Props {
   name: string;
   tags: string[];
   poster?: string;
   video?: string;
+  playLabel: string;
+  muteLabel: string;
+  seekLabel: string;
+  fullscreenLabel: string;
 }
 
-const { name, tags, poster, video } = Astro.props;
+const { name, tags, poster, video, playLabel, muteLabel, seekLabel, fullscreenLabel } =
+  Astro.props;
 ---
 
 <div data-detail-mock-showcase>
@@ -17,16 +24,13 @@ const { name, tags, poster, video } = Astro.props;
   <div data-detail-mock-media>
     {
       video ? (
-        <video
-          src={video}
+        <DetailVideoShell
+          video={video}
           poster={poster}
-          controls
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="none"
-          data-detail-video
+          playLabel={playLabel}
+          muteLabel={muteLabel}
+          seekLabel={seekLabel}
+          fullscreenLabel={fullscreenLabel}
         />
       ) : poster ? (
         <img src={poster} alt="" loading="lazy" />

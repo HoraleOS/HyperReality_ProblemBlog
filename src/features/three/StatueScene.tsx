@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree, type RootState } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { checkWebGLSupport, getDeviceProfile, MODEL_URL, STATUE_MEDIA_QUERY } from './config';
 import { statueController } from './statueController';
@@ -72,6 +72,7 @@ export default function StatueScene() {
   const retryRef = useRef(0);
   const recoveryRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rootStateRef = useRef<RootState | null>(null);
   const profile = useMemo(() => getDeviceProfile(), []);
   const handleModelReady = useCallback(() => {
     setModelReady(true);
@@ -102,13 +103,30 @@ export default function StatueScene() {
   }, []);
 
   const handleCanvasCreated = useCallback(
-    (state: { gl: { domElement: HTMLCanvasElement } }) => {
+    (state: RootState) => {
       canvasRef.current?.removeEventListener('webglcontextlost', handleContextLost);
       canvasRef.current = state.gl.domElement;
       canvasRef.current.addEventListener('webglcontextlost', handleContextLost, false);
+      rootStateRef.current = state;
     },
     [handleContextLost],
   );
+
+  // The statue keeps rendering every frame for as long as the canvas exists, even after
+  // scrolling past it, competing for GPU with things like the autoplaying product videos
+  // further down the page. Pause the R3F render loop while it's off-screen.
+  useEffect(() => {
+    const target = document.querySelector<HTMLElement>('[data-statue-figure]');
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => rootStateRef.current?.setFrameloop(entry.isIntersecting ? 'always' : 'never'),
+      { threshold: 0 },
+    );
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleCanvasError = useCallback(() => {
     setFailed(true);

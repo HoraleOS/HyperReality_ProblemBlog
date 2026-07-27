@@ -1,0 +1,172 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  kind: 'product' | 'portfolio';
+  prevLabel: string;
+  nextLabel: string;
+  prev: { name: string; href: string };
+  next: { name: string; href: string };
+}
+
+const { kind, prevLabel, nextLabel, prev, next } = Astro.props;
+---
+
+<div data-detail-siblings-pill data-kind={kind}>
+  <a data-detail-sibling data-detail-sibling-prev href={prev.href}>
+    <Icon name="lucide:arrow-left" aria-hidden="true" />
+    <span>
+      <small>{prevLabel}</small>
+      {prev.name}
+    </span>
+  </a>
+  <span data-detail-siblings-divider aria-hidden="true" />
+  <a data-detail-sibling data-detail-sibling-next href={next.href}>
+    <span>
+      <small>{nextLabel}</small>
+      {next.name}
+    </span>
+    <Icon name="lucide:arrow-right" aria-hidden="true" />
+  </a>
+</div>
+
+<style is:global>
+  [data-detail-siblings-pill] {
+    --sibling-width: 14.75rem;
+    display: flex;
+    align-items: stretch;
+    height: 46px;
+    max-width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+  }
+
+  [data-detail-siblings-pill][data-kind='portfolio'] {
+    --sibling-width: 21rem;
+  }
+
+  [data-detail-sibling] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: var(--sibling-width);
+    min-width: 0;
+    padding: 0 1.3rem;
+    background-size: 200% 100%;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition:
+      background-position 0.4s ease,
+      color 0.3s ease;
+  }
+
+  [data-detail-sibling-prev] {
+    justify-content: flex-start;
+    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-position: 0% 0;
+  }
+
+  [data-detail-sibling-next] {
+    justify-content: flex-end;
+    text-align: right;
+    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.07) 50%);
+    background-position: 100% 0;
+  }
+
+  [data-detail-sibling-prev]:hover,
+  [data-detail-sibling-prev]:focus-visible {
+    background-position: 100% 0;
+  }
+
+  [data-detail-sibling-next]:hover,
+  [data-detail-sibling-next]:focus-visible {
+    background-position: 0% 0;
+  }
+
+  [data-detail-sibling]:hover,
+  [data-detail-sibling]:focus-visible {
+    color: #ffffff;
+    outline: none;
+  }
+
+  [data-detail-siblings-divider] {
+    align-self: center;
+    width: 1px;
+    height: 60%;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  }
+
+  [data-detail-sibling] svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  [data-detail-sibling] span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  [data-detail-sibling] small {
+    font-family: inherit;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  [data-theme='light'] [data-detail-siblings-pill] {
+    border-color: rgba(15, 63, 255, 0.2);
+    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  }
+
+  [data-theme='light'] [data-detail-sibling-prev] {
+    background-image: linear-gradient(to left, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+  }
+
+  [data-theme='light'] [data-detail-sibling-next] {
+    background-image: linear-gradient(to right, #0f3fff 50%, rgba(15, 63, 255, 0.05) 50%);
+  }
+
+  [data-theme='light'] [data-detail-sibling]:hover,
+  [data-theme='light'] [data-detail-sibling]:focus-visible {
+    color: #ffffff;
+  }
+
+  @media (max-width: 639px) {
+    [data-detail-siblings-pill] {
+      width: 100%;
+      height: auto;
+      min-height: 46px;
+    }
+
+    [data-detail-sibling] {
+      flex: 1 1 0;
+      width: auto;
+      padding: 0.5rem 0.75rem;
+    }
+
+    [data-detail-sibling] span {
+      font-size: 0.62rem;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+  }
+</style>

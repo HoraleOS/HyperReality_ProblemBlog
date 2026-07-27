@@ -7,6 +7,8 @@ export interface ProductCard {
   slug: ProductSlug;
   name: Record<Locale, string>;
   gradient: string;
+  video?: string;
+  poster?: string;
 }
 
 export interface LocalizedProductLanding {
@@ -36,6 +38,8 @@ export const products: ProductLanding[] = [
     name: { es: '3D + CGI', en: '3D + CGI' },
     gradient:
       'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5), transparent 18%), linear-gradient(145deg, #3a0ca3 0%, #0f3fff 100%)',
+    video: '/media/products/3d-cgi/hero/3d-cgi.mp4',
+    poster: '/media/products/3d-cgi/hero/3d-cgi.jpg',
     landing: {
       es: {
         eyebrow: 'Contenido 3D',
@@ -136,6 +140,8 @@ export const products: ProductLanding[] = [
     name: { es: 'Realidad Aumentada', en: 'Augmented Reality' },
     gradient:
       'radial-gradient(circle at 24% 20%, rgba(255,255,255,0.55), transparent 18%), linear-gradient(145deg, #0f3fff 0%, #00b4d8 100%)',
+    video: '/media/products/augmented-reality/hero/augmented-reality.mp4',
+    poster: '/media/products/augmented-reality/hero/augmented-reality.jpg',
     landing: {
       es: {
         eyebrow: 'Realidad Aumentada',
@@ -235,6 +241,8 @@ export const products: ProductLanding[] = [
     name: { es: 'Realidad Virtual', en: 'Virtual Reality' },
     gradient:
       'radial-gradient(circle at 70% 22%, rgba(255,255,255,0.42), transparent 18%), linear-gradient(145deg, #6600ff 0%, #0f3fff 100%)',
+    video: '/media/products/virtual-reality/hero/virtual-reality.mp4',
+    poster: '/media/products/virtual-reality/hero/virtual-reality.jpg',
     landing: {
       es: {
         eyebrow: 'Realidad Virtual',
@@ -322,6 +330,8 @@ export const products: ProductLanding[] = [
     name: { es: 'Inteligencia Artificial', en: 'Artificial Intelligence' },
     gradient:
       'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.45), transparent 17%), linear-gradient(145deg, #0f3fff 0%, #00c896 100%)',
+    video: '/media/products/artificial-intelligence/hero/artificial-intelligence.mp4',
+    poster: '/media/products/artificial-intelligence/hero/artificial-intelligence.jpg',
     landing: {
       es: {
         eyebrow: 'Inteligencia Artificial',

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
+import icon from 'astro-icon';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -13,7 +14,7 @@ const site =
 export default defineConfig({
   site,
 
-  integrations: [react()],
+  integrations: [react(), icon()],
 
   devToolbar: { enabled: false },
 

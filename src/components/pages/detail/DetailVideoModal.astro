@@ -1,0 +1,86 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  accent: string;
+  gradient: string;
+  closeLabel: string;
+  videoLabel: string;
+}
+
+const { accent, gradient, closeLabel, videoLabel } = Astro.props;
+---
+
+<div data-detail-video-modal style={`--detail-accent:${accent};--detail-gradient:${gradient};`}>
+  <button type="button" data-detail-video-modal-backdrop aria-label={closeLabel} />
+  <div data-detail-video-modal-panel role="dialog" aria-modal="true" aria-label={videoLabel}>
+    <button type="button" data-detail-video-modal-close aria-label={closeLabel}>
+      <Icon name="lucide:x" aria-hidden="true" />
+    </button>
+    <div data-detail-video-modal-stage />
+  </div>
+</div>
+
+<style is:global>
+  [data-detail-video-modal] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    place-items: center;
+  }
+
+  [data-detail-video-modal][data-open] {
+    display: grid;
+  }
+
+  [data-detail-video-modal-backdrop] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.86);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: zoom-out;
+  }
+
+  [data-detail-video-modal-panel] {
+    position: relative;
+    z-index: 1;
+    width: min(1400px, calc(100vw - clamp(2rem, 10vw, 6rem)));
+    height: min(900px, calc(100svh - clamp(2rem, 10vw, 6rem)));
+  }
+
+  [data-detail-video-modal-close] {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  [data-detail-video-modal-close] svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  [data-detail-video-modal-stage] {
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-detail-video-modal-stage] [data-detail-expand] {
+    display: none;
+  }
+</style>
