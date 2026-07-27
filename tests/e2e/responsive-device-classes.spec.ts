@@ -137,6 +137,84 @@ test('en móvil y tablet el menú abierto queda sobre el CTA y libera tema e idi
   expect(panelStillOnScreen).toBe(true);
 });
 
+test('la guía de scroll desaparece tras el primer scroll en móvil y tablet', async ({ page }) => {
+  await page.goto(DETAIL_PATH, { waitUntil: 'domcontentloaded' });
+  const deviceClass = (await readDeviceClass(page)) as DeviceClass | null;
+  test.skip(deviceClass === 'desktop', 'solo aplica a móvil y tablet');
+
+  const hintDisplay = () =>
+    page.evaluate(() => {
+      const hint = document.querySelector<HTMLElement>('[data-detail-scroll-hint]');
+      return hint ? getComputedStyle(hint).display : 'missing';
+    });
+
+  await expect.poll(hintDisplay).toBe('block');
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        window.scrollTo(0, 240);
+        return window.scrollY;
+      }),
+    )
+    .toBeGreaterThan(4);
+
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.scrollHintDismissed))
+    .toBe('true');
+  await expect.poll(hintDisplay).toBe('none');
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(hintDisplay).toBe('block');
+});
+
+test('la escala tipográfica compacta crece con la pantalla', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'la prueba recorre sus propios viewports');
+
+  const sizes = [
+    { width: 568, height: 320 },
+    { width: 667, height: 375 },
+    { width: 844, height: 390 },
+    { width: 1024, height: 768 },
+    { width: 1180, height: 820 },
+  ];
+
+  const measurements: { size: string; title: number; headline: number; overflow: number }[] = [];
+
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await page.goto(DETAIL_PATH, { waitUntil: 'domcontentloaded' });
+    const sample = await page.evaluate(() => {
+      const px = (selector: string) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        return element ? Number.parseFloat(getComputedStyle(element).fontSize) : 0;
+      };
+      return {
+        title: px('[data-detail-copy] h1'),
+        headline: px('[data-detail-headline]'),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    measurements.push({ size: `${size.width}x${size.height}`, ...sample });
+  }
+
+  for (const measurement of measurements) {
+    expect(measurement.overflow, `overflow en ${measurement.size}`).toBeLessThanOrEqual(0);
+  }
+
+  for (let index = 1; index < measurements.length; index += 1) {
+    const previous = measurements[index - 1];
+    const current = measurements[index];
+    expect(current.title, `título en ${current.size} vs ${previous.size}`).toBeGreaterThanOrEqual(
+      previous.title,
+    );
+    expect(
+      current.headline,
+      `bajada en ${current.size} vs ${previous.size}`,
+    ).toBeGreaterThanOrEqual(previous.headline);
+  }
+});
+
 test('el panel del menú cabe en la pantalla en cada device class compacta', async ({ page }) => {
   await gotoReady(page, '/en');
   const deviceClass = (await readDeviceClass(page)) as DeviceClass | null;

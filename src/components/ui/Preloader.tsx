@@ -298,7 +298,7 @@ export default function Preloader() {
       </div>
 
       <style>{`
-        @media (max-width: 1023px) {
+        @media (max-width: 1279px) {
           .preloader-shell {
             width: min(78vw, 32rem);
             min-width: min(18rem, calc(100vw - 2rem));
@@ -328,7 +328,7 @@ export default function Preloader() {
           }
         }
 
-        @media (max-width: 1023px) and (orientation: landscape) {
+        @media (orientation: landscape) and (max-width: 1279px) {
           .preloader-shell {
             width: min(56vw, 31rem);
           }

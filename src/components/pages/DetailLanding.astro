@@ -939,7 +939,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     background: #e0e5f2;
   }
 
-  @media (min-width: 760px) {
+  @media (min-width: 768px) {
     [data-detail-hero] {
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
     }
@@ -1042,7 +1042,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1279px) {
     [data-detail-hero] {
       min-height: auto;
       padding-top: clamp(7rem, 18svh, 8.5rem);
@@ -1064,7 +1064,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
   }
 
-  @media (max-width: 1023px) and (orientation: portrait) {
+  @media (orientation: portrait) and (max-width: 1279px) {
     [data-detail-hero] {
       grid-template-columns: 1fr;
     }
@@ -1078,7 +1078,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
   }
 
-  @media (max-width: 759px) {
+  @media (max-width: 767px) {
     [data-detail-story] {
       padding-top: clamp(4rem, 12vw, 5.5rem);
     }
@@ -1108,7 +1108,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
   }
 
-  @media (max-width: 1023px) and (orientation: landscape) {
+  @media (orientation: landscape) and (max-width: 1279px) {
     [data-detail-hero] {
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
       min-height: 100svh;
@@ -1117,11 +1117,15 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
 
     [data-detail-copy] h1 {
-      font-size: clamp(2.2rem, 6.4vw, 4rem);
+      font-size: clamp(2.2rem, 6.4vw, 4.2rem);
     }
 
     [data-detail-headline] {
-      font-size: clamp(1rem, 3.1vw, 1.45rem);
+      font-size: clamp(1rem, 3.1vw, 2rem);
+    }
+
+    [data-detail-tags] li {
+      font-size: clamp(0.78rem, 2svmin, 1rem);
     }
 
     [data-detail-video-frame] {
@@ -1159,7 +1163,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     }
   }
 
-  @media (max-width: 1023px) and (orientation: portrait) {
+  @media (orientation: portrait) and (max-width: 1279px) {
     [data-detail-video-frame],
     [data-detail-video-frame][data-video-orientation='portrait'],
     [data-detail-video-frame][data-video-orientation='landscape'] {
@@ -1189,9 +1193,13 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       display: block;
       pointer-events: none;
     }
+
+    html[data-scroll-hint-dismissed] [data-detail-scroll-hint] {
+      display: none;
+    }
   }
 
-  @media (hover: none), (max-width: 759px) {
+  @media (hover: none), (max-width: 767px) {
     [data-detail-media-wrap],
     [data-detail-magnet-inner] {
       transform: none !important;

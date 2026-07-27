@@ -66,6 +66,24 @@ Los scripts de sección se ejecutan después de ese script, así que pueden leer
 - JavaScript y GSAP: consumir `@responsive/device-classes` en lugar de escribir `matchMedia` con cadenas nuevas.
 - Playwright: los proyectos `mobile-portrait`, `mobile-landscape`, `tablet-portrait` y `tablet-landscape` reproducen la tabla; `desktop` cubre 1440×900.
 
+### Escala fluida en horizontal
+
+En horizontal el alto es el recurso escaso y el ancho el abundante, así que un `clamp()` por `vw` crece justo donde no hay sitio. `tokens.css` publica una escala que mezcla ambos ejes y solo existe dentro de `(orientation: landscape) and (max-width: 1279px)`:
+
+| Token                     | Valor                                      | Uso                               |
+| ------------------------- | ------------------------------------------ | --------------------------------- |
+| `--landscape-display`     | `clamp(1.15rem, 1.5vw + 4.4svmin, 3.6rem)` | Titular del hero compacto         |
+| `--landscape-title`       | `clamp(1.1rem, 1.2vw + 3.2svmin, 3.2rem)`  | Títulos de sección compactos      |
+| `--landscape-body`        | `clamp(0.72rem, 2.2svmin, 1.2rem)`         | Cuerpo de texto                   |
+| `--landscape-gap`         | `clamp(0.5rem, 2.6svmin, 2.5rem)`          | Separación vertical entre bloques |
+| `--landscape-icon`        | `clamp(26px, 4.2svmin, 46px)`              | Iconografía de apoyo              |
+| `--landscape-icon-label`  | `clamp(0.52rem, 1.35svmin, 0.78rem)`       | Etiquetas de iconos               |
+| `--landscape-block-space` | `clamp(1.7rem, 5svmin, 3.2rem)`            | Respiración inferior de un bloque |
+
+`svmin` toma el eje menor del viewport, que en horizontal es el alto, y el sumando en `vw` evita que un teléfono ancho y bajo encoja respecto a la medida anterior. El resultado medido en la home va de 22.6px de titular en 568×320 a 53.8px en 1180×820, y de 11.52px de cuerpo a 18px, encadenando sin salto con los 60.5px y 18px de desktop.
+
+Los cortes de altura `max-height: 360px` y `max-height: 520px` que quedan en algunas secciones son refinamientos **dentro** de `mobile-landscape` (ambos por debajo de 600px), no fronteras de clase.
+
 ### Stacking del shell de navegación
 
 `--z-nav-shell: 60` y `--z-floating-cta: 45` viven en `tokens.css`. El invariante es que el shell del menú siempre queda por encima del CTA flotante de las landings y de los indicadores fijos. En móvil y tablet, además, el CTA se oculta mientras el panel está abierto mediante `html:has(.staggered-menu-wrapper[data-open])`, para que nunca intercepte el cambio de tema o de idioma del panel.

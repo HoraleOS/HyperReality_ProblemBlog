@@ -677,6 +677,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         ref={panelRef}
         className="staggered-menu-panel"
         aria-hidden={!open}
+        inert={!open}
         aria-label={panelAriaLabel}
       >
         <div className="sm-panel-inner">
