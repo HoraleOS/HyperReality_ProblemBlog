@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, alan, chore/project-foundation, hector-phase-2]
+    branches: [main, alan, hector-phase-2]
   pull_request:
 
 concurrency:
