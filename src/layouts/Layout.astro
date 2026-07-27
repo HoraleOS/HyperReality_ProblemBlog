@@ -106,6 +106,12 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
         }
       })();
     </script>
+
+    <script>
+      import { syncDeviceClassAttributes } from '@responsive/device-classes';
+
+      syncDeviceClassAttributes();
+    </script>
   </head>
   <body
     class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground focus-ring"

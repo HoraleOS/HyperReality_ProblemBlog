@@ -18,6 +18,21 @@
 
   --color-border: #1f1f1f;
   --color-focus: #0f3fff;
+
+  --z-floating-cta: 45;
+  --z-nav-shell: 60;
+}
+
+@media (orientation: landscape) and (max-width: 1279px) {
+  :root {
+    --landscape-display: clamp(1.15rem, 1.5vw + 4.4svmin, 3.6rem);
+    --landscape-title: clamp(1.1rem, 1.2vw + 3.2svmin, 3.2rem);
+    --landscape-body: clamp(0.72rem, 2.2svmin, 1.2rem);
+    --landscape-gap: clamp(0.5rem, 2.6svmin, 2.5rem);
+    --landscape-icon: clamp(26px, 4.2svmin, 46px);
+    --landscape-icon-label: clamp(0.52rem, 1.35svmin, 0.78rem);
+    --landscape-block-space: clamp(1.7rem, 5svmin, 3.2rem);
+  }
 }
 
 [data-theme='light'] {

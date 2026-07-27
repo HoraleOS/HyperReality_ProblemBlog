@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  z-index: 40;
+  z-index: var(--z-nav-shell, 60);
   pointer-events: none;
 }
 
@@ -12,7 +12,7 @@
   left: 0;
   width: var(--sm-visual-viewport-width, 100vw);
   height: 100vh;
-  z-index: 40;
+  z-index: var(--z-nav-shell, 60);
   overflow: hidden;
 }
 
@@ -223,6 +223,11 @@
 }
 
 .staggered-menu-panel {
+  --sm-panel-pad-top: 7em;
+  --sm-panel-pad-inline: 2.5em;
+  --sm-panel-pad-bottom: 2.5em;
+  --sm-top-extras-pull: 0rem;
+  --sm-item-font: clamp(2.2rem, 4.5vw, 3.8rem);
   position: absolute;
   top: 0;
   right: 0;
@@ -231,12 +236,16 @@
   background: #0a0a0a;
   display: flex;
   flex-direction: column;
-  padding: 7em 2.5em 2.5em 2.5em;
+  padding: var(--sm-panel-pad-top) var(--sm-panel-pad-inline) var(--sm-panel-pad-bottom);
   overflow-y: auto;
   z-index: 10;
   pointer-events: auto;
   opacity: 0;
   border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.staggered-menu-wrapper:not([data-open]) .staggered-menu-panel {
+  pointer-events: none;
 }
 
 [data-theme='light'] .staggered-menu-panel {
@@ -358,7 +367,7 @@
   position: relative;
   color: #ffffff;
   font-weight: 700;
-  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-size: var(--sm-item-font);
   cursor: pointer;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -538,18 +547,21 @@
     right: 0;
   }
 
-  .sm-header-right .sm-menu-controls {
-    display: none;
+  .staggered-menu-panel {
+    --sm-top-extras-pull: 2.5rem;
+    padding-inline: max(var(--sm-panel-pad-inline), env(safe-area-inset-left))
+      max(var(--sm-panel-pad-inline), env(safe-area-inset-right));
+    padding-bottom: max(var(--sm-panel-pad-bottom), env(safe-area-inset-bottom));
   }
 
-  .sm-panel-extras {
-    display: flex;
+  .sm-header-right .sm-menu-controls {
+    display: none;
   }
 
   .sm-panel-top-extras {
     display: flex;
     justify-content: center;
-    margin-top: -2.5rem;
+    margin-top: calc(-1 * var(--sm-top-extras-pull));
     padding-bottom: 0;
   }
 
@@ -563,6 +575,7 @@
   }
 
   .sm-panel-extras {
+    display: flex;
     margin-top: 0;
     padding-top: 1rem;
   }
@@ -582,6 +595,84 @@
   .sm-panel-social svg {
     width: clamp(1rem, 5.5vw, 1.35rem);
     height: clamp(1rem, 5.5vw, 1.35rem);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .staggered-menu-panel {
+    --sm-panel-pad-top: clamp(6rem, 16svh, 7em);
+    --sm-panel-pad-inline: 1.75em;
+    --sm-panel-pad-bottom: 1.5em;
+    --sm-item-font: clamp(1.9rem, 9.5vw, 2.6rem);
+  }
+}
+
+@media (orientation: portrait) and (min-width: 768px) and (max-width: 1279px) {
+  .staggered-menu-panel {
+    --sm-panel-pad-top: clamp(6.5rem, 11svh, 8.5rem);
+    --sm-panel-pad-inline: clamp(2.5em, 6vw, 4.5em);
+    --sm-panel-pad-bottom: 2em;
+    --sm-item-font: clamp(2.6rem, 6vw, 4.2rem);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1279px) and (max-height: 599px) {
+  .staggered-menu-panel {
+    --sm-panel-pad-top: 4.5rem;
+    --sm-panel-pad-inline: clamp(1.75em, 4vw, 3em);
+    --sm-panel-pad-bottom: 0.9em;
+    --sm-top-extras-pull: 0.5rem;
+    --sm-item-font: clamp(1.5rem, 7.5svh, 2.35rem);
+  }
+
+  .sm-panel-top-extras .sm-menu-controls {
+    width: auto;
+  }
+
+  .sm-panel-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-content: center;
+    column-gap: clamp(1rem, 5vw, 3rem);
+    row-gap: 0.15rem;
+  }
+
+  .sm-panel-itemWrap {
+    min-width: 0;
+  }
+
+  .sm-panel-item {
+    padding-right: 2.2rem;
+  }
+
+  .sm-panel-extras {
+    padding-top: 0.5rem;
+  }
+
+  .sm-panel-socials {
+    padding-top: 0.6rem;
+  }
+
+  .sm-panel-social {
+    width: clamp(1.6rem, 9svh, 2.25rem);
+    height: clamp(1.6rem, 9svh, 2.25rem);
+  }
+
+  .sm-panel-social svg {
+    width: clamp(0.9rem, 5.5svh, 1.25rem);
+    height: clamp(0.9rem, 5.5svh, 1.25rem);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1279px) and (min-height: 600px) {
+  .staggered-menu-panel {
+    --sm-panel-pad-top: clamp(6.5rem, 13svh, 8rem);
+    --sm-panel-pad-inline: clamp(2.5em, 5vw, 4.5em);
+    --sm-panel-pad-bottom: 1.75em;
+    --sm-item-font: min(clamp(2.4rem, 4.5vw, 3.6rem), 6.5svh);
   }
 }
 

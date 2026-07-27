@@ -72,18 +72,18 @@ const heroPrimaryLine = t.hero.headlinePrefix
   @layer utilities {
     @media (orientation: landscape) and (max-width: 1279px) {
       [data-hero-headline].hero-headline--mobile {
-        font-size: clamp(1.15rem, 2.9vw, 2.1rem) !important;
-      }
-    }
-
-    @media (orientation: landscape) and (max-width: 1279px) and (max-height: 360px) {
-      [data-hero-headline].hero-headline--mobile {
-        font-size: clamp(0.95rem, 2.3vw, 1.5rem) !important;
-        margin-bottom: 0.5rem !important;
+        font-size: var(--landscape-display) !important;
+        margin-bottom: var(--landscape-gap) !important;
       }
 
       [data-hero-panel][data-variant='mobile'] {
-        padding-bottom: 0.5rem !important;
+        padding-bottom: var(--landscape-gap) !important;
+      }
+
+      [data-hero-panel][data-variant='mobile'] [data-hero-cta] a {
+        gap: clamp(0.4rem, 1.2svmin, 0.75rem) !important;
+        padding: clamp(0.75rem, 1.6svmin, 1.1rem) clamp(1.5rem, 3.4svmin, 2.4rem) !important;
+        font-size: clamp(0.875rem, 1.9svmin, 1.15rem) !important;
       }
     }
   }

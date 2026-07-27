@@ -1,0 +1,232 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+
+const DIST_URL = new URL('../dist/', import.meta.url);
+const ASSETS_URL = new URL('_astro/', DIST_URL);
+const SOURCE_MODEL_URL = new URL('../public/models/statue-humanoid.glb', import.meta.url);
+const BUILT_MODEL_URL = new URL('models/statue-humanoid.glb', DIST_URL);
+const INDEX_URLS = [new URL('index.html', DIST_URL), new URL('en/index.html', DIST_URL)];
+const SITE_URL = new URL(
+  process.env.SITE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    'https://hyper-reality-website-v2.onrender.com',
+);
+const KIB = 1024;
+
+const budgets = {
+  standard: { raw: 500000, gzip: 150 * KIB, brotli: 125 * KIB },
+  statueGraph: { raw: 900 * KIB, gzip: 245 * KIB, brotli: 210 * KIB },
+  statueHydration: { raw: 1100 * KIB, gzip: 310 * KIB, brotli: 265 * KIB },
+};
+
+function digest(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+function compressedSizes(bytes) {
+  return {
+    raw: bytes.length,
+    gzip: gzipSync(bytes, { level: 9 }).length,
+    brotli: brotliCompressSync(bytes, {
+      params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+    }).length,
+  };
+}
+
+function enforceBudget(name, sizes, budget) {
+  for (const format of ['raw', 'gzip', 'brotli']) {
+    if (sizes[format] > budget[format]) {
+      throw new Error(
+        `${name} supera el presupuesto ${format}: ${sizes[format]} > ${budget[format]} bytes`,
+      );
+    }
+  }
+}
+
+function importedScripts(source) {
+  const patterns = [
+    /\bfrom\s*["']\.\/([^"']+\.js)["']/g,
+    /\bimport\s*["']\.\/([^"']+\.js)["']/g,
+    /\bimport\s*\(\s*["']\.\/([^"']+\.js)["']\s*\)/g,
+  ];
+  const imports = new Set();
+
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) imports.add(match[1]);
+  }
+
+  return imports;
+}
+
+function sumMeasurements(names, measurementsByName) {
+  return [...names].reduce(
+    (total, name) => {
+      const measurement = measurementsByName.get(name);
+      if (!measurement) throw new Error(`No se pudo medir el bundle ${name}`);
+      total.raw += measurement.raw;
+      total.gzip += measurement.gzip;
+      total.brotli += measurement.brotli;
+      return total;
+    },
+    { raw: 0, gzip: 0, brotli: 0 },
+  );
+}
+
+function resolveScriptGraph(entryNames, sources) {
+  const graphNames = new Set();
+  const pendingScripts = [...entryNames];
+
+  while (pendingScripts.length > 0) {
+    const name = pendingScripts.pop();
+    if (!name || graphNames.has(name)) continue;
+    const source = sources.get(name);
+    if (!source) throw new Error(`El bundle ${name} no existe en el build`);
+
+    graphNames.add(name);
+    pendingScripts.push(...importedScripts(source));
+  }
+
+  return graphNames;
+}
+
+async function findHtmlFiles(directoryUrl) {
+  const files = [];
+  const entries = await readdir(directoryUrl, { withFileTypes: true });
+
+  for (const entry of entries) {
+    const entryUrl = new URL(entry.isDirectory() ? `${entry.name}/` : entry.name, directoryUrl);
+    if (entry.isDirectory()) {
+      files.push(...(await findHtmlFiles(entryUrl)));
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      files.push(entryUrl);
+    }
+  }
+
+  return files;
+}
+
+function expectedCanonicalUrl(htmlUrl) {
+  const relativePath = decodeURIComponent(htmlUrl.pathname.slice(DIST_URL.pathname.length));
+  const routePath =
+    relativePath === 'index.html' ? '/' : `/${relativePath.replace(/index\.html$/, '')}`;
+  return new URL(routePath, SITE_URL).href;
+}
+
+function validatePageMetadata(indexHtml, pageName, expectedUrl) {
+  const metadata = [
+    ['canonical', /<link rel="canonical" href="([^"]+)"/],
+    ['Open Graph', /<meta property="og:url" content="([^"]+)"/],
+    ['Twitter', /<meta property="twitter:url" content="([^"]+)"/],
+  ];
+
+  for (const [label, pattern] of metadata) {
+    const actualUrl = indexHtml.match(pattern)?.[1];
+    if (!actualUrl) throw new Error(`${pageName} no declara URL ${label}`);
+    if (actualUrl !== expectedUrl) {
+      throw new Error(`${pageName} declara URL ${label} incorrecta: ${actualUrl}`);
+    }
+  }
+}
+
+function validateStatueIsland(indexHtml, pageName, statueScript) {
+  const statueIsland = indexHtml.match(
+    /<astro-island\b[^>]*component-url="\/_astro\/StatueScene\.[^"]+\.js"[^>]*>/,
+  )?.[0];
+  if (!statueIsland) throw new Error(`No se encontro StatueScene en ${pageName}`);
+  if (!statueIsland.includes(`component-url="/_astro/${statueScript}"`)) {
+    throw new Error(`El bundle de StatueScene no coincide en ${pageName}`);
+  }
+  if (!statueIsland.includes('client="media"')) {
+    throw new Error(`StatueScene no usa client:media en ${pageName}`);
+  }
+  if (!statueIsland.includes('(min-width: 1280px) and (prefers-reduced-motion: no-preference)')) {
+    throw new Error(`La condicion responsive de StatueScene no esta presente en ${pageName}`);
+  }
+
+  const renderer = statueIsland.match(/\brenderer-url="\/_astro\/([^"]+\.js)"/)?.[1];
+  if (!renderer) throw new Error(`StatueScene no declara renderer en ${pageName}`);
+  return renderer;
+}
+
+const assetNames = await readdir(ASSETS_URL);
+const scriptNames = assetNames.filter((name) => name.endsWith('.js'));
+const statueScripts = scriptNames.filter((name) => name.startsWith('StatueScene.'));
+
+if (scriptNames.length === 0) throw new Error('El build no contiene bundles JavaScript');
+if (statueScripts.length !== 1) {
+  throw new Error(`Se esperaba un bundle de estatua y se encontraron ${statueScripts.length}`);
+}
+if (
+  SITE_URL.protocol !== 'https:' ||
+  SITE_URL.username ||
+  SITE_URL.password ||
+  SITE_URL.pathname !== '/' ||
+  SITE_URL.search ||
+  SITE_URL.hash
+) {
+  throw new Error(`SITE_URL no es un origen HTTPS valido: ${SITE_URL.href}`);
+}
+
+const measurements = [];
+const sources = new Map();
+const measurementsByName = new Map();
+for (const name of scriptNames) {
+  const bytes = await readFile(new URL(name, ASSETS_URL));
+  const sizes = compressedSizes(bytes);
+  enforceBudget(name, sizes, budgets.standard);
+  const measurement = { name, ...sizes };
+  measurements.push(measurement);
+  measurementsByName.set(name, measurement);
+  sources.set(name, bytes.toString('utf8'));
+}
+
+const statueGraphNames = resolveScriptGraph(statueScripts, sources);
+
+if (statueGraphNames.size < 2) {
+  throw new Error('No se pudieron resolver las dependencias del grafo de StatueScene');
+}
+
+const statueGraphSizes = sumMeasurements(statueGraphNames, measurementsByName);
+enforceBudget('Grafo completo de StatueScene', statueGraphSizes, budgets.statueGraph);
+
+const sourceModel = await readFile(SOURCE_MODEL_URL);
+const builtModel = await readFile(BUILT_MODEL_URL);
+if (digest(sourceModel) !== digest(builtModel)) {
+  throw new Error('El GLB generado no coincide con el archivo fuente');
+}
+
+const htmlUrls = await findHtmlFiles(DIST_URL);
+if (htmlUrls.length === 0) throw new Error('El build no contiene paginas HTML');
+for (const htmlUrl of htmlUrls) {
+  const pageName = decodeURIComponent(htmlUrl.pathname.slice(DIST_URL.pathname.length));
+  const indexHtml = await readFile(htmlUrl, 'utf8');
+  validatePageMetadata(indexHtml, pageName, expectedCanonicalUrl(htmlUrl));
+}
+
+const rendererNames = new Set();
+for (const indexUrl of INDEX_URLS) {
+  const indexHtml = await readFile(indexUrl, 'utf8');
+  rendererNames.add(
+    validateStatueIsland(
+      indexHtml,
+      indexUrl.pathname.replace(DIST_URL.pathname, ''),
+      statueScripts[0],
+    ),
+  );
+}
+const rendererGraphNames = resolveScriptGraph(rendererNames, sources);
+const hydrationNames = new Set([...statueGraphNames, ...rendererGraphNames]);
+const statueHydrationSizes = sumMeasurements(hydrationNames, measurementsByName);
+enforceBudget('Hidratacion completa de StatueScene', statueHydrationSizes, budgets.statueHydration);
+
+const largest = measurements.sort((a, b) => b.brotli - a.brotli).slice(0, 5);
+console.table(largest);
+console.log(
+  `Grafo 3D validado: ${statueGraphNames.size} bundles, ${statueGraphSizes.raw} bytes raw, ${statueGraphSizes.gzip} bytes gzip y ${statueGraphSizes.brotli} bytes Brotli`,
+);
+console.log(
+  `Hidratacion 3D validada: ${hydrationNames.size} bundles, ${statueHydrationSizes.raw} bytes raw, ${statueHydrationSizes.gzip} bytes gzip y ${statueHydrationSizes.brotli} bytes Brotli`,
+);
+console.log(`Metadatos SEO validados: ${htmlUrls.length} paginas en ${SITE_URL.origin}`);
+console.log(`Build validado: ${scriptNames.length} bundles y GLB ${digest(builtModel)}`);

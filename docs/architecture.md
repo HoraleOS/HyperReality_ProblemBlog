@@ -19,6 +19,7 @@
 - `src/features/three/`: Componentes 3D aislados, canvas, model loaders y controladores de escena.
 - `src/i18n/`: Configuración multilingüe, diccionarios de traducción y utilidades de idioma en URLs.
 - `src/lib/`: Integraciones centrales de bajo nivel (logger estructurado, clases de error personalizadas).
+- `src/shared/responsive/`: Fuente única de las device classes (móvil y tablet separados por orientación) para CSS y JavaScript.
 - `src/styles/`: Tipografía centralizada, propiedades personalizadas de CSS (variables) y hojas de estilo de utilidades.
 
 ## Sistema de Diseño y Tema
@@ -29,6 +30,63 @@ Sistema de diseño centralizado utilizando variables de CSS en `src/styles/token
 - **Tema Principal**: Dark Mode / Modo Oscuro (Por defecto)
 - **Tema Secundario**: Light Mode / Modo Claro
 - **Tipografía**: Clash Grotesk cargada centralizadamente desde Fontshare en los estilos globales. La escala global usa títulos en peso 700 hasta 160px, subtítulos en peso 400 hasta 64px, contenidos en peso 400 hasta 48px y destacados de contenido en peso 600.
+
+## Device Classes: móvil y tablet separados por orientación
+
+El responsive por ancho no alcanza en esta interfaz: un teléfono en horizontal es ancho y muy bajo, y una tablet en vertical es angosta y muy alta. Un `clamp()` basado en `vw` crece justo donde falta altura. Por eso el proyecto trabaja con cinco device classes y no con "mobile / tablet / desktop".
+
+| Device class       | Media query canónica                                                       | Referencia         |
+| ------------------ | -------------------------------------------------------------------------- | ------------------ |
+| `mobile-portrait`  | `(orientation: portrait) and (max-width: 767px)`                           | 375×667, 430×932   |
+| `mobile-landscape` | `(orientation: landscape) and (max-width: 1279px) and (max-height: 599px)` | 844×390, 568×320   |
+| `tablet-portrait`  | `(orientation: portrait) and (min-width: 768px) and (max-width: 1279px)`   | 768×1024, 834×1112 |
+| `tablet-landscape` | `(orientation: landscape) and (max-width: 1279px) and (min-height: 600px)` | 1024×768, 1180×820 |
+| `desktop`          | `(min-width: 1280px)`                                                      | 1440×900           |
+
+- En horizontal la clase la decide la **altura** (`< 600px` es teléfono), no el ancho: un teléfono acostado mide más de 768px de ancho y seguiría cayendo en la banda de tablet si se clasificara por ancho.
+- Las cinco clases son mutuamente excluyentes y cubren todo viewport de valores enteros. `1280px` sigue siendo el límite de desktop del proyecto, coherente con TD-008.
+- El único caso no cubierto son viewports con altura o ancho fraccionario exactamente en el borde (zoom de escritorio); ahí aplica la capa base mobile-first.
+
+### Fuente única
+
+`src/shared/responsive/device-classes.ts` (alias `@responsive/*`) exporta las media queries, el resolvedor puro `resolveDeviceClass(width, height)`, los helpers `getDeviceClass`, `getOrientation`, `isCompactDeviceClass`, `isMobileDeviceClass`, `isTabletDeviceClass`, el observador `observeDeviceClass` y `syncDeviceClassAttributes`.
+
+`Layout.astro` llama a `syncDeviceClassAttributes()` en un script de módulo del `<head>`. Eso publica en `<html>`:
+
+- `data-device-class="mobile-portrait | mobile-landscape | tablet-portrait | tablet-landscape | desktop"`
+- `data-device-orientation="portrait | landscape"`
+- el evento `hr:device-class-change` con `{ deviceClass, orientation }` en cada cambio real de clase u orientación.
+
+Los scripts de sección se ejecutan después de ese script, así que pueden leer `document.documentElement.dataset.deviceClass` sin condición de carrera. Ninguna regla de CSS crítica depende del atributo: el CSS usa las media queries directamente, por lo que no hay salto de layout ni dependencia de JavaScript.
+
+### Reglas de uso
+
+- CSS: escribir las media queries de la tabla **textualmente**. Lo que es común a móvil y tablet vive en `(max-width: 1279px)`; solo lo que difiere por orientación baja a su clase.
+- Dimensionado: en horizontal el tamaño se limita por altura (`svh`, `min()`), nunca por `vw` solo.
+- JavaScript y GSAP: consumir `@responsive/device-classes` en lugar de escribir `matchMedia` con cadenas nuevas.
+- Playwright: los proyectos `mobile-portrait`, `mobile-landscape`, `tablet-portrait` y `tablet-landscape` reproducen la tabla; `desktop` cubre 1440×900.
+
+### Escala fluida en horizontal
+
+En horizontal el alto es el recurso escaso y el ancho el abundante, así que un `clamp()` por `vw` crece justo donde no hay sitio. `tokens.css` publica una escala que mezcla ambos ejes y solo existe dentro de `(orientation: landscape) and (max-width: 1279px)`:
+
+| Token                     | Valor                                      | Uso                               |
+| ------------------------- | ------------------------------------------ | --------------------------------- |
+| `--landscape-display`     | `clamp(1.15rem, 1.5vw + 4.4svmin, 3.6rem)` | Titular del hero compacto         |
+| `--landscape-title`       | `clamp(1.1rem, 1.2vw + 3.2svmin, 3.2rem)`  | Títulos de sección compactos      |
+| `--landscape-body`        | `clamp(0.72rem, 2.2svmin, 1.2rem)`         | Cuerpo de texto                   |
+| `--landscape-gap`         | `clamp(0.5rem, 2.6svmin, 2.5rem)`          | Separación vertical entre bloques |
+| `--landscape-icon`        | `clamp(26px, 4.2svmin, 46px)`              | Iconografía de apoyo              |
+| `--landscape-icon-label`  | `clamp(0.52rem, 1.35svmin, 0.78rem)`       | Etiquetas de iconos               |
+| `--landscape-block-space` | `clamp(1.7rem, 5svmin, 3.2rem)`            | Respiración inferior de un bloque |
+
+`svmin` toma el eje menor del viewport, que en horizontal es el alto, y el sumando en `vw` evita que un teléfono ancho y bajo encoja respecto a la medida anterior. El resultado medido en la home va de 22.6px de titular en 568×320 a 53.8px en 1180×820, y de 11.52px de cuerpo a 18px, encadenando sin salto con los 60.5px y 18px de desktop.
+
+Los cortes de altura `max-height: 360px` y `max-height: 520px` que quedan en algunas secciones son refinamientos **dentro** de `mobile-landscape` (ambos por debajo de 600px), no fronteras de clase.
+
+### Stacking del shell de navegación
+
+`--z-nav-shell: 60` y `--z-floating-cta: 45` viven en `tokens.css`. El invariante es que el shell del menú siempre queda por encima del CTA flotante de las landings y de los indicadores fijos. En móvil y tablet, además, el CTA se oculta mientras el panel está abierto mediante `html:has(.staggered-menu-wrapper[data-open])`, para que nunca intercepte el cambio de tema o de idioma del panel.
 
 ## Soporte Multilingüe (i18n)
 

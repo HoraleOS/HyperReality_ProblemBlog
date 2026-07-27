@@ -3,14 +3,6 @@ export type SceneQuality = 'low' | 'medium' | 'high';
 export const MODEL_URL = '/models/statue-humanoid.glb';
 export const STATUE_MEDIA_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
 
-export const threeConfig = {
-  defaultQuality: 'high' as SceneQuality,
-  maxPolygonsBudget: 150000,
-  maxTextureSize: 2048,
-  antialias: true,
-  shadows: true,
-};
-
 export function checkWebGLSupport(): boolean {
   if (typeof window === 'undefined') return false;
   try {

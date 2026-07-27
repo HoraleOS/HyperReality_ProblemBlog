@@ -1,94 +1,46 @@
 # Technical Debt Log
 
-## Item 1: Headless WordPress API Connection
+## Estado actual
 
-- ID: TD-001
-- Area: Features - CMS
-- Issue: WordPress REST API / GraphQL integration is not yet connected.
-- Cause: The current phase focuses strictly on project bootstrapping and architecture foundation.
-- Risk: None for now. It blocks CMS integration testing until details/credentials are provided.
-- Impact: High (when CMS integration is required).
-- Priority: Medium
-- Recommendation: Implement WordPress CMS adapters and schemas when CMS endpoints are ready.
-- Status: Planned
-- Owner: Architect
-- Created: 2026-06-13
-- Target: Phase 3 (WordPress integration)
+No hay deuda técnica abierta en el código fuente al 2026-07-26.
 
-## Item 2: React Three Fiber & GSAP Integration
+## Estado del despliegue
 
-- ID: TD-002
-- Area: Features - Three / Animations
-- Issue: GSAP + ScrollTrigger instalados y arquitectura centralizada implementada en `src/shared/motion/`. Pendiente: React Three Fiber, model loaders y pipeline Draco/Meshopt.
-- Cause: R3F requiere assets 3D validados antes de integrar. GSAP resuelto en Fase 2.
-- Risk: Ninguno por ahora.
-- Impact: High (para secciones con interacción 3D real).
-- Priority: Medium
-- Recommendation: Integrar R3F como island aislada en `src/features/three/` cuando los assets estén listos. Nunca activar en mobile sin validación de rendimiento.
-- Status: In Progress (GSAP listo, R3F pendiente)
-- Owner: Frontend Lead
-- Created: 2026-06-13
-- Updated: 2026-06-18
-- Target: Phase 4 (3D Canvas implementation)
+La configuración de producción está versionada, pero el servicio existente de Render debe
+sincronizar el Blueprint y desplegar estos cambios antes de considerar cerrado el estado operativo.
+La verificación posterior debe confirmar Node 22.23.1, canonical HTTPS y `model/gltf-binary`.
 
-### Item 3: Fallbacks de reduced motion por sección
+## Controles vigentes
 
-- Estado: Pendiente
-- Prioridad: Media
-- Área afectada: Todas las secciones con animaciones GSAP
-- Problema: La detección de `prefers-reduced-motion` está centralizada, pero cada sección futura debe validar que su estado final sea visualmente correcto cuando se salta la animación.
-- Impacto: Accesibilidad — usuarios con motion sensibility ven el estado final sin transición.
-- Solución recomendada: Al implementar cada sección, verificar explícitamente el estado visual con `prefers-reduced-motion: reduce` activo en DevTools.
-- Criterio de cierre: Todas las secciones animadas verificadas con reduced motion activo.
+- El CMS de WordPress está conectado mediante REST API y el formulario usa Contact Form 7.
+- React Three Fiber está integrado como una isla diferida, limitada a desktop y usuarios sin reducción de movimiento.
+- Las animaciones respetan `prefers-reduced-motion` y las variantes responsive usan `gsap.matchMedia()` donde corresponde.
+- La experiencia entre 1024 y 1279 px se mantiene deliberadamente en el layout adaptable sin escena 3D; es una decisión de producto y rendimiento, no una deuda técnica.
+- El grafo completo de la escena 3D y su hidratación tienen presupuestos de tamaño verificados automáticamente después de cada build.
+- La integridad SHA-256 del GLB fuente y del artefacto publicado en `dist` se valida durante el build.
+- El Blueprint de Render versiona el build reproducible, publica `dist` y declara `model/gltf-binary` para los GLB.
+- El guardián de consola E2E no ignora errores de React Three Fiber. La escena carga en desarrollo sin `dispatcher.getOwner is not a function`.
+- Typecheck, ESLint, Prettier, build y Playwright forman parte del flujo de calidad del repositorio.
+- Móvil y tablet están separados por orientación en una tabla única de device classes documentada en `docs/architecture.md`, con proyectos de Playwright por clase.
+- El shell del menú siempre queda por encima del CTA flotante de las landings: el orden lo fijan `--z-nav-shell` y `--z-floating-cta` en `tokens.css`, verificado en E2E.
+- El panel del menú solo recibe eventos de puntero cuando está abierto, incluso antes de hidratar la isla de React, y queda fuera del orden de tabulación mediante `inert` mientras está cerrado.
+- Ninguna frontera de device class vive fuera de la tabla canónica: los cortes `1023px`, `760px` y `759px` fueron migrados a `1279px`, `768px` y `767px` en `DetailLanding.astro`, `Footer.astro` y `Preloader.tsx`, y `scroll-breakpoints.ts` deriva sus consultas de `@responsive/device-classes`. Los cortes por altura `360px` y `520px` y los de ancho `380px`, `430px`, `480px`, `640px`, `900px`, `1024px` y `1180px` son refinamientos dentro de una clase, no fronteras.
+- La tipografía compacta en horizontal crece con la pantalla mediante la escala de `tokens.css`, verificada en E2E como monótona de 568×320 a 1180×820.
+- La guía "desliza para explorar" desaparece tras el primer scroll tanto en la home como en las landings de detalle.
+- Cambiar de tema con el menú abierto ya no reinicia la posición del panel: el color del botón se aplica en su propio efecto y la inicialización de GSAP solo depende de `position`.
 
-### Item 4: gsap.matchMedia() por sección pendiente de uso
+## Historial de cierre
 
-- Estado: Pendiente
-- Prioridad: Baja
-- Área afectada: Secciones con animaciones diferenciadas por breakpoint
-- Problema: `scroll-breakpoints.ts` está centralizado pero no hay secciones que lo consuman aún. Se implementará conforme se agreguen secciones con comportamiento diferenciado mobile/desktop.
-- Impacto: Bajo — no bloquea funcionalidad actual.
-- Solución recomendada: Usar `gsap.matchMedia()` importando `scrollBreakpoints` de `@motion/scroll-breakpoints` en cada sección que lo requiera.
-- Criterio de cierre: Al menos una sección implementa variante responsive via `gsap.matchMedia()`.
+| ID     | Asunto                                           | Estado                                                       |
+| ------ | ------------------------------------------------ | ------------------------------------------------------------ |
+| TD-001 | Conexión con WordPress y Contact Form 7          | Resuelto                                                     |
+| TD-002 | Integración de React Three Fiber y carga del GLB | Resuelto                                                     |
+| TD-003 | Fallbacks de reducción de movimiento             | Resuelto                                                     |
+| TD-004 | Variantes responsive con `gsap.matchMedia()`     | Resuelto                                                     |
+| TD-005 | Error de desarrollo `dispatcher.getOwner`        | Resuelto y retirado de la lista de excepciones               |
+| TD-006 | Chunk 3D superior a 500 kB                       | Resuelto mediante división real y presupuestos verificables  |
+| TD-007 | Tooling de calidad y configuración ESLint        | Resuelto                                                     |
+| TD-008 | Comportamiento 1024–1279 px                      | Cerrado como decisión explícita de producto                  |
+| TD-009 | Breakpoints heredados fuera de la tabla          | Resuelto migrando fronteras y derivando `scroll-breakpoints` |
 
-### Item 5: React Three Fiber `dispatcher.getOwner is not a function` (solo desarrollo)
-
-- Estado: Documentado / no accionable localmente
-- Prioridad: Baja
-- Área afectada: `src/features/three/` (montaje del Canvas 3D en desktop)
-- Problema: En el servidor de desarrollo aparece en consola `dispatcher.getOwner is not a function`. El call proviene del runtime de desarrollo de React (`react-jsx-dev-runtime.development.js`, `react.development.js`), que lee `ReactSharedInternals.A.getOwner()` al crear elementos durante el render del reconciler propio de `@react-three/fiber` v9, cuyo dispatcher no expone `getOwner` con la forma esperada por React 19.2.
-- Evidencia: `react-jsx-runtime.production.js` tiene 0 referencias a `getOwner`. En el build de producción React usa el runtime de producción, por lo que el error no puede ocurrir en producción. Es ruido exclusivo de desarrollo y no es fatal (la estatua 3D renderiza).
-- Versiones: `@react-three/fiber@9.6.1`, `@react-three/drei@10.7.7`, `its-fine@2.0.0`, `react@19.2.7` — todas en su última versión publicada. No hay bump que lo resuelva; es deuda upstream.
-- Solución recomendada: No parchear los internals de React (frágil). Mantener la entrada `getowner is not a function` en la ignore-list de `tests/e2e/helpers.ts` mientras los tests corran contra el dev server. Revisar en futuras versiones de R3F/React; al desaparecer, quitar la entrada de la ignore-list.
-- Criterio de cierre: Nueva versión de R3F/React elimina el warning; se remueve la entrada del ignore-list y el guardián de consola pasa en dev sin excepción.
-
-### Item 6: Chunk 3D > 500 kB en build
-
-- Estado: Aceptado / opcional
-- Prioridad: Baja
-- Área afectada: Bundle de `three` (`src/features/three/`)
-- Problema: `astro build` advierte que un chunk supera 500 kB tras minificar. Corresponde a `three.js`, cuyo peso es inherente.
-- Impacto: Bajo. El 3D se carga como island diferida en desktop; no bloquea la carga inicial ni afecta mobile.
-- Solución recomendada: No dividir artificialmente (no reduce el total). Si a futuro se requiere silenciar el warning, ajustar `build.chunkSizeWarningLimit` en `astro.config.mjs`; no es necesario hoy.
-- Criterio de cierre: Decisión de producto sobre si se silencia el warning o se optimiza el pipeline 3D (Draco/Meshopt) en la fase de assets.
-
-### Item 7: Tooling de calidad (resuelto)
-
-- Estado: Resuelto
-- Prioridad: —
-- Área afectada: Repo completo
-- Resumen: Fase A (typecheck `astro check` + Prettier), testing E2E (Playwright, 3 proyectos), Fase B (ESLint flat config + jsx-a11y), Fase C (Husky + lint-staged en pre-commit) y CI (GitHub Actions con typecheck + lint + format:check + build + e2e) implementados. Imports sin uso eliminados; queda 1 hint falso-positivo por la deprecación de la sobrecarga de `tseslint.config` (API correcta).
-- Criterio de cierre: Cumplido.
-
-### Item 8: Activar layout desktop/3D en iPad landscape (1024–1279)
-
-- Estado: Pendiente
-- Prioridad: Media
-- Área afectada: `StatueScene.tsx`, `HomeIntroScene.astro`, `Products.astro`, `CustomerHighlights.astro`, `config.ts`
-- Problema: El breakpoint desktop es 1280px. Un iPad en landscape (1024–1279) recibe la experiencia mobile (sin estatua 3D, carrusel mobile). Se solicitó activar el layout desktop/3D en ese rango.
-- Riesgo:
-  - Choca con Item 2 (TD-002): "Nunca activar en mobile sin validación de rendimiento". El modelo comprimido (2.37MB, ~67MB GPU, 130k vértices) + scroll pinneado GSAP debe validarse en iPad real.
-  - Cambio amplio y coordinado en 5 archivos: el breakpoint 1280 gobierna la estatua, el carrusel infinito con cursor custom de Products y el scroll horizontal pinneado de Portfolio, no solo el 3D.
-  - iPads son touch (`hover: none`); Products/Highlights eligen su versión mobile por `hover: none`, no solo por ancho. Bajar solo el ancho produce un híbrido inconsistente (estatua desktop + Products/Portfolio mobile). El cursor "DRAG OR CLICK" de Products está diseñado para mouse, no touch.
-- Solución recomendada: Ticket propio con (a) decisión de si el 3D aplica a touch/tablet, (b) adaptación de Products/Highlights al layout desktop en touch, (c) validación de rendimiento y scroll en iPad físico antes de bajar el breakpoint.
-- Criterio de cierre: Layout desktop/3D validado en iPad real (perf + touch) o decisión de producto de mantener mobile en ese rango.
+Las nuevas entradas solo deben añadirse con evidencia reproducible, impacto actual y un criterio de cierre verificable.

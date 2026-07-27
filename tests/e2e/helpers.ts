@@ -40,7 +40,6 @@ const IGNORED_CONSOLE = [
   'asynchronous response',
   'message channel closed',
   'download the react',
-  'getowner is not a function',
 ];
 
 export function isIgnorableConsoleError(text: string): boolean {

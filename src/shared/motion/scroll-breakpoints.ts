@@ -1,7 +1,12 @@
+import { compactQuery, desktopQuery, deviceClassQueries } from '@responsive/device-classes';
+
 export const scrollBreakpoints = {
-  mobile: '(max-width: 767px)',
-  tablet: '(min-width: 768px) and (max-width: 1023px)',
-  desktop: '(min-width: 1024px)',
+  compact: compactQuery,
+  mobilePortrait: deviceClassQueries['mobile-portrait'],
+  mobileLandscape: deviceClassQueries['mobile-landscape'],
+  tabletPortrait: deviceClassQueries['tablet-portrait'],
+  tabletLandscape: deviceClassQueries['tablet-landscape'],
+  desktop: desktopQuery,
   largeDesktop: '(min-width: 1440px)',
 } as const;
 
