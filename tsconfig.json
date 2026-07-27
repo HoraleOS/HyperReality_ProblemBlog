@@ -15,7 +15,8 @@
       "@layouts/*": ["src/layouts/*"],
       "@lib/*": ["src/lib/*"],
       "@styles/*": ["src/styles/*"],
-      "@motion/*": ["src/shared/motion/*"]
+      "@motion/*": ["src/shared/motion/*"],
+      "@responsive/*": ["src/shared/responsive/*"]
     }
   }
 }

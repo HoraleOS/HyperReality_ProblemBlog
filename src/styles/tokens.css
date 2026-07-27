@@ -18,6 +18,9 @@
 
   --color-border: #1f1f1f;
   --color-focus: #0f3fff;
+
+  --z-floating-cta: 45;
+  --z-nav-shell: 60;
 }
 
 [data-theme='light'] {

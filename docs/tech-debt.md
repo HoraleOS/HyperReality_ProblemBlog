@@ -2,7 +2,13 @@
 
 ## Estado actual
 
-No hay deuda técnica abierta en el código fuente al 2026-07-24.
+### TD-009 — Breakpoints heredados fuera de la tabla de device classes
+
+**Evidencia.** Convive más de un juego de cortes para el mismo concepto: `src/shared/motion/scroll-breakpoints.ts` declara desktop en `min-width: 1024px`, mientras el resto de la interfaz usa `1280px`. En componentes coexisten `max-width: 759px`, `max-width: 767px`, `max-width: 1023px`, `max-width: 1279px`, `(orientation: landscape) and (max-width: 1279px)` y `(max-width: 1279px) and (orientation: landscape) and (max-height: 520px)` (`Hero.astro`, `About.astro`, `Products.astro`, `CustomerHighlights.astro`, `HomeIntroScene.astro`, `GlobalScrollIndicator.astro`, `ScrollHintLabel.astro`, `Preloader.tsx`, `DetailLanding.astro`).
+
+**Impacto actual.** Un mismo viewport puede entrar en una variante de una sección y no en la equivalente de otra, y el corte de altura `520px` de las secciones no coincide con el límite `600px` que separa teléfono de tablet en horizontal. El shell de navegación ya está migrado a la tabla canónica; las secciones no.
+
+**Criterio de cierre.** Toda media query de móvil o tablet en `src/` deriva de la tabla de `src/shared/responsive/device-classes.ts`, `scroll-breakpoints.ts` alinea su límite de desktop con `1280px` sin regresión en las escenas de GSAP, y los cinco proyectos de Playwright pasan.
 
 ## Estado del despliegue
 
@@ -21,6 +27,10 @@ La verificación posterior debe confirmar Node 22.23.1, canonical HTTPS y `model
 - El Blueprint de Render versiona el build reproducible, publica `dist` y declara `model/gltf-binary` para los GLB.
 - El guardián de consola E2E no ignora errores de React Three Fiber. La escena carga en desarrollo sin `dispatcher.getOwner is not a function`.
 - Typecheck, ESLint, Prettier, build y Playwright forman parte del flujo de calidad del repositorio.
+- Móvil y tablet están separados por orientación en una tabla única de device classes documentada en `docs/architecture.md`, con proyectos de Playwright por clase.
+- El shell del menú siempre queda por encima del CTA flotante de las landings: el orden lo fijan `--z-nav-shell` y `--z-floating-cta` en `tokens.css`, verificado en E2E.
+- El panel del menú solo recibe eventos de puntero cuando está abierto, incluso antes de hidratar la isla de React.
+- Cambiar de tema con el menú abierto ya no reinicia la posición del panel: el color del botón se aplica en su propio efecto y la inicialización de GSAP solo depende de `position`.
 
 ## Historial de cierre
 

@@ -289,7 +289,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     position: fixed;
     top: clamp(1rem, 2.2vw, 1.4rem);
     left: 50%;
-    z-index: 45;
+    z-index: var(--z-floating-cta, 45);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -332,9 +332,18 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     [data-detail-contact-cta] {
       top: max(0.65rem, env(safe-area-inset-top));
     }
+
+    html:has(.staggered-menu-wrapper[data-open]) [data-detail-contact-cta] {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.25s ease,
+        visibility 0s linear 0.25s;
+    }
   }
 
-  @media (max-width: 767px) {
+  @media (orientation: portrait) and (max-width: 767px) {
     [data-detail-contact-cta] {
       top: calc(max(0.65rem, env(safe-area-inset-top)) + 3rem);
     }

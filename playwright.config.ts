@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 const iPhoneUA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
 
+const iPadUA =
+  'Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -41,6 +44,28 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
         userAgent: iPhoneUA,
+      },
+    },
+    {
+      name: 'tablet-portrait',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 768, height: 1024 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        userAgent: iPadUA,
+      },
+    },
+    {
+      name: 'tablet-landscape',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1024, height: 768 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        userAgent: iPadUA,
       },
     },
   ],

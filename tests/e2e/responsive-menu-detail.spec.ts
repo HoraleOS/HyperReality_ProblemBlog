@@ -71,7 +71,7 @@ test('el video de una landing usa el marco vertical del video principal en móvi
   await expect(frame).toBeVisible();
   const box = await frame.boundingBox();
   expect(box).not.toBeNull();
-  expect(box!.width).toBeCloseTo(300, 0);
+  expect(box!.width).toBeCloseTo(Math.min(viewport!.width * 0.8, 340), 0);
   expect(box!.height / box!.width).toBeCloseTo(16 / 9, 2);
 });
 
