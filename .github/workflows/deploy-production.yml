@@ -1,0 +1,373 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      REMOTE_ROOT: html/wp-content
+      RELEASE_NAME: react-home-release-${{ github.sha }}
+      SSH_OPTS: -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
+    steps:
+      - name: Verify the deploy runs from main
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Solo se despliega produccion desde main. Referencia recibida: $GITHUB_REF"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Validate deployment inputs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          WP_API_URL: ${{ vars.WP_API_URL }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in SITE_URL WP_API_URL SSH_HOST SSH_USER SSH_PASSWORD SSH_PORT SSH_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "Falta configurar $name en el environment production"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          case "$SSH_PORT" in
+            '' | *[!0-9]*)
+              echo "SSH_PORT debe ser un numero de puerto"
+              exit 1
+              ;;
+          esac
+          case "$SITE_URL" in
+            https://*) ;;
+            *)
+              echo "SITE_URL debe ser un origen https"
+              exit 1
+              ;;
+          esac
+          if [ "${#GITHUB_SHA}" -ne 40 ]; then
+            echo "GITHUB_SHA no tiene la longitud esperada"
+            exit 1
+          fi
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*)
+              echo "GITHUB_SHA contiene caracteres no hexadecimales"
+              exit 1
+              ;;
+          esac
+          echo "Entradas de despliegue validadas para el release $RELEASE_NAME"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          WP_API_URL: ${{ vars.WP_API_URL }}
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          for page in index.html en/index.html portfolio/salud/index.html \
+            en/portfolio/salud/index.html products/virtual-reality/index.html \
+            en/products/virtual-reality/index.html; do
+            if [ ! -s "dist/$page" ]; then
+              echo "Falta o esta vacio dist/$page"
+              exit 1
+            fi
+          done
+          assets="$(grep -oE '/_astro/[A-Za-z0-9._-]+\.(css|js)' dist/index.html || true)"
+          asset="${assets%%$'\n'*}"
+          if [ -z "$asset" ]; then
+            echo "dist/index.html no referencia ningun asset de /_astro/"
+            exit 1
+          fi
+          if [ ! -s "dist${asset}" ]; then
+            echo "El asset ${asset} no existe en el build"
+            exit 1
+          fi
+          echo "VERIFY_ASSET_PATH=$asset" >> "$GITHUB_ENV"
+          echo "Build verificado. Asset de control: $asset"
+
+      - name: Install sshpass and rsync
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass rsync
+
+      - name: Configure SSH known hosts
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Upload release
+        id: upload
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          rsync \
+            --archive \
+            --no-owner \
+            --no-group \
+            --compress \
+            --delete \
+            --human-readable \
+            --stats \
+            --chmod=D755,F644 \
+            --exclude=/videos/raw/ \
+            --rsh "sshpass -e ssh -p $SSH_PORT $SSH_OPTS" \
+            dist/ \
+            "$SSH_USER@$SSH_HOST:$REMOTE_ROOT/$RELEASE_NAME/"
+
+      - name: Validate release on the server
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          sshpass -e ssh -p "$SSH_PORT" $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "bash -s -- '$REMOTE_ROOT' '$RELEASE_NAME'" <<'REMOTE'
+          set -euo pipefail
+          root="$1"
+          release="$2"
+          case "$release" in
+            react-home-release-*) ;;
+            *)
+              echo "Nombre de release invalido: $release" >&2
+              exit 1
+              ;;
+          esac
+          cd "$HOME/$root/$release"
+          for page in index.html en/index.html portfolio/salud/index.html \
+            en/portfolio/salud/index.html products/virtual-reality/index.html \
+            en/products/virtual-reality/index.html; do
+            if [ ! -s "$page" ]; then
+              echo "Falta o esta vacio $page en $release" >&2
+              exit 1
+            fi
+            echo "Presente $page"
+          done
+          find . -type d -exec chmod 755 {} +
+          find . -type f -exec chmod 644 {} +
+          echo "Permisos aplicados: directorios 755 y archivos 644"
+          REMOTE
+
+      - name: Activate release
+        id: activate
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          sshpass -e ssh -p "$SSH_PORT" $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "bash -s -- '$REMOTE_ROOT' '$RELEASE_NAME'" <<'REMOTE'
+          set -euo pipefail
+          root="$1"
+          release="$2"
+          case "$release" in
+            react-home-release-*) ;;
+            *)
+              echo "Nombre de release invalido: $release" >&2
+              exit 1
+              ;;
+          esac
+          cd "$HOME/$root"
+          if [ ! -d "$release" ]; then
+            echo "No existe el directorio del release $release" >&2
+            exit 1
+          fi
+          if [ -f react-home/.htaccess ] && [ ! -f "$release/.htaccess" ]; then
+            cp -p react-home/.htaccess "$release/.htaccess"
+            echo "Preservado el .htaccess existente de react-home"
+          fi
+          rm -rf ./react-home-previous
+          if [ -e react-home ]; then
+            mv ./react-home ./react-home-previous
+          fi
+          mv "./$release" ./react-home
+          echo "Activado $release como react-home"
+          REMOTE
+
+      - name: Verify production over HTTP
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          base="${SITE_URL%/}"
+          failures=0
+
+          fetch_body() {
+            curl --fail --silent --show-error --location \
+              --retry 5 --retry-delay 6 --retry-all-errors \
+              --connect-timeout 15 --max-time 120 \
+              --header 'Cache-Control: no-cache' --header 'Pragma: no-cache' \
+              "$1"
+          }
+
+          check_page() {
+            local url="$1"
+            local pattern="$2"
+            local body
+            if ! body="$(fetch_body "$url")"; then
+              echo "HTTP fallido en $url"
+              failures=$((failures + 1))
+              return 0
+            fi
+            case "$body" in
+              *"$pattern"*)
+                echo "OK $url"
+                ;;
+              *)
+                echo "Contenido inesperado en $url. No se encontro: $pattern"
+                failures=$((failures + 1))
+                ;;
+            esac
+          }
+
+          check_asset() {
+            local url="$1"
+            local info rest status ctype size
+            if ! info="$(curl --fail --silent --show-error --location \
+              --retry 5 --retry-delay 6 --retry-all-errors \
+              --connect-timeout 15 --max-time 120 --output /dev/null \
+              --write-out '%{http_code}|%{content_type}|%{size_download}' "$url")"; then
+              echo "HTTP fallido en $url"
+              failures=$((failures + 1))
+              return 0
+            fi
+            status="${info%%|*}"
+            rest="${info#*|}"
+            ctype="${rest%%|*}"
+            size="${rest##*|}"
+            case "$ctype" in
+              text/css* | *javascript* | text/plain*) ;;
+              *)
+                echo "Content-Type inesperado en $url: $ctype"
+                failures=$((failures + 1))
+                return 0
+                ;;
+            esac
+            if [ "$size" -le 0 ]; then
+              echo "Asset vacio en $url"
+              failures=$((failures + 1))
+              return 0
+            fi
+            echo "OK $url ($status $ctype $size bytes)"
+          }
+
+          check_page "$base/" "$VERIFY_ASSET_PATH"
+          check_page "$base/portfolio/salud/" '<html lang="es"'
+          check_page "$base/en/portfolio/salud/" '<html lang="en"'
+          check_asset "$base$VERIFY_ASSET_PATH"
+
+          if [ "$failures" -ne 0 ]; then
+            echo "Verificacion HTTP fallida en $failures comprobaciones"
+            exit 1
+          fi
+          echo "Verificacion HTTP completa"
+
+      - name: Roll back to the previous release
+        if: failure() && steps.activate.outcome == 'success'
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          sshpass -e ssh -p "$SSH_PORT" $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "bash -s -- '$REMOTE_ROOT' '$RELEASE_NAME'" <<'REMOTE'
+          set -euo pipefail
+          root="$1"
+          release="$2"
+          case "$release" in
+            react-home-release-*) ;;
+            *)
+              echo "Nombre de release invalido: $release" >&2
+              exit 1
+              ;;
+          esac
+          cd "$HOME/$root"
+          if [ ! -d react-home-previous ]; then
+            echo "No existe react-home-previous: no hay version anterior que restaurar" >&2
+            exit 1
+          fi
+          if [ -e react-home ]; then
+            mv ./react-home "./$release"
+          fi
+          mv ./react-home-previous ./react-home
+          rm -rf "./$release"
+          echo "Restaurada la version anterior en react-home"
+          REMOTE
+          echo "Rollback aplicado. El despliegue queda marcado como fallido."
+
+      - name: Discard the uploaded release
+        if: >-
+          failure() && steps.activate.outcome != 'success' &&
+          (steps.upload.outcome == 'success' || steps.upload.outcome == 'failure')
+        continue-on-error: true
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          sshpass -e ssh -p "$SSH_PORT" $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "bash -s -- '$REMOTE_ROOT' '$RELEASE_NAME'" <<'REMOTE'
+          set -euo pipefail
+          root="$1"
+          release="$2"
+          case "$release" in
+            react-home-release-*) ;;
+            *)
+              echo "Nombre de release invalido: $release" >&2
+              exit 1
+              ;;
+          esac
+          cd "$HOME/$root"
+          rm -rf "./$release"
+          echo "Eliminado el release incompleto $release"
+          REMOTE
