@@ -14,6 +14,10 @@ const TRIANGLE_FAN_MODE = 6;
 const JPEG_START_OF_FRAME_MARKERS = new Set([
   0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
 ]);
+const KTX2_MAGIC = Buffer.from([
+  0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+const SUPPORTED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/ktx2']);
 
 function fail(message) {
   throw new Error(`Modelo 3D inválido: ${message}`);
@@ -106,6 +110,29 @@ function getJpegDimensions(image, label) {
   fail(`${label} no declara dimensiones JPEG`);
 }
 
+// KTX2 header: 12-byte magic + fixed uint32 fields (vkFormat, typeSize, pixelWidth, pixelHeight, ...).
+function getKtx2Dimensions(image, label) {
+  if (image.length < 44 || !image.subarray(0, 12).equals(KTX2_MAGIC)) {
+    fail(`${label} no contiene una firma KTX2 válida`);
+  }
+  const width = image.readUInt32LE(20);
+  const height = image.readUInt32LE(24);
+  if (width === 0 || height === 0) fail(`${label} declara dimensiones KTX2 vacías`);
+  return { width, height };
+}
+
+function getImageDimensions(image, mimeType, label) {
+  return mimeType === 'image/ktx2'
+    ? getKtx2Dimensions(image, label)
+    : getJpegDimensions(image, label);
+}
+
+function getTextureImageSource(texture, textureIndex) {
+  const source = texture.extensions?.KHR_texture_basisu?.source ?? texture.source;
+  if (source === undefined) fail(`la textura ${textureIndex} no declara una imagen compatible`);
+  return source;
+}
+
 const modelPath = fileURLToPath(MODEL_URL);
 const metadata = await stat(modelPath);
 
@@ -178,10 +205,8 @@ manifest.textures.forEach((texture, textureIndex) => {
   if (!texture || typeof texture !== 'object' || Array.isArray(texture)) {
     fail(`la textura ${textureIndex} no contiene una definición válida`);
   }
-  if (texture.source === undefined) {
-    fail(`la textura ${textureIndex} no declara una imagen compatible`);
-  }
-  getObjectEntry(manifest.images, texture.source, `la textura ${textureIndex}`);
+  const source = getTextureImageSource(texture, textureIndex);
+  getObjectEntry(manifest.images, source, `la textura ${textureIndex}`);
 });
 
 const textureDimensions = manifest.images.map((image, imageIndex) => {
@@ -190,7 +215,7 @@ const textureDimensions = manifest.images.map((image, imageIndex) => {
     fail(`${label} no contiene una definición válida`);
   }
   if (image.uri !== undefined) fail(`${label} no está embebida`);
-  if (image.mimeType !== 'image/jpeg') {
+  if (!SUPPORTED_IMAGE_MIME_TYPES.has(image.mimeType)) {
     fail(`${label} usa un formato no soportado (${image.mimeType ?? 'sin MIME'})`);
   }
 
@@ -209,8 +234,9 @@ const textureDimensions = manifest.images.map((image, imageIndex) => {
     fail(`${label} referencia bytes inválidos`);
   }
 
-  const dimensions = getJpegDimensions(
+  const dimensions = getImageDimensions(
     model.subarray(binaryStart + byteOffset, binaryStart + byteOffset + byteLength),
+    image.mimeType,
     label,
   );
   if (dimensions.width > MAX_TEXTURE_DIMENSION || dimensions.height > MAX_TEXTURE_DIMENSION) {
