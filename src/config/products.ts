@@ -271,12 +271,6 @@ export const products: ProductLanding[] = [
               'Con Realidad Virtual ayudamos a Colgate a convertir un mensaje en una experiencia memorable, captando la atención del público y fortaleciendo la conexión con la marca.',
           },
           {
-            client: 'Solventum',
-            slug: 'solventum',
-            quote:
-              'La Realidad Virtual permitió a Solventum ofrecer una demostración mucho más atractiva, haciendo que los usuarios comprendieran y recordaran mejor la experiencia.',
-          },
-          {
             client: 'Suzuki',
             slug: 'suzuki',
             quote:
@@ -308,12 +302,6 @@ export const products: ProductLanding[] = [
             slug: 'colgate',
             quote:
               "With Virtual Reality, we helped Colgate turn a message into a memorable experience, capturing the audience's attention and strengthening their connection with the brand.",
-          },
-          {
-            client: 'Solventum',
-            slug: 'solventum',
-            quote:
-              'Virtual Reality allowed Solventum to offer a far more engaging demonstration, helping users better understand and remember the experience.',
           },
           {
             client: 'Suzuki',
@@ -353,12 +341,6 @@ export const products: ProductLanding[] = [
           },
         ],
         clientStories: [
-          {
-            client: 'Pepsi',
-            slug: 'pepsi',
-            quote:
-              'Una experiencia con Inteligencia Artificial creada para Pepsi, diseñada para captar la atención, generar interacción y reforzar la innovación de la marca.',
-          },
           {
             client: 'Botran',
             slug: 'botran',
@@ -404,12 +386,6 @@ export const products: ProductLanding[] = [
           },
         ],
         clientStories: [
-          {
-            client: 'Pepsi',
-            slug: 'pepsi',
-            quote:
-              "An Artificial Intelligence experience created for Pepsi, designed to capture attention, drive interaction, and reinforce the brand's innovation.",
-          },
           {
             client: 'Botran',
             slug: 'botran',
