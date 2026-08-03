@@ -761,6 +761,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       justify-self: end;
     }
 
+    [data-card-position='left'][data-card-has-video]:has([data-video-orientation='landscape']) {
+      width: min(92%, 24rem);
+    }
+
     [data-card-position='center']:has([data-video-orientation='portrait']) {
       width: min(64%, 32rem);
     }
@@ -805,6 +809,10 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
     [data-card-position='left']:has([data-video-orientation]) {
       width: min(40%, 17rem);
+    }
+
+    [data-card-position='left'][data-card-has-video]:has([data-video-orientation='landscape']) {
+      width: min(92%, 27rem);
     }
   }
 
