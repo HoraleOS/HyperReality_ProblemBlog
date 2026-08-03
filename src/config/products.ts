@@ -264,6 +264,12 @@ export const products: ProductLanding[] = [
             quote:
               'Con Realidad Virtual ayudamos a Suzuki a transformar una demostración tradicional en una experiencia inmersiva que genera mayor impacto y recordación de marca.',
           },
+          {
+            client: 'Transequipos',
+            slug: 'transequipos',
+            quote:
+              'Con Realidad Virtual ayudamos a Transequipos a convertir la demostración de equipos en una experiencia inmersiva, interactiva y memorable que fortalece la percepción de la marca.',
+          },
         ],
       },
       en: {
@@ -296,6 +302,12 @@ export const products: ProductLanding[] = [
             slug: 'suzuki',
             quote:
               'With Virtual Reality, we helped Suzuki transform a traditional demonstration into an immersive experience that drives greater impact and brand recall.',
+          },
+          {
+            client: 'Transequipos',
+            slug: 'transequipos',
+            quote:
+              'With Virtual Reality, we helped Transequipos turn equipment demonstrations into an immersive, interactive, and memorable experience that strengthens brand perception.',
           },
         ],
       },
