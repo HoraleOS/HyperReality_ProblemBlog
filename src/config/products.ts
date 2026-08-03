@@ -181,12 +181,6 @@ export const products: ProductLanding[] = [
             quote:
               "Diseñamos una experiencia inmersiva para McDonald's que combina tecnología y entretenimiento para crear momentos que los clientes recuerdan y comparten.",
           },
-          {
-            client: 'Toyota',
-            slug: 'toyota',
-            quote:
-              'Con Realidad Aumentada ayudamos a Toyota a ofrecer una experiencia innovadora que acerca a los clientes a sus vehículos antes de tomar una decisión de compra.',
-          },
         ],
       },
       en: {
@@ -225,12 +219,6 @@ export const products: ProductLanding[] = [
             slug: 'mcdonalds',
             quote:
               "We designed an immersive experience for McDonald's that combines technology and entertainment to create moments customers remember and share.",
-          },
-          {
-            client: 'Toyota',
-            slug: 'toyota',
-            quote:
-              'With Augmented Reality, we helped Toyota offer an innovative experience that brings customers closer to their vehicles before making a purchase decision.',
           },
         ],
       },

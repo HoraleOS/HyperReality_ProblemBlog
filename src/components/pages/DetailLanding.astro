@@ -474,7 +474,7 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
 
   [data-detail-mock-media] img,
   [data-detail-mock-image] img {
-    object-fit: cover;
+    object-fit: contain;
   }
 
   [data-detail-mock-media] video,
@@ -756,6 +756,15 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       --card-extra-shift: 2%;
     }
 
+    [data-card-position='left']:has([data-video-orientation]) {
+      width: min(46%, 19rem);
+      justify-self: end;
+    }
+
+    [data-card-position='center']:has([data-video-orientation='portrait']) {
+      width: min(64%, 32rem);
+    }
+
     [data-detail-magnetic-grid][data-mirrored] [data-card-position='right'] {
       grid-column: 1 / 6;
       justify-self: start;
@@ -764,6 +773,11 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
     [data-detail-magnetic-grid][data-mirrored] [data-card-position='left'] {
       grid-column: 8 / 13;
       justify-self: end;
+    }
+
+    [data-detail-magnetic-grid][data-mirrored]
+      [data-card-position='left']:has([data-video-orientation]) {
+      justify-self: start;
     }
 
     [data-detail-magnetic-grid][data-client-story-set] {
@@ -781,16 +795,16 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
       inset-inline-start: clamp(3rem, 6vw, 6rem);
     }
 
-    [data-card-position='center'][data-card-has-video] {
+    [data-card-position='center']:has([data-video-orientation]) {
       width: min(56%, 29rem);
     }
 
-    [data-card-position='center'][data-card-has-video]:has([data-video-orientation='landscape']) {
+    [data-card-position='center']:has([data-video-orientation='landscape']) {
       width: min(84%, 44rem);
     }
 
-    [data-card-position='left'][data-card-has-video] {
-      width: min(50%, 21rem);
+    [data-card-position='left']:has([data-video-orientation]) {
+      width: min(40%, 17rem);
     }
   }
 
@@ -968,6 +982,30 @@ const heroTitleLines = splitTitleLines(name, name.toLowerCase().startsWith('hype
         applyVideoOrientation();
       } else {
         video.addEventListener('loadedmetadata', applyVideoOrientation, { once: true });
+      }
+    }
+
+    const frameImages = Array.from(
+      page.querySelectorAll<HTMLImageElement>(`${orientationFrameSelector} img`),
+    );
+
+    for (const image of frameImages) {
+      const frame = image.closest<HTMLElement>(orientationFrameSelector);
+      if (!frame) continue;
+
+      const applyImageOrientation = () => {
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        if (!width || !height) return;
+
+        frame.style.setProperty('--detail-video-aspect', `${width} / ${height}`);
+        frame.dataset.videoOrientation = height > width ? 'portrait' : 'landscape';
+      };
+
+      if (image.complete) {
+        applyImageOrientation();
+      } else {
+        image.addEventListener('load', applyImageOrientation, { once: true });
       }
     }
 
