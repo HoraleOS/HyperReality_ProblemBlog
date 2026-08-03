@@ -21,14 +21,14 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
   <div data-detail-video-controls data-detail-video-controls-live>
     <button type="button" data-detail-play aria-label={playLabel} aria-pressed="false">
       <svg data-icon-play viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M8 5v14l11-7z" />
+        <path d="M8 5v14l11-7z"></path>
       </svg>
       <svg data-icon-pause viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+        <path d="M6 5h4v14H6zM14 5h4v14h-4z"></path>
       </svg>
     </button>
     <button type="button" data-detail-progress aria-label={seekLabel}>
-      <span />
+      <span></span>
     </button>
     <span data-detail-time aria-hidden="true">0:00 / 0:00</span>
     <button type="button" data-detail-mute aria-label={muteLabel} aria-pressed="true">
@@ -194,6 +194,7 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
     if (shells.length === 0) return;
 
     const modal = document.querySelector<HTMLElement>('[data-detail-video-modal]');
+    const modalPanel = modal?.querySelector<HTMLElement>('[data-detail-video-modal-panel]') ?? null;
     const modalStage = modal?.querySelector<HTMLElement>('[data-detail-video-modal-stage]') ?? null;
     const modalClose = modal?.querySelector<HTMLElement>('[data-detail-video-modal-close]') ?? null;
     const modalBackdrop =
@@ -202,10 +203,22 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
     let expandedShell: HTMLElement | null = null;
     let expandedOrigin: { parent: HTMLElement; next: ChildNode | null } | null = null;
 
+    const applyModalRatio = (video: HTMLVideoElement) => {
+      if (!modalPanel) return;
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      if (!width || !height) return;
+
+      modalPanel.style.setProperty('--detail-modal-ratio', String(width / height));
+      modalPanel.dataset.videoOrientation = height > width ? 'portrait' : 'landscape';
+    };
+
     const closeModal = () => {
       if (!modal || !expandedShell || !expandedOrigin) return;
       expandedOrigin.parent.insertBefore(expandedShell, expandedOrigin.next);
       modal.removeAttribute('data-open');
+      modalPanel?.style.removeProperty('--detail-modal-ratio');
+      modalPanel?.removeAttribute('data-video-orientation');
       document.body.style.overflow = '';
       expandedShell = null;
       expandedOrigin = null;
@@ -222,6 +235,20 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
       modal.setAttribute('data-open', 'true');
       document.body.style.overflow = 'hidden';
       modalClose?.focus();
+
+      const video = shell.querySelector<HTMLVideoElement>('video');
+      if (!video) return;
+      if (video.readyState >= 1) {
+        applyModalRatio(video);
+        return;
+      }
+      video.addEventListener(
+        'loadedmetadata',
+        () => {
+          if (expandedShell === shell) applyModalRatio(video);
+        },
+        { once: true },
+      );
     };
 
     modalBackdrop?.addEventListener('click', closeModal);
