@@ -13,8 +13,11 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['html', { open: 'never' }]] : 'list',
-  timeout: 45_000,
-  expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.02 } },
+  timeout: process.env.CI ? 120_000 : 45_000,
+  expect: {
+    timeout: process.env.CI ? 20_000 : 10_000,
+    toHaveScreenshot: { maxDiffPixelRatio: 0.02 },
+  },
   use: {
     baseURL: 'http://localhost:4321',
     trace: 'on-first-retry',

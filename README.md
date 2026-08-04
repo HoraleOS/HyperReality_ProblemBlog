@@ -167,13 +167,41 @@ npm run preview
 
 ## Deployment
 
-El bundle estático generado se guarda en el directorio local `dist/`, optimizado para su despliegue inmediato en CDNs o plataformas de hosting edge.
+El bundle estático generado se guarda en el directorio local `dist/`. Producción se despliega automáticamente con el workflow `Deploy production` en cada push a `main`, y también puede lanzarse a mano desde Actions con `workflow_dispatch`. El workflow rechaza cualquier ref distinta de `refs/heads/main`.
+
+El flujo es: compilar, verificar el contenido de `dist/`, subir la release por `rsync` sobre SSH a `~/html/wp-content/react-home-release-<sha>`, validarla en el servidor, activarla renombrando `react-home` a `react-home-previous` y la release nueva a `react-home`, y comprobar por HTTP que producción responde con los assets esperados. Si la verificación HTTP falla después de activar, el workflow restaura `react-home-previous` de forma automática.
+
+El servidor exige autenticación SSH en dos factores encadenados: contraseña **y** llave pública. Ambas son obligatorias; con una sola la conexión se rechaza con `Permission denied`.
+
+El environment `production` de GitHub necesita estas variables:
+
+| Variable     | Contenido                     |
+| ------------ | ----------------------------- |
+| `SITE_URL`   | Origen https de producción    |
+| `WP_API_URL` | Origen de la API de WordPress |
+
+Y estos secrets:
+
+| Secret            | Contenido                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `SSH_HOST`        | Host SSH del servidor                                                                                                      |
+| `SSH_USER`        | Usuario SSH                                                                                                                |
+| `SSH_PASSWORD`    | Contraseña SSH, primer factor                                                                                              |
+| `SSH_PORT`        | Puerto SSH, numérico                                                                                                       |
+| `SSH_KNOWN_HOSTS` | Entrada de `ssh-keyscan` del host, requerida por `StrictHostKeyChecking=yes`                                               |
+| `SSH_PRIVATE_KEY` | Llave privada OpenSSH sin passphrase, segundo factor. Su llave pública debe estar en `~/.ssh/authorized_keys` del servidor |
+
+Para renovar la entrada de `known_hosts`:
+
+```sh
+ssh-keyscan -p <puerto> <host>
+```
 
 ## Git Workflow
 
 1. La rama `main` siempre debe ser estable, funcional y compilar limpiamente.
 2. Está prohibido el desarrollo directo sobre `main`. Se deben usar ramas de corta duración prefijadas (`feat/`, `fix/`, `chore/`).
-3. Los commits deben seguir el estándar Conventional Commits: `<type>(<scope>): <descripción corta en inglés>`.
+3. Los mensajes de commit se escriben en español, en imperativo y describiendo el cambio, sin atribución a herramientas de IA.
 
 ## Technical Debt
 

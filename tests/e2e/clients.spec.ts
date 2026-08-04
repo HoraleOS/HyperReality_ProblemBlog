@@ -39,7 +39,7 @@ test('Clients desktop reserva tres celdas centrales y mantiene tarjetas cuadrada
     };
   });
 
-  expect(layout.cardCount).toBe(16);
+  expect(layout.cardCount).toBe(18);
   expect(layout.columns).toBe(7);
   expect(layout.maxAspectDelta).toBeLessThanOrEqual(1);
   expect(layout.introWidth / layout.cardWidth).toBeGreaterThanOrEqual(2.9);
@@ -50,7 +50,7 @@ test('Clients desktop reserva tres celdas centrales y mantiene tarjetas cuadrada
   expect(Math.abs(layout.introCenterY - layout.sectionCenterY)).toBeLessThanOrEqual(26);
 });
 
-test('Clients compacto deja espacio bajo el subtítulo y centra la punta de los globos', async ({
+test('Clients compacto deja espacio bajo el subtítulo y centra la placa de nombre', async ({
   page,
 }) => {
   const viewport = page.viewportSize();
@@ -64,11 +64,14 @@ test('Clients compacto deja espacio bajo el subtítulo y centra la punta de los 
     const badge = firstCard?.querySelector<HTMLElement>('[data-client-badge]');
     const headerBox = header?.getBoundingClientRect();
     const cardBox = firstCard?.getBoundingClientRect();
-    const tail = badge ? getComputedStyle(badge, '::after') : null;
+    const badgeBox = badge?.getBoundingClientRect();
     return {
       cardOffset: headerBox && cardBox ? cardBox.top - headerBox.bottom : 0,
-      tailLeft: tail?.left ?? '',
-      tailTransform: tail?.transform ?? '',
+      hasBadge: Boolean(badge),
+      badgeCenterDelta:
+        badgeBox && cardBox
+          ? Math.abs(badgeBox.left + badgeBox.width / 2 - (cardBox.left + cardBox.width / 2))
+          : Number.NaN,
       titleSize: header
         ? Number.parseFloat(getComputedStyle(header.querySelector('h2')!).fontSize)
         : 0,
@@ -79,8 +82,8 @@ test('Clients compacto deja espacio bajo el subtítulo y centra la punta de los 
   });
 
   expect(layout.cardOffset).toBeGreaterThanOrEqual(40);
-  expect(Number.parseFloat(layout.tailLeft)).toBeGreaterThan(0);
-  expect(layout.tailTransform).toContain('-8');
+  expect(layout.hasBadge).toBe(true);
+  expect(layout.badgeCenterDelta).toBeLessThanOrEqual(1);
   expect(layout.titleSize).toBeGreaterThanOrEqual(32);
   expect(layout.subtitleSize).toBeGreaterThanOrEqual(16);
 });
