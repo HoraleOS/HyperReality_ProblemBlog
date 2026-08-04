@@ -243,6 +243,24 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Con Realidad Aumentada ayudamos a Ziggi a ofrecer una experiencia divertida e interactiva que impulsa el engagement y hace que la marca permanezca en la mente de los consumidores.',
         },
+        {
+          client: 'ADOC',
+          slug: 'adoc',
+          quote:
+            'Produjimos un video FOOH para ADOC que lleva el producto a una escala imposible en plena ciudad, logrando que la campaña se detenga a mirarse en redes sociales.',
+        },
+        {
+          client: 'Oakland Spring',
+          slug: 'oakland-spring',
+          quote:
+            'Creamos una pieza para Oakland Spring que convierte la campaña de temporada en una experiencia visual que la gente quiere ver y compartir.',
+        },
+        {
+          client: 'Super 24',
+          slug: 'super-24',
+          quote:
+            'Desarrollamos una experiencia para Super 24 que acerca la marca al consumidor en el punto de venta y convierte la compra diaria en un momento de interacción.',
+        },
       ],
     },
     en: {
@@ -270,6 +288,24 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'ziggi',
           quote:
             'With Augmented Reality, we helped Ziggi deliver a fun, interactive experience that drives engagement and keeps the brand top of mind for consumers.',
+        },
+        {
+          client: 'ADOC',
+          slug: 'adoc',
+          quote:
+            'We produced a FOOH video for ADOC that scales the product to an impossible size in the middle of the city, making the campaign impossible to scroll past.',
+        },
+        {
+          client: 'Oakland Spring',
+          slug: 'oakland-spring',
+          quote:
+            'We created a piece for Oakland Spring that turns the seasonal campaign into a visual experience people want to watch and share.',
+        },
+        {
+          client: 'Super 24',
+          slug: 'super-24',
+          quote:
+            'We developed an experience for Super 24 that brings the brand closer to shoppers at the point of sale, turning an everyday purchase into a moment of interaction.',
         },
       ],
     },
@@ -407,6 +443,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Diseñamos una experiencia de Realidad Virtual para la Universidad Francisco Marroquín que acerca la tecnología a la educación, creando experiencias que inspiran y generan mayor impacto. Creamos un juego personalizado diseñado para aumentar la participación de los usuarios y convertir una idea en una experiencia digital atractiva.',
         },
+        {
+          client: 'Universidad del Valle de Guatemala',
+          slug: 'uvg',
+          quote:
+            'Creamos una experiencia interactiva para la Universidad del Valle de Guatemala que acerca su oferta académica a los futuros estudiantes de forma visual y explorable.',
+        },
       ],
     },
     en: {
@@ -434,6 +476,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'ufm',
           quote:
             'We designed a Virtual Reality experience for Universidad Francisco Marroquín that brings technology closer to education, creating experiences that inspire and drive greater impact. We created a custom game designed to boost user participation and turn an idea into an engaging digital experience.',
+        },
+        {
+          client: 'Universidad del Valle de Guatemala',
+          slug: 'uvg',
+          quote:
+            'We created an interactive experience for Universidad del Valle de Guatemala that brings its academic offering closer to prospective students in a visual, explorable way.',
         },
       ],
     },
@@ -471,6 +519,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Ayudamos a Tommy Hilfiger a ampliar el alcance de su campaña con una experiencia de Realidad Aumentada diseñada para generar interacción y contenido orgánico.',
         },
+        {
+          client: 'Wanna',
+          slug: 'wanna',
+          quote:
+            'Implementamos una prueba virtual con Realidad Aumentada que permite ver el producto puesto antes de comprarlo, reduciendo la fricción en la decisión de compra.',
+        },
       ],
     },
     en: {
@@ -504,6 +558,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'tommy-hilfiger',
           quote:
             'We helped Tommy Hilfiger extend the reach of its campaign with an Augmented Reality experience designed to drive interaction and organic content.',
+        },
+        {
+          client: 'Wanna',
+          slug: 'wanna',
+          quote:
+            'We implemented an Augmented Reality virtual try-on that lets shoppers see the product on before buying, reducing friction in the purchase decision.',
         },
       ],
     },
@@ -541,6 +601,18 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Con Realidad Aumentada ayudamos a Pepsi a convertir un concierto en una experiencia inmersiva que impulsó la interacción, el entretenimiento y el alcance orgánico en redes sociales.',
         },
+        {
+          client: 'C.C. Las Américas',
+          slug: 'cc-las-americas',
+          quote:
+            'Creamos una pieza para C.C. Las Américas que presenta el centro comercial como un destino, invitando a recorrerlo antes de visitarlo.',
+        },
+        {
+          client: 'Grupo UMA',
+          slug: 'grupo-uma',
+          quote:
+            'Produjimos un video FOOH para Grupo UMA que integra la marca en un punto reconocible de la ciudad, logrando el impacto de una intervención urbana sin ejecutarla.',
+        },
       ],
     },
     en: {
@@ -575,6 +647,18 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'With Augmented Reality, we helped Pepsi turn a concert into an immersive experience that boosted interaction, entertainment, and organic reach on social media.',
         },
+        {
+          client: 'C.C. Las Américas',
+          slug: 'cc-las-americas',
+          quote:
+            'We created a piece for C.C. Las Américas that presents the mall as a destination, inviting people to explore it before visiting.',
+        },
+        {
+          client: 'Grupo UMA',
+          slug: 'grupo-uma',
+          quote:
+            'We produced a FOOH video for Grupo UMA that places the brand into a recognizable city landmark, delivering the impact of an urban intervention without staging one.',
+        },
       ],
     },
   },
@@ -598,6 +682,20 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           body: 'Los simuladores industriales y el avatar de IA apoyan la capacitación de equipos sin detener la operación real.',
         },
       ],
+      clientStories: [
+        {
+          client: 'Hyper Build',
+          slug: 'hyperbuild',
+          quote:
+            'Hyper Build permite recorrer un proyecto completo antes de construirlo, con un nivel de detalle que convierte los planos en una experiencia navegable.',
+        },
+        {
+          client: 'Hyper Build IA',
+          slug: 'hyperbuild-ai',
+          quote:
+            'La versión con IA de Hyper Build suma un asistente que responde dudas técnicas durante el recorrido y acompaña la toma de decisiones del proyecto.',
+        },
+      ],
     },
     en: {
       eyebrow: 'Industrial',
@@ -616,6 +714,20 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           kicker: 'Training',
           title: 'Simulate to operate with confidence',
           body: 'Industrial simulators and the AI avatar support team training without interrupting real operations.',
+        },
+      ],
+      clientStories: [
+        {
+          client: 'Hyper Build',
+          slug: 'hyperbuild',
+          quote:
+            'Hyper Build lets you walk through an entire project before it is built, with a level of detail that turns blueprints into a navigable experience.',
+        },
+        {
+          client: 'Hyper Build AI',
+          slug: 'hyperbuild-ai',
+          quote:
+            'The AI-powered version of Hyper Build adds an assistant that answers technical questions during the walkthrough and supports project decision-making.',
         },
       ],
     },
