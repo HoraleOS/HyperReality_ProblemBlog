@@ -365,6 +365,24 @@ export const products: ProductLanding[] = [
             quote:
               'Una solución de Inteligencia Artificial diseñada para ofrecer una experiencia más inteligente, accesible y eficiente para los usuarios.',
           },
+          {
+            client: 'BMW',
+            slug: 'bmw',
+            quote:
+              'Con Inteligencia Artificial creamos para BMW una experiencia que acerca la marca a su audiencia y convierte la innovación en algo tangible.',
+          },
+          {
+            client: 'GRS',
+            slug: 'grs',
+            quote:
+              'Este proyecto para GRS muestra cómo la Inteligencia Artificial puede transformar la comunicación de producto en una experiencia cercana y memorable.',
+          },
+          {
+            client: 'Karol G',
+            slug: 'karol-g',
+            quote:
+              'Una experiencia con Inteligencia Artificial creada para Karol G, que combina creatividad y tecnología para conectar con su audiencia de una forma distinta.',
+          },
         ],
       },
       en: {
@@ -409,6 +427,24 @@ export const products: ProductLanding[] = [
             slug: 'union-europea',
             quote:
               'An Artificial Intelligence solution designed to offer users a smarter, more accessible, and more efficient experience.',
+          },
+          {
+            client: 'BMW',
+            slug: 'bmw',
+            quote:
+              'With Artificial Intelligence, we created an experience for BMW that brings the brand closer to its audience and turns innovation into something tangible.',
+          },
+          {
+            client: 'GRS',
+            slug: 'grs',
+            quote:
+              'This project for GRS shows how Artificial Intelligence can turn product communication into a closer, more memorable experience.',
+          },
+          {
+            client: 'Karol G',
+            slug: 'karol-g',
+            quote:
+              'An Artificial Intelligence experience created for Karol G, combining creativity and technology to connect with the audience in a different way.',
           },
         ],
       },

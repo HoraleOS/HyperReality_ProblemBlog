@@ -143,7 +143,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(360px, 32vw, 560px);
+    width: clamp(400px, 34vw, 650px);
     border-radius: var(--product-organic-radius);
     overflow: hidden;
     background: var(--color-card);
@@ -878,7 +878,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     const ARC_CARD_COUNT = totalCards;
-    const ARC_EDGE_POSITION = 0.75;
+    const ARC_EDGE_POSITION = 1;
     const ARC_INITIAL_POSITION = ARC_EDGE_POSITION;
     const ARC_FINAL_POSITION = ARC_CARD_COUNT - 1 - ARC_EDGE_POSITION;
     const ARC_VISIBLE_RANGE = ARC_CARD_COUNT - 1;
@@ -891,7 +891,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     function layoutArc(position: number) {
       const cardWidth = arcCards[0]?.offsetWidth || 380;
-      const horizontalStep = cardWidth * 0.78;
+      const horizontalStep = cardWidth * 0.82;
 
       arcPosition = gsap.utils.clamp(0, ARC_CARD_COUNT - 1, position);
 
