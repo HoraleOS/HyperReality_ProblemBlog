@@ -22,8 +22,8 @@ export interface PortfolioLanding {
   slug: HighlightSlug;
   name: Record<Locale, string>;
   accent: string;
-  video: string;
-  poster: string;
+  video?: string;
+  poster?: string;
   landing: Record<Locale, LocalizedPortfolioLanding>;
 }
 
@@ -738,8 +738,6 @@ export const portfolioLandings: PortfolioLanding[] = highlights.map((highlight) 
   slug: highlight.slug,
   name: highlight.name,
   accent: highlight.accent,
-  video: '',
-  poster: '/images/about-visual.png',
   landing: portfolioContent[highlight.slug],
 }));
 
