@@ -590,12 +590,6 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
       ],
       clientStories: [
         {
-          client: "Wendy's",
-          slug: 'wendys',
-          quote:
-            "Diseñamos una experiencia AR para Wendy's que impulsa la interacción con la marca, fortalece el posicionamiento y genera mayor alcance en redes sociales.",
-        },
-        {
           client: 'Pepsi',
           slug: 'pepsi',
           quote:
@@ -635,12 +629,6 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
         },
       ],
       clientStories: [
-        {
-          client: "Wendy's",
-          slug: 'wendys',
-          quote:
-            "We designed an AR experience for Wendy's that drives brand interaction, strengthens positioning, and generates greater reach on social media.",
-        },
         {
           client: 'Pepsi',
           slug: 'pepsi',
