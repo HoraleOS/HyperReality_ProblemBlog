@@ -1,110 +1,118 @@
-# Pipeline de video/imagen en páginas de detalle
+# Pipeline de video e imagen
 
-Cómo tienen que llegar los archivos de video/imagen y qué correr para que
-aparezcan bien recortados, comprimidos y con la orientación correcta en
-`DetailLanding.astro` (hero, tarjetas de cliente) y en las cards de
-`Products.astro`.
+Referencia para preparar los recursos que usan `DetailLanding.astro`, `Products.astro` y `CustomerHighlights.astro`.
 
 ## Requisitos
 
-- `ffmpeg` y `ffprobe` instalados y en el `PATH` del sistema (el script los
-  invoca como binarios externos, no como dependencia de npm).
+- `ffmpeg` y `ffprobe` instalados y disponibles en el `PATH`.
+- Node.js 22.23.1 y dependencias instaladas con `npm ci`.
+
+Los binarios multimedia son herramientas del sistema y no dependencias de npm.
 
 ## Estructura de carpetas
 
-Todo vive bajo `public/media/{products|portfolio}/{slug}/...`. Hay tres tipos
-de carpeta según qué la consume:
+Todo vive bajo `public/media/products/` o `public/media/portfolio/`.
 
-| Carpeta                              | Quién la lee                                                        | Contenido esperado                          |
-| ------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------- |
-| `{slug}/hero/`                       | `src/config/products.ts` (campos `video`/`poster`, cableado a mano) | Un video + poster para el hero del producto |
-| `{slug}/{clientStorySlug}/showcase/` | `findMedia()` en `DetailLanding.astro` (automático)                 | Video o imagen de la tarjeta "showcase"     |
-| `{slug}/{clientStorySlug}/image/`    | `findMedia()` en `DetailLanding.astro` (automático)                 | Video o imagen de la tarjeta "image"        |
+| Carpeta                                      | Consumidor                                         | Contenido esperado                                  |
+| -------------------------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| `products/<producto>/hero/`                  | `src/config/products.ts`                           | Video y poster del hero del producto                |
+| `portfolio/<industria>/collage/`             | `CustomerHighlights.astro` y `DetailLanding.astro` | Video o imagen de la industria en el home y su hero |
+| `<producto-o-industria>/<cliente>/showcase/` | `findMedia()` en `DetailLanding.astro`             | Pieza principal de la historia del cliente          |
+| `<producto-o-industria>/<cliente>/image/`    | `findMedia()` en `DetailLanding.astro`             | Segunda pieza visual de la historia                 |
 
-`{clientStorySlug}` es el `slug` que pusiste en `clientStories` dentro de
-`src/config/products.ts` (ej. `kia`, `oakland`). Portfolio usa el mismo
-patrón bajo `public/media/portfolio/{slug}/showcase/`.
+El slug de cada cliente debe coincidir con `clientStories` en:
 
-Dentro de cada una de esas carpetas debe existir una subcarpeta `raw/` con el
-archivo original tal como sale de cámara/celular — ahí es donde arrastras el
-archivo nuevo. El resto (`.gitkeep`, el `.mp4`/`.jpg` final) lo genera el
-script, no se sube a mano.
+- `src/config/products.ts` para productos.
+- `src/config/portfolioLandings.ts` para industrias.
 
-```
-public/media/products/3d-cgi/kia/showcase/
+`collage/` no crea una historia adicional. Su recurso alimenta la tarjeta de la industria en el home y el hero de su landing. Como la tarjeta del home usa una proporción vertical, conviene que los collages se produzcan en vertical para evitar un encuadre demasiado cerrado.
+
+Cada slot puede incluir una subcarpeta `raw/` para los originales:
+
+```text
+public/media/portfolio/educacion-universidades/uvg/showcase/
 ├── raw/
-│   └── kia-original.mov      ← vos ponés esto
-├── Kia.mp4                    ← generado
-└── Kia.jpg                    ← generado (poster, primer frame)
+│   └── UVG-original.mov
+├── UVG.mp4
+└── UVG.jpg
 ```
 
-## Paso a paso para agregar un video o imagen nuevo
+Los archivos de `raw/` están ignorados por Git y todas esas carpetas se excluyen del rsync de producción. Solo los archivos finales deben versionarse y publicarse.
 
-1. Crea (si no existe) la carpeta `raw/` dentro de la carpeta que corresponda
-   (`hero/`, `{clientSlug}/showcase/` o `{clientSlug}/image/`).
-2. Copia ahí el archivo tal cual, sin editar. Formatos aceptados:
-   - Video: `.mov`, `.mp4`, `.m4v`, `.webm`, `.mkv`, `.avi`
-   - Imagen: `.jpg`, `.jpeg`, `.png`, `.webp`, `.tif`, `.tiff`, `.heic`
-3. Corre desde la raíz del proyecto:
-   ```
+## Formatos
+
+### Entradas aceptadas por el optimizador
+
+- Video: `.mov`, `.mp4`, `.m4v`, `.webm`, `.mkv`, `.avi`
+- Imagen: `.jpg`, `.jpeg`, `.png`, `.webp`, `.tif`, `.tiff`, `.heic`
+
+### Salidas aceptadas por el frontend
+
+- Video: `.mp4`, `.webm`
+- Imagen: `.jpg`, `.jpeg`, `.png`, `.webp`
+
+Un `.mov` puede procesarse, pero no debe quedar como archivo final: `src/lib/media.ts` no lo resuelve y los navegadores no ofrecen compatibilidad uniforme.
+
+## Procesar archivos
+
+1. Crea `raw/` dentro del slot correspondiente.
+2. Copia ahí el original.
+3. Ejecuta:
+
+   ```sh
    npm run optimize:media
    ```
-4. El script recorre **todas** las carpetas `raw/` que encuentre bajo
-   `public/media/`, procesa lo pendiente y deja el resultado un nivel arriba
-   de `raw/` (junto a ella, no dentro).
-5. Si es para un cliente nuevo, agrega la entrada en `clientStories` dentro
-   de `src/config/products.ts` con el mismo `slug` que usaste en la carpeta
-   — eso es lo único que necesita tocarse en código; el video/imagen se
-   detecta solo por convención de carpeta.
-6. Corre `npx astro check` (gate estándar del proyecto) y revisa la página
-   en `npm run dev`.
 
-## Qué hace exactamente `optimize:media`
+4. Revisa el MP4/JPG generado un nivel arriba de `raw/`.
+5. Elimina archivos finales anteriores que ya no deban resolverse.
+6. Si es un cliente nuevo, agrega el mismo slug a `clientStories` en la configuración de producto o industria.
+7. Ejecuta `npm run typecheck`, `npm run build` y una revisión visual.
 
-- **Video** → recorta al centro a una relación de aspecto fija según la
-  orientación detectada con `ffprobe` (alto ≥ ancho → **1080×1920**
-  vertical; si no, **1920×1080** horizontal), reescala con
-  `force_original_aspect_ratio=increase` + `crop`, codifica en H.264
-  (`crf 23`, `preset slow`, `yuv420p`) con audio AAC 128k y `+faststart`
-  para que arranque a reproducir sin esperar la descarga completa. Genera
-  además un poster `.jpg` tomando el primer frame del video ya procesado.
-- **Imagen** → reescala (si mide más de 1920px de ancho) y convierte a
-  `.jpg` con `ffmpeg -q:v 3`.
-- Es **incremental**: solo procesa lo que encuentra en carpetas `raw/`; si
-  ya corriste el script antes y no agregaste nada nuevo, no hace nada.
-- El resultado se pisa siempre (`-y` en ffmpeg): si necesitas reprocesar un
-  archivo, simplemente vuelve a correr `npm run optimize:media`.
+El script recorre todas las carpetas `raw/` bajo `public/media/` y sobrescribe resultados con el mismo nombre base.
 
-## Por qué el recorte fijo importa (orientación automática en el frontend)
+## Transformaciones
 
-El frontend (`DetailVideoShell.astro` + el script de `DetailLanding.astro`)
-lee `video.videoWidth`/`video.videoHeight` en cuanto el video carga metadata
-y decide solo:
+### Video
 
-- pone `data-video-orientation="portrait"` o `"landscape"` en el frame,
-- setea `--detail-video-aspect: {width} / {height}` como custom property CSS,
+- Conserva la proporción y orientación del original.
+- No recorta ni aumenta la resolución.
+- Limita el lado más largo a 1920 px y garantiza dimensiones pares.
+- Codifica H.264 High, `yuv420p`, CRF 23 y preset `slow`.
+- Codifica audio AAC a 128 kbps cuando existe.
+- Añade `faststart`.
+- Genera un poster JPG desde el primer frame del MP4 final.
 
-y el CSS (`aspect-ratio: var(--detail-video-aspect, 16/9)` + los distintos
-tamaños por breakpoint) se ajusta solo. **No hay que configurar nada a mano
-para portrait vs landscape** — con que el video ya venga recortado a 9:16 o
-16:9 por el script alcanza, el resto es automático.
+### Imagen
 
-## Diferencia clave: hero vs showcase/image
+- Conserva la proporción.
+- No recorta ni aumenta la resolución.
+- Limita el lado más largo a 1920 px.
+- Genera JPG con `q:v 3`.
 
-- **Hero** (`{slug}/hero/`): la ruta al `.mp4`/`.jpg` se escribe a mano en
-  `src/config/products.ts` (`video:` / `poster:`). Si el archivo no existe
-  en esa ruta exacta, `Products.astro` detecta `hasVideo: false` (con
-  `fs.existsSync`) y no intenta reproducir nada roto.
-- **Showcase / image**: no se declara ninguna ruta en config — `findMedia()`
-  busca sola cualquier archivo de imagen o video dentro de la carpeta y
-  arma la URL. Si dejas la carpeta vacía (solo con `.gitkeep`), la tarjeta
-  cae al fallback `data-detail-device-fill` (bloque de color con el nombre
-  del cliente), no rompe la página.
+## Resolución automática en el frontend
 
-## Dónde termina cada video una vez optimizado
+`findMedia()` ordena alfabéticamente los archivos de un slot y selecciona el primer video compatible y la primera imagen compatible. Si ambos existen, los componentes reproducen el video y usan la imagen como poster. Si no encuentra formatos finales válidos, la tarjeta muestra el fallback con el nombre del cliente.
 
-Cualquier `video` que llegue a `DetailCardShowcase.astro` o
-`DetailCardImage.astro` se renderiza con el mismo componente
-`DetailVideoShell.astro` que usa el hero: controles custom completos (play,
-progreso, tiempo, mute, expandir a modal), no el `<video controls>` nativo
-del navegador.
+Las rutas de `hero/` para productos se declaran manualmente en `src/config/products.ts`. Los slots `collage/`, `showcase/` e `image/` se resuelven por convención de carpetas.
+
+`DetailVideoShell.astro` y el script de `DetailLanding.astro` leen `videoWidth` y `videoHeight`, publican la orientación y ajustan el `aspect-ratio` del contenedor. Por eso el pipeline debe conservar la proporción real y el frontend no necesita configuración manual para portrait o landscape.
+
+## Revisión visual
+
+Verifica cada recurso en:
+
+- Desktop.
+- Tablet/iPad portrait y landscape.
+- Mobile portrait y landscape.
+- Tema oscuro y claro.
+- Carga inicial con poster.
+- Reproducción, pausa, progreso, mute y modal.
+- Ausencia de overflow o deformación.
+
+## Diagnóstico rápido
+
+- Fallback en vez de video: confirma que el archivo final sea `.mp4` o `.webm` y esté fuera de `raw/`.
+- Poster incorrecto: elimina imágenes obsoletas del mismo slot o renómbralas de forma inequívoca.
+- Tarjeta ausente: comprueba el slug en `clientStories`.
+- Video pesado: vuelve a colocar el original en `raw/` y ejecuta `npm run optimize:media`.
+- Error de binario: verifica `ffmpeg -version` y `ffprobe -version` en la terminal.

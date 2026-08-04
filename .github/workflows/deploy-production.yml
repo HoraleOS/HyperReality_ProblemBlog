@@ -161,7 +161,7 @@ jobs:
             --human-readable \
             --stats \
             --chmod=D755,F644 \
-            --exclude=/videos/raw/ \
+            --exclude='raw/' \
             --rsh "sshpass -e ssh -p $SSH_PORT $SSH_OPTS" \
             dist/ \
             "$SSH_USER@$SSH_HOST:$REMOTE_ROOT/$RELEASE_NAME/"

@@ -6,31 +6,8 @@ const mediaDir = path.resolve(process.cwd(), 'public', 'media');
 
 const VIDEO_EXTS = new Set(['.mov', '.mp4', '.m4v', '.webm', '.mkv', '.avi']);
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff', '.heic']);
-const SCALE_FILTER = "scale='if(gt(iw,1920),1920,iw)':-2:flags=lanczos";
-
-// Los videos crudos llegan con relaciones de aspecto arbitrarias (según el celular/cámara
-// que los grabó); se recortan al centro a 9:16 o 16:9 para que todas las tarjetas midan igual.
-function getVideoDimensions(input) {
-  const output = execFileSync('ffprobe', [
-    '-v',
-    'error',
-    '-select_streams',
-    'v:0',
-    '-show_entries',
-    'stream=width,height',
-    '-of',
-    'csv=p=0',
-    input,
-  ]).toString();
-  const [width, height] = output.trim().split(',').map(Number);
-  return { width, height };
-}
-
-function getVideoScaleFilter(input) {
-  const { width, height } = getVideoDimensions(input);
-  const [targetW, targetH] = height >= width ? [1080, 1920] : [1920, 1080];
-  return `scale=${targetW}:${targetH}:force_original_aspect_ratio=increase,crop=${targetW}:${targetH}`;
-}
+const SCALE_FILTER =
+  "scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos";
 
 function findRawDirs(dir) {
   const result = [];
@@ -92,7 +69,7 @@ for (const { rawDir, file } of pending) {
         '-i',
         input,
         '-vf',
-        getVideoScaleFilter(input),
+        SCALE_FILTER,
         '-c:v',
         'libx264',
         '-profile:v',

@@ -1,63 +1,79 @@
-# Media — Tarjetas de clientes (landings de productos e industrias)
+# Media de productos y portafolio
 
-Cada landing de producto (y, a futuro, de industria) tiene una carpeta por sección con una subcarpeta por cliente. Dentro de cada cliente hay dos slots: `showcase/` (tarjeta central) e `image/` (tercera tarjeta).
+Esta carpeta contiene los recursos finales que Astro copia al build y que las landings muestran en sus heroes, collages y tarjetas de clientes.
 
-```
+## Estructura
+
+```text
 public/media/
-  products/
-    3d-cgi/
-      kia/
-        showcase/   ← imagen o video de la tarjeta central para Kia
-        image/      ← imagen de la tercera tarjeta para Kia
-      oakland/
-      bayer/
-      chikys/
-    augmented-reality/
-      adrenaline/
-      pollo-campero/
-      mcdonalds/
-      toyota/
-    virtual-reality/
-      colgate/
-      solventum/
-      suzuki/
-    artificial-intelligence/
-      pepsi/
-      botran/
-      remington/
-      pollo-campero/
-      union-europea/
-  portfolio/
-    <slug-de-industria>/
-      showcase/
-      image/
+├── products/
+│   └── <producto>/
+│       ├── hero/
+│       └── <cliente>/
+│           ├── showcase/
+│           └── image/
+└── portfolio/
+    └── <industria>/
+        ├── collage/
+        └── <cliente>/
+            ├── showcase/
+            └── image/
 ```
 
-## Cómo funciona
+- `hero/`: video y poster principal de una landing de producto.
+- `collage/`: recurso de una industria usado en el home y en el hero de su landing.
+- `showcase/`: contenido principal de la historia de un cliente.
+- `image/`: segunda pieza visual de la misma historia.
+- `raw/`: originales locales pendientes de procesar; Git y el despliegue los excluyen.
 
-La landing detecta en tiempo de build qué archivo existe dentro de cada `showcase/` e `image/` (el nombre del archivo no importa, solo la extensión):
+El nombre de la carpeta del cliente debe coincidir con su `slug` en `src/config/products.ts` o `src/config/portfolioLandings.ts`.
 
-- Si hay un `.mp4` o `.webm`, se renderiza como video (autoplay silencioso en loop).
-- Si no hay video pero hay `.jpg`, `.jpeg`, `.png` o `.webp`, se usa como imagen.
-- Si la carpeta está vacía, se muestra el placeholder con degradado (estado actual).
+## Formatos finales compatibles
 
-No hay que tocar código ni el archivo de configuración: basta con dejar el archivo optimizado dentro de la carpeta correcta.
+`src/lib/media.ts` detecta los archivos por extensión:
 
-## Comprimir automáticamente (crudos → web)
+- Video: `.mp4`, `.webm`
+- Imagen: `.jpg`, `.jpeg`, `.png`, `.webp`
 
-1. Coloca el archivo crudo (sin comprimir) dentro de la subcarpeta `raw/` del slot correspondiente, por ejemplo `products/3d-cgi/kia/showcase/raw/mi-video.mov`.
-2. Corre desde la raíz del proyecto:
+El nombre del archivo no determina la tarjeta. Si hay video e imagen en un mismo slot, el video se reproduce y la imagen funciona como poster. Si la carpeta no contiene un formato compatible, se muestra el fallback visual.
 
-```
-npm run optimize:media
-```
+`.mov`, `.m4v`, `.mkv`, `.avi`, `.tif`, `.tiff` y `.heic` son formatos de entrada, no formatos finales para el navegador.
 
-El script recorre **todas** las carpetas `raw/` dentro de `public/media/`, comprime cada archivo con ffmpeg (máx. 1920px en el lado más largo, sin recorte forzado — el `object-fit: cover` de la tarjeta se encarga del encuadre final) y deja el resultado optimizado un nivel arriba (`showcase/` o `image/`), listo para que la tarjeta lo use. Los videos generan además su poster (`.jpg`) automáticamente.
+## Agregar o reemplazar contenido
 
-Requiere tener `ffmpeg` instalado y disponible en el PATH.
+1. Coloca el original dentro de `raw/` en el slot correspondiente.
+2. Ejecuta desde la raíz:
 
-## Formato recomendado
+   ```sh
+   npm run optimize:media
+   ```
 
-- Video: **MP4 (H.264 / yuv420p)**, con audio AAC cuando el archivo original lo incluye.
-- Imagen: JPG o WebP.
-- El script ya limita el tamaño máximo a 1920px conservando el aspecto original; no hace falta preprocesar antes de subirlo a `raw/`.
+3. Comprueba que el resultado aparezca un nivel arriba de `raw/`.
+4. Elimina versiones finales obsoletas para que el resolutor no elija otro archivo por orden alfabético.
+5. Ejecuta `npm run typecheck` y `npm run build`.
+6. Revisa la landing en desktop, tablet/iPad y mobile, incluyendo ambas orientaciones cuando corresponda.
+
+## Resultado del optimizador
+
+### Video
+
+- Contenedor MP4
+- Codec H.264, perfil High y `yuv420p`
+- CRF 23 y preset `slow`
+- Audio AAC a 128 kbps cuando el original tiene audio
+- `faststart` para reproducción progresiva
+- Proporción original sin recorte ni ampliación
+- Lado más largo limitado a 1920 px
+- Poster JPG generado desde el primer frame
+
+### Imagen
+
+- Conversión a JPG con calidad `q:v 3`
+- Proporción original sin recorte ni ampliación
+- Lado más largo limitado a 1920 px
+
+## Requisitos
+
+`ffmpeg` y `ffprobe` deben estar instalados y disponibles en el `PATH`. No son dependencias de npm.
+
+Consulta [../../docs/media-pipeline.md](../../docs/media-pipeline.md) para la referencia técnica del resolutor, las rutas y el comportamiento responsive.
