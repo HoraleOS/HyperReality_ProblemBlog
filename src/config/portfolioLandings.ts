@@ -55,6 +55,36 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Desarrollamos un video FOOH para Cayalá que transformó una idea creativa en una campaña capaz de captar millones de miradas y generar conversación en redes sociales.',
         },
+        {
+          client: 'Shell',
+          slug: 'shell',
+          quote:
+            'Produjimos un video FOOH para Shell que integra una pieza gigante de Café Verso en una estación real, logrando el impacto de una valla imposible sin salir de la pantalla.',
+        },
+        {
+          client: 'Chokis',
+          slug: 'chokis',
+          quote:
+            'Creamos una experiencia en Realidad Aumentada para Chokis que convierte el empaque en un punto de contacto interactivo y extiende la campaña más allá del anaquel.',
+        },
+        {
+          client: 'CMI',
+          slug: 'cmi',
+          quote:
+            'Desarrollamos un minijuego para CMI que convierte la activación de marca en una experiencia jugable, con objetivos y recompensas que sostienen la atención durante toda la campaña.',
+        },
+        {
+          client: 'Little Caesars',
+          slug: 'little-caesars',
+          quote:
+            'Construimos una mecánica promocional web para Little Caesars que combina juego, acumulación de puntos y premios para mantener al público participando una y otra vez.',
+        },
+        {
+          client: 'Pedialyte',
+          slug: 'pedialyte',
+          quote:
+            'Creamos una pieza en Realidad Aumentada para Pedialyte que explica el producto de forma visual y cercana, justo en el momento en que el consumidor lo tiene en la mano.',
+        },
       ],
     },
     en: {
@@ -82,6 +112,36 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'cayala',
           quote:
             'We developed a FOOH video for Cayalá that turned a creative idea into a campaign capable of capturing millions of views and sparking conversation on social media.',
+        },
+        {
+          client: 'Shell',
+          slug: 'shell',
+          quote:
+            'We produced a FOOH video for Shell that drops a giant Café Verso piece into a real station, delivering the impact of an impossible billboard without leaving the screen.',
+        },
+        {
+          client: 'Chokis',
+          slug: 'chokis',
+          quote:
+            'We created an Augmented Reality experience for Chokis that turns packaging into an interactive touchpoint and extends the campaign beyond the shelf.',
+        },
+        {
+          client: 'CMI',
+          slug: 'cmi',
+          quote:
+            'We developed a mini-game for CMI that turns brand activation into a playable experience, with goals and rewards that hold attention throughout the campaign.',
+        },
+        {
+          client: 'Little Caesars',
+          slug: 'little-caesars',
+          quote:
+            'We built a promotional web mechanic for Little Caesars that combines gameplay, point collection, and prizes to keep the audience coming back to participate.',
+        },
+        {
+          client: 'Pedialyte',
+          slug: 'pedialyte',
+          quote:
+            'We created an Augmented Reality piece for Pedialyte that explains the product visually and directly, right when the consumer is holding it.',
         },
       ],
     },
@@ -241,6 +301,30 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'Este proyecto demuestra cómo la Realidad Aumentada puede acercar a los clientes a un vehículo antes de conducirlo, mejorando la experiencia y el proceso de decisión. Una experiencia de Realidad Virtual creada para Transequipos que convierte la demostración de equipos en una experiencia inmersiva, interactiva y memorable. Este proyecto demuestra cómo la Realidad Virtual puede elevar la experiencia del cliente, convirtiendo una demostración en un recorrido inmersivo que fortalece la percepción de la marca.',
         },
+        {
+          client: 'Toyota',
+          slug: 'toyota',
+          quote:
+            'Desarrollamos una experiencia en Realidad Aumentada para Toyota que permite explorar el vehículo a escala real desde el teléfono, antes de pisar la sala de exhibición.',
+        },
+        {
+          client: 'Land Rover',
+          slug: 'land-rover',
+          quote:
+            'Llevamos una experiencia de Realidad Virtual a las activaciones de Land Rover, donde el público se sienta dentro del vehículo y recorre el terreno sin salir del evento.',
+        },
+        {
+          client: 'Isuzu',
+          slug: 'isuzu',
+          quote:
+            'Creamos un visualizador en AR y 3D para Isuzu que permite girar el vehículo, cambiar de color y consultar sus características desde cualquier lugar, con el contacto comercial a un toque.',
+        },
+        {
+          client: 'Naufar',
+          slug: 'naufar',
+          quote:
+            'Construimos un simulador de manejo en Realidad Virtual para Naufar que traslada al usuario a la cabina y convierte la demostración en una experiencia práctica y memorable.',
+        },
       ],
     },
     en: {
@@ -268,6 +352,30 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'transequipos',
           quote:
             'This project shows how Augmented Reality can bring customers closer to a vehicle before driving it, improving the experience and the decision-making process. A Virtual Reality experience created for Transequipos that turns equipment demonstrations into an immersive, interactive, and memorable experience. This project shows how Virtual Reality can elevate the customer experience, turning a demonstration into an immersive journey that strengthens brand perception.',
+        },
+        {
+          client: 'Toyota',
+          slug: 'toyota',
+          quote:
+            'We developed an Augmented Reality experience for Toyota that lets people explore the vehicle at real scale from their phone, before setting foot in the showroom.',
+        },
+        {
+          client: 'Land Rover',
+          slug: 'land-rover',
+          quote:
+            'We brought a Virtual Reality experience to Land Rover activations, where visitors sit inside the vehicle and drive the terrain without leaving the event.',
+        },
+        {
+          client: 'Isuzu',
+          slug: 'isuzu',
+          quote:
+            'We created an AR and 3D viewer for Isuzu that lets users rotate the vehicle, switch colors, and check its features from anywhere, with the sales team one tap away.',
+        },
+        {
+          client: 'Naufar',
+          slug: 'naufar',
+          quote:
+            'We built a Virtual Reality driving simulator for Naufar that puts the user in the cab and turns the demo into a hands-on, memorable experience.',
         },
       ],
     },
