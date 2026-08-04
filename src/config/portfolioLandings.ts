@@ -695,6 +695,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           quote:
             'La versión con IA de Hyper Build suma un asistente que responde dudas técnicas durante el recorrido y acompaña la toma de decisiones del proyecto.',
         },
+        {
+          client: 'Naufar',
+          slug: 'naufar',
+          quote:
+            'Con un simulador en Realidad Virtual, Naufar capacita a sus operadores en un entorno controlado, permitiendo practicar maniobras sin detener la operación real ni exponer el equipo.',
+        },
       ],
     },
     en: {
@@ -728,6 +734,12 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
           slug: 'hyperbuild-ai',
           quote:
             'The AI-powered version of Hyper Build adds an assistant that answers technical questions during the walkthrough and supports project decision-making.',
+        },
+        {
+          client: 'Naufar',
+          slug: 'naufar',
+          quote:
+            'With a Virtual Reality simulator, Naufar trains its operators in a controlled environment, letting them practice maneuvers without halting real operations or putting equipment at risk.',
         },
       ],
     },
