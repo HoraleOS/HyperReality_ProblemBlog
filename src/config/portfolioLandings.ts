@@ -508,10 +508,10 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
       ],
       clientStories: [
         {
-          client: "Kern's",
-          slug: 'kerns',
+          client: 'Kerns x Distefano',
+          slug: 'kerns-x-distefano',
           quote:
-            "Desarrollamos un filtro AR para Kern's que invita a los usuarios a interactuar con la marca de una forma innovadora, generando mayor engagement y recordación.",
+            'Desarrollamos un filtro AR para Kerns x Distefano que invita a los usuarios a interactuar con la marca de una forma innovadora, generando mayor engagement y recordación.',
         },
         {
           client: 'Tommy Hilfiger',
@@ -548,10 +548,10 @@ const portfolioContent: Record<HighlightSlug, Record<Locale, LocalizedPortfolioL
       ],
       clientStories: [
         {
-          client: "Kern's",
-          slug: 'kerns',
+          client: 'Kerns x Distefano',
+          slug: 'kerns-x-distefano',
           quote:
-            "We developed an AR filter for Kern's that invites users to interact with the brand in an innovative way, driving greater engagement and recall.",
+            'We developed an AR filter for Kerns x Distefano that invites users to interact with the brand in an innovative way, driving greater engagement and recall.',
         },
         {
           client: 'Tommy Hilfiger',
