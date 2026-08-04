@@ -1,6 +1,4 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Locale } from '../../i18n/types';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 import ClientStorySet from './detail-cards/ClientStorySet.astro';
@@ -9,6 +7,7 @@ import DetailVideoModal from './detail/DetailVideoModal.astro';
 import DetailSiblingNav from './detail/DetailSiblingNav.astro';
 import { products } from '../../config/products';
 import { portfolioLandings } from '../../config/portfolioLandings';
+import { findMedia } from '../../lib/media';
 
 type DetailSection = {
   kicker: string;
@@ -54,28 +53,10 @@ const {
   video,
 } = Astro.props;
 
-const publicDir = path.resolve(process.cwd(), 'public');
-const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
-const VIDEO_EXTS = new Set(['.mp4', '.webm']);
-
-function findMedia(relDir: string) {
-  const absDir = path.join(publicDir, relDir);
-  if (!fs.existsSync(absDir)) return { image: undefined, video: undefined };
-
-  const files = fs.readdirSync(absDir);
-  const videoFile = files.find((f) => VIDEO_EXTS.has(path.extname(f).toLowerCase()));
-  const imageFile = files.find((f) => IMAGE_EXTS.has(path.extname(f).toLowerCase()));
-
-  return {
-    video: videoFile ? `/${relDir}/${videoFile}` : undefined,
-    image: imageFile ? `/${relDir}/${imageFile}` : undefined,
-  };
-}
-
 const kindFolder = kind === 'product' ? 'products' : 'portfolio';
 
 const heroMedia =
-  kind === 'portfolio' ? findMedia(`media/${kindFolder}/${slug}/showcase`) : undefined;
+  kind === 'portfolio' ? findMedia(`media/${kindFolder}/${slug}/collage`) : undefined;
 const resolvedVideo = heroMedia?.video ?? video;
 const resolvedPoster = heroMedia?.image ?? poster;
 

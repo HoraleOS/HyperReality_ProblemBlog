@@ -1,22 +1,23 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { highlights } from '../../config/highlights';
+import { findMedia } from '../../lib/media';
 import Button from '../ui/Button.astro';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-const publicDir = path.resolve(process.cwd(), 'public');
-const fileExists = (p: string) => fs.existsSync(path.join(publicDir, p));
+const items = highlights.map((h) => {
+  const collage = findMedia(`media/portfolio/${h.slug}/collage`);
 
-const items = highlights.map((h) => ({
-  ...h,
-  hasVideo: fileExists(h.video),
-  resolvedPoster: fileExists(h.poster) ? h.poster : undefined,
-  href: locale === 'en' ? `/en/portfolio/${h.slug}` : `/portfolio/${h.slug}`,
-}));
+  return {
+    ...h,
+    video: collage.video ?? h.video,
+    hasVideo: Boolean(collage.video),
+    resolvedPoster: collage.image,
+    href: locale === 'en' ? `/en/portfolio/${h.slug}` : `/portfolio/${h.slug}`,
+  };
+});
 ---
 
 <section

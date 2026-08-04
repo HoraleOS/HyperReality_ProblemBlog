@@ -8,8 +8,8 @@ export interface Highlight {
   accent: string;
 }
 
-const video = (slug: string) => `/videos/${slug}.mp4`;
-const poster = (slug: string) => `/videos/${slug}.jpg`;
+const video = (slug: string) => `/media/portfolio/${slug}/collage/${slug}.mp4`;
+const poster = (slug: string) => `/media/portfolio/${slug}/collage/${slug}.jpg`;
 
 export const highlights: Highlight[] = [
   {
