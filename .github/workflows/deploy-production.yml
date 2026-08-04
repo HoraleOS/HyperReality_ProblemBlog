@@ -22,7 +22,7 @@ jobs:
     env:
       REMOTE_ROOT: html/wp-content
       RELEASE_NAME: react-home-release-${{ github.sha }}
-      SSH_OPTS: -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
+      SSH_OPTS: -vvv -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
     steps:
       - name: Verify the deploy runs from main
         run: |
