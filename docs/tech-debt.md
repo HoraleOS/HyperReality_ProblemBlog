@@ -2,13 +2,15 @@
 
 ## Estado actual
 
-Hay una deuda abierta de cobertura al 2026-08-05: TD-010, la medición de píxeles de la estatua no se ejecuta en runners sin GPU.
+Hay una deuda abierta de cobertura al 2026-08-05: TD-010, las comprobaciones de la escena 3D que dependen de GPU no se ejecutan en runners sin GPU.
 
 ## Estado del despliegue
 
 La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. El primer intento del 2026-08-04 llegó hasta el servidor y la autenticación terminó con `Permission denied (password,publickey)` y código `255`. El segundo intento del 2026-08-04, tras endurecer la validación de entradas, se detuvo antes del build con `SSH_HOST must contain only the hostname, without protocol, user, port or path`: el secreto `SSH_HOST` del environment `production` guarda un valor con protocolo, usuario, puerto, ruta o espacios.
 
-El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El estado operativo seguirá abierto hasta corregir `SSH_HOST` en el environment `production`, confirmar que `SSH_USER`, `SSH_PASSWORD`, `SSH_PORT` y `SSH_KNOWN_HOSTS` correspondan al login vigente de GoDaddy y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente y ningún cambio en el repositorio sustituye la corrección de esos valores.
+El tercer intento, del 2026-08-05 sobre el commit `986ace3`, superó la validación de entradas y el build, y se detuvo en el paso `Configure SSH known hosts` con `SSH_KNOWN_HOSTS has no entry for the configured host and port`. El workflow busca la entrada como `$SSH_HOST` cuando `SSH_PORT` es 22 y como `[$SSH_HOST]:$SSH_PORT` en cualquier otro caso, así que el secreto guarda un `known_hosts` generado para un puerto distinto al almacenado en `SSH_PORT`, o sin el formato que produce `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`.
+
+El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El secreto `SSH_PRIVATE_KEY` del environment `production` no tiene consumidor, porque `SSH_OPTS` fuerza `PubkeyAuthentication=no`. El estado operativo seguirá abierto hasta regenerar `SSH_KNOWN_HOSTS` con el puerto vigente, confirmar que `SSH_USER`, `SSH_PASSWORD` y `SSH_PORT` correspondan al login vigente de GoDaddy y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente y ningún cambio en el repositorio sustituye la corrección de esos valores.
 
 ## Controles vigentes
 
@@ -50,10 +52,12 @@ Las nuevas entradas solo deben añadirse con evidencia reproducible, impacto act
 
 `ubuntu-latest` no tiene GPU, así que Chromium resuelve WebGL 2 con el rasterizador por software SwiftShader. Con esa ruta la escena se compone casi negra: medido el 2026-08-05 con `--use-gl=angle --use-angle=swiftshader`, la proporción de píxeles visibles del canvas se estabiliza en `0.00203`, diez veces por debajo del umbral `0.02`, mientras que la misma página sobre GPU dedicada da `0.11551`. Cada captura del canvas cuesta entre 2,8 y 5,0 segundos, de modo que la comprobación además es cara.
 
-Por eso `tests/e2e/smoke.spec.ts` solo mide píxeles cuando `WEBGL_debug_renderer_info` reporta una GPU real, y anota `sombreado-no-verificado` en el resto. Las comprobaciones deterministas (integridad SHA-256 del GLB, `content-type`, `statueStatus`, canvas visible, redimensionado del drawing buffer y recuperación tras `WEBGL_lose_context`) siguen corriendo en todos los entornos.
+El mismo commit `986ace3` dejó CI en verde en `hector-phase-2` y en rojo en `alan` y `main` el 2026-08-05, con fallos distintos en cada corrida: primero la opacidad del host tras recuperar el contexto, después el ancho del canvas tras redimensionar el viewport, que quedó en `2160` sin crecer durante los 20 segundos de espera. Localmente esas mismas operaciones tardan 737 ms el redimensionado y 1,2 segundos la recuperación, incluso por la ruta ANGLE con SwiftShader. No es un defecto de la escena: es el hilo principal saturado rasterizando por software mientras se le pide relayout y recarga del GLB.
 
-Consecuencia: una regresión que dejara la estatua en negro sin romper la carga del modelo no la detiene CI hoy; sí la detiene una corrida local headed.
+Por eso `tests/e2e/smoke.spec.ts` ejecuta la medición de píxeles, el redimensionado del canvas y la recuperación tras `WEBGL_lose_context` solo cuando `WEBGL_debug_renderer_info` reporta una GPU real, y anota `escena-3d-no-verificada` en el resto. Siguen corriendo en todos los entornos la integridad SHA-256 del GLB, el `content-type`, `statueStatus`, el canvas visible y un drawing buffer de tamaño mayor que cero, que prueba que el contexto WebGL existe de verdad.
 
-Criterio de cierre: ejecutar la suite en un runner con GPU o adoptar un servicio de regresión visual, y volver a exigir el umbral `0.02` en todos los entornos.
+Consecuencia: hoy CI no detiene una regresión que deje la estatua en negro, que rompa el seguimiento del canvas al redimensionar o que impida recuperarse de una pérdida de contexto, siempre que el modelo siga cargando. Sí las detiene una corrida local headed.
+
+Criterio de cierre: ejecutar la suite en un runner con GPU o adoptar un servicio de regresión visual, y volver a exigir el umbral `0.02`, el redimensionado y la recuperación de contexto en todos los entornos.
 
 Pendiente relacionado: revisar si el sombreado casi negro bajo SwiftShader afecta también a usuarios reales con GPU bloqueada o en máquinas virtuales.

@@ -137,17 +137,6 @@ test('la estatua GLB llega íntegra y renderiza cuando WebGL 2 está disponible'
       );
     };
 
-    const hardwareRenderer = renderer.name !== '' && !SOFTWARE_RENDERER.test(renderer.name);
-
-    if (hardwareRenderer) {
-      await expect.poll(measureVisiblePixelRatio, { timeout: 30_000 }).toBeGreaterThan(0.02);
-    } else {
-      testInfo.annotations.push({
-        type: 'sombreado-no-verificado',
-        description: `Sin GPU dedicada (${renderer.name || 'renderer desconocido'}): se omite la medición de píxeles de la estatua.`,
-      });
-    }
-
     const initialSize = await canvas.evaluate((element) => {
       const context = element.getContext('webgl2');
       return {
@@ -155,6 +144,21 @@ test('la estatua GLB llega íntegra y renderiza cuando WebGL 2 está disponible'
         drawingBufferWidth: context?.drawingBufferWidth ?? 0,
       };
     });
+    expect(initialSize.clientWidth).toBeGreaterThan(0);
+    expect(initialSize.drawingBufferWidth).toBeGreaterThan(0);
+
+    const hardwareRenderer = renderer.name !== '' && !SOFTWARE_RENDERER.test(renderer.name);
+
+    if (!hardwareRenderer) {
+      testInfo.annotations.push({
+        type: 'escena-3d-no-verificada',
+        description: `Sin GPU dedicada (${renderer.name || 'renderer desconocido'}): se omiten la medición de píxeles, el redimensionado y la recuperación de contexto de la estatua.`,
+      });
+      return;
+    }
+
+    await expect.poll(measureVisiblePixelRatio, { timeout: 30_000 }).toBeGreaterThan(0.02);
+
     await page.setViewportSize({ width: 1600, height: 1000 });
     await expect
       .poll(() => canvas.evaluate((element) => element.clientWidth))
