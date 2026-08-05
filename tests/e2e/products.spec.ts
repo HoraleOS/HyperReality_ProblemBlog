@@ -26,30 +26,38 @@ test('el carrusel táctil es infinito y no llega al final real', async ({ page }
 
   await scrollToCarousel(page);
 
-  const res = await page.evaluate(async () => {
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const vp = document.querySelector<HTMLElement>('[data-products-viewport]')!;
+  const sw = await page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('[data-products-track]')!;
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     const g = parseFloat(getComputedStyle(track).gap) || 18;
-    const sw = cards.slice(0, 4).reduce((a, c) => a + c.offsetWidth, 0) + g * 4;
+    return cards.slice(0, 4).reduce((a, c) => a + c.offsetWidth, 0) + g * 4;
+  });
+  expect(sw).toBeGreaterThan(0);
 
-    vp.scrollLeft = 2.4 * sw;
+  await page.evaluate((setWidth) => {
+    const vp = document.querySelector<HTMLElement>('[data-products-viewport]')!;
+    vp.scrollLeft = 2.4 * setWidth;
     vp.dispatchEvent(new Event('scroll'));
-    await sleep(200);
-    const afterForwardWrap = vp.scrollLeft;
+  }, sw);
 
-    const maxScroll = vp.scrollWidth - vp.clientWidth;
+  const readScrollLeft = () =>
+    page.evaluate(
+      () => document.querySelector<HTMLElement>('[data-products-viewport]')!.scrollLeft,
+    );
+
+  await expect.poll(readScrollLeft, { timeout: 10_000 }).toBeLessThan(2 * sw);
+
+  const res = await page.evaluate(() => {
+    const vp = document.querySelector<HTMLElement>('[data-products-viewport]')!;
+    const track = document.querySelector<HTMLElement>('[data-products-track]')!;
     return {
-      sw,
-      afterForwardWrap,
-      maxScroll,
+      afterForwardWrap: vp.scrollLeft,
+      maxScroll: vp.scrollWidth - vp.clientWidth,
       centered: track.querySelectorAll('.is-centered').length,
     };
   });
 
-  expect(res.sw).toBeGreaterThan(0);
-  expect(res.afterForwardWrap).toBeLessThan(2 * res.sw);
+  expect(res.afterForwardWrap).toBeLessThan(2 * sw);
   expect(res.afterForwardWrap).toBeLessThan(res.maxScroll - 1);
   expect(res.centered).toBe(1);
 });

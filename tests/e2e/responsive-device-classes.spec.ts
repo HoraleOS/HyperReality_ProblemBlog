@@ -4,7 +4,7 @@ import {
   resolveDeviceClass,
   type DeviceClass,
 } from '../../src/shared/responsive/device-classes';
-import { gotoReady } from './helpers';
+import { gotoReady, scrollWindowTo } from './helpers';
 
 const DETAIL_PATH = '/en/products/3d-cgi';
 
@@ -150,21 +150,14 @@ test('la guía de scroll desaparece tras el primer scroll en móvil y tablet', a
 
   await expect.poll(hintDisplay).toBe('block');
 
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        window.scrollTo(0, 240);
-        return window.scrollY;
-      }),
-    )
-    .toBeGreaterThan(4);
+  await scrollWindowTo(page, 240);
 
   await expect
     .poll(() => page.evaluate(() => document.documentElement.dataset.scrollHintDismissed))
     .toBe('true');
   await expect.poll(hintDisplay).toBe('none');
 
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await scrollWindowTo(page, 0);
   await expect.poll(hintDisplay).toBe('block');
 });
 

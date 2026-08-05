@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoReady } from './helpers';
+import { gotoReady, scrollWindowTo } from './helpers';
 
 function readHeader() {
   const o = (sel: string) => {
@@ -29,7 +29,7 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
   expect(expanded.label).toBe(1);
   expect(expanded.textWrap).toBe(1);
 
-  await page.evaluate(() => window.scrollTo(0, 64));
+  await scrollWindowTo(page, 64);
   await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
   await expect
     .poll(async () => (await page.evaluate(readHeader)).label, { timeout: 1_500 })
@@ -42,7 +42,7 @@ test('header colapsado: oculta wordmark, tema/idioma y "Menu"; deja logo + "+"',
   expect(collapsed.logo).toBe(1);
   expect(collapsed.icon).toBe(1);
 
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await scrollWindowTo(page, 0);
   await expect(page.locator('.staggered-menu-wrapper')).not.toHaveAttribute('data-scrolled');
   await expect
     .poll(async () => (await page.evaluate(readHeader)).label, { timeout: 1_500 })
@@ -92,7 +92,7 @@ test('header compacto conserva logo a la izquierda y Menu a la derecha antes de 
   expect(initial.labelOpacity).toBeGreaterThan(0.95);
   expect(initial.logoDisplay).toBe('flex');
 
-  await page.evaluate(() => window.scrollTo(0, 64));
+  await scrollWindowTo(page, 64);
   await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
   const scrolled = await page.evaluate(readCompactHeader);
   expect(scrolled.textOpacity).toBeLessThan(0.1);

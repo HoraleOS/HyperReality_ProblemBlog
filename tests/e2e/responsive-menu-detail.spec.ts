@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gotoReady } from './helpers';
+import { gotoReady, scrollWindowTo } from './helpers';
 
 test('el menú táctil centra los controles y distribuye las redes en dos filas simétricas', async ({
   page,
@@ -172,7 +172,7 @@ test('el indicador móvil y su etiqueta están en la esquina inferior derecha de
   expect(layout.hintRight).toBeLessThanOrEqual(layout.mouseLeft);
   expect(Math.abs(layout.hintCenterY - layout.mouseCenterY)).toBeLessThanOrEqual(2);
 
-  await page.evaluate(() => window.scrollTo(0, 24));
+  await scrollWindowTo(page, 24);
   await expect
     .poll(() =>
       page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),
@@ -201,7 +201,7 @@ test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender
   );
   test.skip(!compactViewport, 'solo aplica a movil y tablet');
 
-  await page.evaluate(() => window.scrollTo(0, 64));
+  await scrollWindowTo(page, 64);
   await expect
     .poll(() => page.locator('[data-mobile-welcome-section]').getAttribute('data-dismissed'))
     .toBe('true');
@@ -258,7 +258,7 @@ test('las landings compactas muestran la guia de scroll y el CTA permanece centr
   const ctaBeforeScroll = await page.locator('[data-detail-contact-cta]').boundingBox();
   expect(ctaBeforeScroll).not.toBeNull();
 
-  await page.evaluate(() => window.scrollTo(0, 64));
+  await scrollWindowTo(page, 64);
   await expect(page.locator('.staggered-menu-wrapper')).toHaveAttribute('data-scrolled', '');
 
   await expect
@@ -304,7 +304,7 @@ test('el indicador y la etiqueta de escritorio están en la esquina inferior der
   expect(Math.abs(initial.hintCenterY - initial.mouseCenterY)).toBeLessThanOrEqual(2);
   expect(initial.indicatorRight).toBeGreaterThan(initial.viewportWidth - 60);
 
-  await page.evaluate(() => window.scrollTo(0, 64));
+  await scrollWindowTo(page, 64);
   await expect
     .poll(() =>
       page.evaluate(() => document.documentElement.dataset.scrollHintDismissed === 'true'),

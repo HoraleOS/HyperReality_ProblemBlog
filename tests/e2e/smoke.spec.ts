@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { MODEL_URL } from '../../src/features/three/config';
 import { gotoReady, isIgnorableConsoleError } from './helpers';
 
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|lavapipe|softpipe|basic render|software/i;
+
 test.describe('smoke', () => {
   for (const path of ['/', '/en']) {
     test(`carga ${path} sin fallos y con el preloader completo`, async ({ page }) => {
@@ -85,48 +87,66 @@ test('la estatua GLB llega íntegra y renderiza cuando WebGL 2 está disponible'
   expect(deployedBytes.subarray(0, 4).toString()).toBe('glTF');
   expect(digest(deployedBytes)).toBe(digest(expectedModel));
 
-  const webGL2Available = await page.evaluate(() =>
-    Boolean(document.createElement('canvas').getContext('webgl2')),
-  );
+  const renderer = await page.evaluate(() => {
+    const context = document.createElement('canvas').getContext('webgl2');
+    if (!context) return { available: false, name: '' };
+
+    const info = context.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return { available: true, name };
+  });
   await page.waitForFunction(() => document.documentElement.dataset.statueReady === 'true');
 
   const status = await page.evaluate(() => document.documentElement.dataset.statueStatus);
-  expect(status).toBe(webGL2Available ? 'ready' : 'skipped');
-  if (webGL2Available) {
+  expect(status).toBe(renderer.available ? 'ready' : 'skipped');
+  if (renderer.available) {
     const canvas = page.locator('[data-statue-figure] canvas');
     await expect(canvas).toBeVisible();
 
-    const isolationStyle = await page.addStyleTag({
-      content:
-        'html, body { background: #000 !important; } body * { visibility: hidden !important; background: transparent !important; box-shadow: none !important; } [data-statue-canvas-host], [data-statue-canvas-host] * { visibility: visible !important; }',
-    });
-    const screenshot = await canvas.screenshot();
-    await isolationStyle.evaluate((element) => element.remove());
-    const visiblePixelRatio = await page.evaluate(
-      async (source) => {
-        const image = new Image();
-        image.src = source;
-        await image.decode();
+    const measureVisiblePixelRatio = async () => {
+      const isolationStyle = await page.addStyleTag({
+        content:
+          'html, body { background: #000 !important; } body * { visibility: hidden !important; background: transparent !important; box-shadow: none !important; } [data-statue-canvas-host], [data-statue-canvas-host] * { visibility: visible !important; }',
+      });
+      const screenshot = await canvas.screenshot();
+      await isolationStyle.evaluate((element) => element.remove());
+      return page.evaluate(
+        async (source) => {
+          const image = new Image();
+          image.src = source;
+          await image.decode();
 
-        const copy = document.createElement('canvas');
-        copy.width = image.naturalWidth;
-        copy.height = image.naturalHeight;
-        const context = copy.getContext('2d', { willReadFrequently: true });
-        if (!context) return 0;
+          const copy = document.createElement('canvas');
+          copy.width = image.naturalWidth;
+          copy.height = image.naturalHeight;
+          const context = copy.getContext('2d', { willReadFrequently: true });
+          if (!context) return 0;
 
-        context.drawImage(image, 0, 0);
-        const pixels = context.getImageData(0, 0, copy.width, copy.height).data;
-        let visiblePixels = 0;
-        for (let index = 0; index < pixels.length; index += 4) {
-          if (pixels[index] > 8 || pixels[index + 1] > 8 || pixels[index + 2] > 8) {
-            visiblePixels += 1;
+          context.drawImage(image, 0, 0);
+          const pixels = context.getImageData(0, 0, copy.width, copy.height).data;
+          let visiblePixels = 0;
+          for (let index = 0; index < pixels.length; index += 4) {
+            if (pixels[index] > 8 || pixels[index + 1] > 8 || pixels[index + 2] > 8) {
+              visiblePixels += 1;
+            }
           }
-        }
-        return visiblePixels / (copy.width * copy.height);
-      },
-      `data:image/png;base64,${screenshot.toString('base64')}`,
-    );
-    expect(visiblePixelRatio).toBeGreaterThan(0.02);
+          return visiblePixels / (copy.width * copy.height);
+        },
+        `data:image/png;base64,${screenshot.toString('base64')}`,
+      );
+    };
+
+    const hardwareRenderer = renderer.name !== '' && !SOFTWARE_RENDERER.test(renderer.name);
+
+    if (hardwareRenderer) {
+      await expect.poll(measureVisiblePixelRatio, { timeout: 30_000 }).toBeGreaterThan(0.02);
+    } else {
+      testInfo.annotations.push({
+        type: 'sombreado-no-verificado',
+        description: `Sin GPU dedicada (${renderer.name || 'renderer desconocido'}): se omite la medición de píxeles de la estatua.`,
+      });
+    }
 
     const initialSize = await canvas.evaluate((element) => {
       const context = element.getContext('webgl2');

@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-No hay deuda técnica abierta en el código fuente al 2026-07-26.
+Hay una deuda abierta de cobertura al 2026-08-05: TD-010, la medición de píxeles de la estatua no se ejecuta en runners sin GPU.
 
 ## Estado del despliegue
 
@@ -42,5 +42,18 @@ El workflow usa el método documentado para este hosting: usuario y contraseña 
 | TD-007 | Tooling de calidad y configuración ESLint        | Resuelto                                                     |
 | TD-008 | Comportamiento 1024–1279 px                      | Cerrado como decisión explícita de producto                  |
 | TD-009 | Breakpoints heredados fuera de la tabla          | Resuelto migrando fronteras y derivando `scroll-breakpoints` |
+| TD-010 | Sombreado de la estatua sin verificar en CI      | Abierto                                                      |
 
 Las nuevas entradas solo deben añadirse con evidencia reproducible, impacto actual y un criterio de cierre verificable.
+
+## TD-010 · Sombreado de la estatua sin verificar en CI
+
+`ubuntu-latest` no tiene GPU, así que Chromium resuelve WebGL 2 con el rasterizador por software SwiftShader. Con esa ruta la escena se compone casi negra: medido el 2026-08-05 con `--use-gl=angle --use-angle=swiftshader`, la proporción de píxeles visibles del canvas se estabiliza en `0.00203`, diez veces por debajo del umbral `0.02`, mientras que la misma página sobre GPU dedicada da `0.11551`. Cada captura del canvas cuesta entre 2,8 y 5,0 segundos, de modo que la comprobación además es cara.
+
+Por eso `tests/e2e/smoke.spec.ts` solo mide píxeles cuando `WEBGL_debug_renderer_info` reporta una GPU real, y anota `sombreado-no-verificado` en el resto. Las comprobaciones deterministas (integridad SHA-256 del GLB, `content-type`, `statueStatus`, canvas visible, redimensionado del drawing buffer y recuperación tras `WEBGL_lose_context`) siguen corriendo en todos los entornos.
+
+Consecuencia: una regresión que dejara la estatua en negro sin romper la carga del modelo no la detiene CI hoy; sí la detiene una corrida local headed.
+
+Criterio de cierre: ejecutar la suite en un runner con GPU o adoptar un servicio de regresión visual, y volver a exigir el umbral `0.02` en todos los entornos.
+
+Pendiente relacionado: revisar si el sombreado casi negro bajo SwiftShader afecta también a usuarios reales con GPU bloqueada o en máquinas virtuales.
