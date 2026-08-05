@@ -2,15 +2,19 @@
 
 ## Estado actual
 
-Hay una deuda abierta de cobertura al 2026-08-05: TD-010, las comprobaciones de la escena 3D que dependen de GPU no se ejecutan en runners sin GPU.
+Hay dos deudas abiertas al 2026-08-05: TD-010, las comprobaciones de la escena 3D que dependen de GPU no se ejecutan en runners sin GPU; y TD-011, el CDN cachea el HTML durante 31 días y los visitantes no ven los despliegues.
 
 ## Estado del despliegue
 
-La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. El primer intento del 2026-08-04 llegó hasta el servidor y la autenticación terminó con `Permission denied (password,publickey)` y código `255`. El segundo intento del 2026-08-04, tras endurecer la validación de entradas, se detuvo antes del build con `SSH_HOST must contain only the hostname, without protocol, user, port or path`: el secreto `SSH_HOST` del environment `production` guarda un valor con protocolo, usuario, puerto, ruta o espacios.
+La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. **El despliegue quedó operativo el 2026-08-05**: el run `Deploy production` número 10, sobre el commit `f4ae7b9`, completó los quince pasos, incluida la verificación HTTP.
 
-El tercer intento, del 2026-08-05 sobre el commit `986ace3`, superó la validación de entradas y el build, y se detuvo en el paso `Configure SSH known hosts` con `SSH_KNOWN_HOSTS has no entry for the configured host and port`. El workflow busca la entrada como `$SSH_HOST` cuando `SSH_PORT` es 22 y como `[$SSH_HOST]:$SSH_PORT` en cualquier otro caso, así que el secreto guarda un `known_hosts` generado para un puerto distinto al almacenado en `SSH_PORT`, o sin el formato que produce `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`.
+La causa raíz de los nueve intentos fallidos anteriores fue una migración de GoDaddy: el hostname SSH/SFTP cambió al patrón `<id>.<región>.ssh.myftpupload.com`, marcado como `UPDATED` en el panel de hosting y anunciado como "nuevo patrón de dominios temporales". Los secretos `SSH_HOST` y `SSH_KNOWN_HOSTS` seguían apuntando al servidor anterior, así que el paso `Configure SSH known hosts` no encontraba la entrada. El workflow busca esa entrada como `$SSH_HOST` cuando `SSH_PORT` es 22 y como `[$SSH_HOST]:$SSH_PORT` en cualquier otro caso.
 
-El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El secreto `SSH_PRIVATE_KEY` del environment `production` no tiene consumidor, porque `SSH_OPTS` fuerza `PubkeyAuthentication=no`. El estado operativo seguirá abierto hasta regenerar `SSH_KNOWN_HOSTS` con el puerto vigente, confirmar que `SSH_USER`, `SSH_PASSWORD` y `SSH_PORT` correspondan al login vigente de GoDaddy y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente y ningún cambio en el repositorio sustituye la corrección de esos valores.
+La corrección consistió en regenerar `SSH_HOST`, `SSH_PORT` y `SSH_KNOWN_HOSTS` contra el host vigente, con `ssh-keyscan -p 22 <host>` y validando el resultado con `ssh-keygen -F` antes de guardarlo. `SSH_USER` y `SSH_PASSWORD` no se tocaron y resultaron correctos: la autenticación pasó sin regenerar el login de GoDaddy. Ni el build ni el código fueron causa del incidente.
+
+Queda una lección operativa: entre el 2026-07-28 y el 2026-08-05 el sitio se publicó a mano mientras el pipeline fallaba en silencio, porque `deploy-production.yml` y `ci.yml` disparan en paralelo sin dependencia entre sí y nadie revisaba los runs. Un `main` rojo no detiene una publicación, y un despliegue fallido no detiene un merge.
+
+El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El secreto `SSH_PRIVATE_KEY` del environment `production` no tiene consumidor, porque `SSH_OPTS` fuerza `PubkeyAuthentication=no`, y debe eliminarse: es una credencial vigente que nadie usa.
 
 ## Controles vigentes
 
@@ -45,6 +49,7 @@ El workflow usa el método documentado para este hosting: usuario y contraseña 
 | TD-008 | Comportamiento 1024–1279 px                      | Cerrado como decisión explícita de producto                  |
 | TD-009 | Breakpoints heredados fuera de la tabla          | Resuelto migrando fronteras y derivando `scroll-breakpoints` |
 | TD-010 | Sombreado de la estatua sin verificar en CI      | Abierto                                                      |
+| TD-011 | El CDN cachea el HTML 31 días                    | Abierto                                                      |
 
 Las nuevas entradas solo deben añadirse con evidencia reproducible, impacto actual y un criterio de cierre verificable.
 
@@ -61,3 +66,13 @@ Consecuencia: hoy CI no detiene una regresión que deje la estatua en negro, que
 Criterio de cierre: ejecutar la suite en un runner con GPU o adoptar un servicio de regresión visual, y volver a exigir el umbral `0.02`, el redimensionado y la recuperación de contexto en todos los entornos.
 
 Pendiente relacionado: revisar si el sombreado casi negro bajo SwiftShader afecta también a usuarios reales con GPU bloqueada o en máquinas virtuales.
+
+## TD-011 · El CDN cachea el HTML 31 días
+
+Medido el 2026-08-05, justo después de un despliegue exitoso: `https://hyperrealitycompany.com/` responde con `Server: cloudflare`, `CF-Cache-Status: HIT`, `Age: 14432`, `Last-Modified: Tue, 28 Jul 2026` y `Cache-Control: public, max-age=2678400`, es decir 31 días. Ese HTML cacheado referencia `highlights.CTIp7JiV.css` y `Footer.DvhLuzlt.css`, mientras que la misma URL con `Cache-Control: no-cache` y parámetro de invalidación devuelve `media.nw1LjR8M.css` y `Footer.CfoWWzZT.css`, los del build vigente. El origen está actualizado y el CDN sirve una copia de hace más de una semana.
+
+El HTML no debe cachearse con la misma política que los assets. Los archivos bajo `/_astro/` llevan hash en el nombre y toleran `max-age` largo; el HTML que los referencia necesita revalidación para que un despliegue sea visible.
+
+Esto además invalida la garantía del paso `Verify production over HTTP` del workflow: envía `Cache-Control: no-cache` y `?deploy=<sha>`, así que esquiva el CDN y aprueba comprobando el origen, no lo que recibe un visitante. Un despliegue puede reportarse correcto mientras el público sigue viendo la versión anterior.
+
+Criterio de cierre: servir el HTML con revalidación en vez de `max-age` de 31 días, purgar el CDN como parte del despliegue, y añadir a la verificación HTTP una comprobación sin cabeceras de invalidación que confirme lo que realmente recibe un visitante.
