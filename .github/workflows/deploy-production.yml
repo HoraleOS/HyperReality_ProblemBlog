@@ -22,7 +22,7 @@ jobs:
     env:
       REMOTE_ROOT: html/wp-content
       RELEASE_NAME: react-home-release-${{ github.sha }}
-      SSH_OPTS: -v -o StrictHostKeyChecking=yes -o PreferredAuthentications=password,publickey -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
+      SSH_OPTS: -v -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
     steps:
       - name: Verify the deploy runs from main
         run: |
@@ -48,11 +48,10 @@ jobs:
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           missing=0
-          for name in SITE_URL WP_API_URL SSH_HOST SSH_USER SSH_PASSWORD SSH_PORT SSH_KNOWN_HOSTS SSH_PRIVATE_KEY; do
+          for name in SITE_URL WP_API_URL SSH_HOST SSH_USER SSH_PASSWORD SSH_PORT SSH_KNOWN_HOSTS; do
             if [ -z "${!name:-}" ]; then
               echo "Missing $name in the production environment"
               missing=1
@@ -64,6 +63,18 @@ jobs:
           case "$SSH_PORT" in
             '' | *[!0-9]*)
               echo "SSH_PORT must be a numeric port"
+              exit 1
+              ;;
+          esac
+          case "$SSH_USER" in
+            *[[:space:]@]*)
+              echo "SSH_USER must contain only the username, not the full SSH command or hostname"
+              exit 1
+              ;;
+          esac
+          case "$SSH_HOST" in
+            *[[:space:]@/:]*)
+              echo "SSH_HOST must contain only the hostname, without protocol, user, port or path"
               exit 1
               ;;
           esac
@@ -125,23 +136,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends sshpass rsync
 
-      - name: Configure SSH credentials
+      - name: Configure SSH known hosts
         env:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.ssh"
           chmod 700 "$HOME/.ssh"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          if ! ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null 2>&1; then
-            echo "SSH_PRIVATE_KEY is not a valid OpenSSH private key or is passphrase protected"
+          echo "SSH known hosts ready"
+
+      - name: Verify SSH authentication
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          if ! sshpass -e ssh -p "$SSH_PORT" $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "printf 'SSH authentication verified\\n'"; then
+            echo "SSH authentication failed. Regenerate the GoDaddy SSH/SFTP login and update SSH_USER and SSH_PASSWORD together."
             exit 1
           fi
-          echo "SSH credentials ready"
 
       - name: Upload release
         id: upload

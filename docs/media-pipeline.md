@@ -97,6 +97,12 @@ Las rutas de `hero/` para productos se declaran manualmente en `src/config/produ
 
 `DetailVideoShell.astro` y el script de `DetailLanding.astro` leen `videoWidth` y `videoHeight`, publican la orientación y ajustan el `aspect-ratio` del contenedor. Por eso el pipeline debe conservar la proporción real y el frontend no necesita configuración manual para portrait o landscape.
 
+### Logos para slots `image/` vacíos
+
+Antes de publicar una landing, audita todos sus slots `image/`. Si el slot ya contiene una imagen o un video final válido, no lo reemplaces. Si está vacío, usa un logo descargado del sitio oficial o del portal de identidad de la marca y conserva la URL de origen en la documentación de la tarea.
+
+No uses bancos de logos de terceros. Si no existe un logo oficial verificable, o si el nombre configurado no coincide con la marca visible en el proyecto, mantén el fallback y reporta la inconsistencia en lugar de asignar una identidad incorrecta.
+
 ## Revisión visual
 
 Verifica cada recurso en:

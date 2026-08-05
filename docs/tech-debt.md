@@ -6,9 +6,9 @@ No hay deuda técnica abierta en el código fuente al 2026-07-26.
 
 ## Estado del despliegue
 
-La configuración de producción está versionada, pero el servicio existente de Render debe
-sincronizar el Blueprint y desplegar estos cambios antes de considerar cerrado el estado operativo.
-La verificación posterior debe confirmar Node 22.23.1, canonical HTTPS y `model/gltf-binary`.
+La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. El intento del 2026-08-04 llegó correctamente hasta el servidor, pero la autenticación terminó con `Permission denied (password,publickey)` y rsync devolvió el código `255` antes de subir archivos.
+
+El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El estado operativo seguirá abierto hasta regenerar el login SSH/SFTP en GoDaddy, actualizar juntos `SSH_USER` y `SSH_PASSWORD` en el environment `production` y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente.
 
 ## Controles vigentes
 

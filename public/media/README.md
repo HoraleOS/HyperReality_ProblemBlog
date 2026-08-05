@@ -39,6 +39,14 @@ El nombre del archivo no determina la tarjeta. Si hay video e imagen en un mismo
 
 `.mov`, `.m4v`, `.mkv`, `.avi`, `.tif`, `.tiff` y `.heic` son formatos de entrada, no formatos finales para el navegador.
 
+## Control de tarjetas vacías
+
+- Revisa todos los slots `image/` al agregar o actualizar una landing.
+- Conserva cualquier imagen o video final válido que ya exista.
+- Si `image/` está vacío y la tarjeta cae al fallback, usa únicamente un logo obtenido del sitio oficial o del portal de identidad de la marca.
+- No uses agregadores de logos ni asignes la identidad de otra marca cuando el nombre de la historia y el contenido no coincidan.
+- Valida proporción, nitidez y contraste del logo en tema oscuro y claro antes de publicarlo.
+
 ## Agregar o reemplazar contenido
 
 1. Coloca el original dentro de `raw/` en el slot correspondiente.

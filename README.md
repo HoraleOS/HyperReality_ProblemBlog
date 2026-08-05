@@ -118,7 +118,16 @@ Para cambios visuales o de navegación también se debe ejecutar `npm run test:e
 
 `.github/workflows/deploy-production.yml` ejecuta producción con cada push a `main` o mediante `workflow_dispatch` desde esa misma rama. GitHub Actions compila y valida `dist/`, sube una release a un servidor externo por SSH/rsync, la activa de forma atómica, verifica el sitio por HTTP y restaura la versión anterior si la comprobación falla.
 
-GitHub coordina el despliegue, pero no aloja el sitio. El servidor requiere contraseña y llave privada SSH, además de `known_hosts` estricto.
+GitHub coordina el despliegue, pero no aloja el sitio. La configuración actual asume Managed Hosting for WordPress de GoDaddy y usa el acceso SSH/SFTP por contraseña, además de `known_hosts` estricto. La llave privada `SSH_PRIVATE_KEY` no forma parte de este flujo.
+
+El environment `production` de GitHub debe definir:
+
+- Variables: `SITE_URL` y `WP_API_URL`.
+- Secretos: `SSH_HOST`, `SSH_USER`, `SSH_PASSWORD`, `SSH_PORT` y `SSH_KNOWN_HOSTS`.
+
+`SSH_USER` debe contener únicamente el usuario generado por GoDaddy y `SSH_HOST` únicamente el hostname. No se debe copiar el comando completo `ssh usuario@host -p puerto` dentro de ninguno de los secretos. Cuando se crea un nuevo login SSH/SFTP en GoDaddy, el usuario y la contraseña anteriores se eliminan; por eso `SSH_USER` y `SSH_PASSWORD` deben actualizarse juntos en el environment `production`.
+
+El workflow valida el formato de esas entradas y prueba la autenticación antes de ejecutar rsync. Un error `Permission denied (password,publickey)` o código `255` en esa prueba indica credenciales desactualizadas, SSH deshabilitado o datos del comando colocados en el secreto equivocado; no indica un fallo del build ni que GitHub esté alojando el sitio.
 
 ## Flujo de ramas
 
