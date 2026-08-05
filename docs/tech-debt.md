@@ -6,9 +6,9 @@ No hay deuda técnica abierta en el código fuente al 2026-07-26.
 
 ## Estado del despliegue
 
-La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. El intento del 2026-08-04 llegó correctamente hasta el servidor, pero la autenticación terminó con `Permission denied (password,publickey)` y rsync devolvió el código `255` antes de subir archivos.
+La configuración de producción está versionada en GitHub Actions y publica el build de Astro en Managed Hosting for WordPress mediante SSH/rsync. El primer intento del 2026-08-04 llegó hasta el servidor y la autenticación terminó con `Permission denied (password,publickey)` y código `255`. El segundo intento del 2026-08-04, tras endurecer la validación de entradas, se detuvo antes del build con `SSH_HOST must contain only the hostname, without protocol, user, port or path`: el secreto `SSH_HOST` del environment `production` guarda un valor con protocolo, usuario, puerto, ruta o espacios.
 
-El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El estado operativo seguirá abierto hasta regenerar el login SSH/SFTP en GoDaddy, actualizar juntos `SSH_USER` y `SSH_PASSWORD` en el environment `production` y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente.
+El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El estado operativo seguirá abierto hasta corregir `SSH_HOST` en el environment `production`, confirmar que `SSH_USER`, `SSH_PASSWORD`, `SSH_PORT` y `SSH_KNOWN_HOSTS` correspondan al login vigente de GoDaddy y completar un despliegue con la verificación HTTP aprobada. El build no es la causa del incidente y ningún cambio en el repositorio sustituye la corrección de esos valores.
 
 ## Controles vigentes
 

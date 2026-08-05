@@ -123,11 +123,23 @@ GitHub coordina el despliegue, pero no aloja el sitio. La configuración actual 
 El environment `production` de GitHub debe definir:
 
 - Variables: `SITE_URL` y `WP_API_URL`.
-- Secretos: `SSH_HOST`, `SSH_USER`, `SSH_PASSWORD`, `SSH_PORT` y `SSH_KNOWN_HOSTS`.
+- Secretos:
+  - `SSH_HOST`: solo el hostname, por ejemplo `nombre.prod.region.secureserver.net`. Sin `ssh://`, sin `usuario@`, sin `:puerto`, sin rutas y sin espacios ni saltos de línea.
+  - `SSH_USER`: solo el usuario SSH/SFTP creado en GoDaddy, sin `@host` y sin espacios.
+  - `SSH_PASSWORD`: la contraseña de ese mismo usuario.
+  - `SSH_PORT`: solo el número de puerto, normalmente `22`.
+  - `SSH_KNOWN_HOSTS`: la salida de `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`, que debe incluir la entrada del host y puerto configurados.
 
-`SSH_USER` debe contener únicamente el usuario generado por GoDaddy y `SSH_HOST` únicamente el hostname. No se debe copiar el comando completo `ssh usuario@host -p puerto` dentro de ninguno de los secretos. Cuando se crea un nuevo login SSH/SFTP en GoDaddy, el usuario y la contraseña anteriores se eliminan; por eso `SSH_USER` y `SSH_PASSWORD` deben actualizarse juntos en el environment `production`.
+No se debe copiar el comando completo `ssh usuario@host -p puerto` dentro de ninguno de los secretos. Cuando se crea un nuevo login SSH/SFTP en GoDaddy, el usuario y la contraseña anteriores se eliminan; por eso `SSH_USER` y `SSH_PASSWORD` deben actualizarse juntos en el environment `production`.
 
-El workflow valida el formato de esas entradas y prueba la autenticación antes de ejecutar rsync. Un error `Permission denied (password,publickey)` o código `255` en esa prueba indica credenciales desactualizadas, SSH deshabilitado o datos del comando colocados en el secreto equivocado; no indica un fallo del build ni que GitHub esté alojando el sitio.
+El workflow valida el formato de esas entradas y prueba la autenticación antes de ejecutar rsync. Cada mensaje señala el secreto y el defecto concreto:
+
+- `SSH_HOST contains @ | : | /` o `SSH_USER contains @`: el valor guardado incluye partes que pertenecen a otro secreto. Se corrige separando usuario, hostname y puerto.
+- `SSH_HOST contains spaces or line breaks`: el valor tiene un espacio o un salto de línea, normalmente por copiar y pegar. Se corrige reescribiendo el secreto en una sola línea.
+- `SSH_KNOWN_HOSTS has no entry for the configured host and port`: el `known_hosts` no corresponde al host o al puerto configurados. Se corrige regenerándolo con `ssh-keyscan`.
+- `Permission denied (password,publickey)` o código `255`: credenciales desactualizadas o acceso SSH deshabilitado en el hosting. No indica un fallo del build ni que GitHub esté alojando el sitio.
+
+Ninguno de esos errores se corrige desde el repositorio: los valores viven en el environment `production` de GitHub.
 
 ## Flujo de ramas
 

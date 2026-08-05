@@ -67,14 +67,34 @@ jobs:
               ;;
           esac
           case "$SSH_USER" in
-            *[[:space:]@]*)
-              echo "SSH_USER must contain only the username, not the full SSH command or hostname"
+            *[[:space:]]*)
+              echo "SSH_USER contains spaces or line breaks. Store only the username, with no quotes or extra lines"
+              exit 1
+              ;;
+            *@*)
+              echo "SSH_USER contains @. Store only the username and move the hostname to SSH_HOST"
               exit 1
               ;;
           esac
           case "$SSH_HOST" in
-            *[[:space:]@/:]*)
-              echo "SSH_HOST must contain only the hostname, without protocol, user, port or path"
+            *[[:space:]]*)
+              echo "SSH_HOST contains spaces or line breaks. Store only the hostname, with no quotes or extra lines"
+              exit 1
+              ;;
+            *://*)
+              echo "SSH_HOST contains a protocol prefix. Store only the hostname, without ssh:// or sftp://"
+              exit 1
+              ;;
+            *@*)
+              echo "SSH_HOST contains @. Store only the hostname and move the username to SSH_USER"
+              exit 1
+              ;;
+            *:*)
+              echo "SSH_HOST contains :. Store only the hostname and move the port to SSH_PORT"
+              exit 1
+              ;;
+            */*)
+              echo "SSH_HOST contains /. Store only the hostname, without protocol or path"
               exit 1
               ;;
           esac
@@ -139,12 +159,24 @@ jobs:
       - name: Configure SSH known hosts
         env:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.ssh"
           chmod 700 "$HOME/.ssh"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
+          if [ "$SSH_PORT" = "22" ]; then
+            lookup="$SSH_HOST"
+          else
+            lookup="[$SSH_HOST]:$SSH_PORT"
+          fi
+          if ! ssh-keygen -F "$lookup" -f "$HOME/.ssh/known_hosts" > /dev/null 2>&1; then
+            echo "SSH_KNOWN_HOSTS has no entry for the configured host and port"
+            echo "Regenerate it with: ssh-keyscan -p <SSH_PORT> <SSH_HOST>"
+            exit 1
+          fi
           echo "SSH known hosts ready"
 
       - name: Verify SSH authentication
