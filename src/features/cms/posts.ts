@@ -1,12 +1,15 @@
 import type { Locale } from '../../i18n/types';
 import { useTranslations } from '../../i18n/utils';
 import { blogPostSeeds, type BlogPostImage } from '../../config/blogPosts';
+import { CmsError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
+import { estimateReadingMinutes, sanitizeArticleHtml } from './sanitize';
 
 export interface BlogPost {
   id: string;
   slug: string;
   url: string;
+  path: string;
   title: string;
   excerpt: string;
   cover: BlogPostImage;
@@ -17,15 +20,35 @@ export interface BlogPost {
   locale: Locale;
 }
 
+export interface BlogArticle extends BlogPost {
+  content: string;
+  readingMinutes: number;
+}
+
 interface GetLatestPostsOptions {
   locale: Locale;
   limit?: number;
 }
 
 const ACCENTS = ['#f97316', '#10b981', '#d946ef', '#3b82f6'];
+const WP_PER_PAGE = 100;
 
-function accentForIndex(index: number): string {
-  return ACCENTS[index % ACCENTS.length];
+export const BLOG_SEGMENT: Record<Locale, string> = {
+  es: 'articulos',
+  en: 'articles',
+};
+
+export function blogPostPath(slug: string, locale: Locale): string {
+  const path = `/${BLOG_SEGMENT[locale]}/${slug}`;
+  return locale === 'es' ? path : `/${locale}${path}`;
+}
+
+function accentForSlug(slug: string): string {
+  let hash = 0;
+  for (let index = 0; index < slug.length; index += 1) {
+    hash = (hash * 31 + slug.charCodeAt(index)) >>> 0;
+  }
+  return ACCENTS[hash % ACCENTS.length];
 }
 
 function sortByNewest<T extends { publishedAt: string }>(items: T[]): T[] {
@@ -37,17 +60,18 @@ function sortByNewest<T extends { publishedAt: string }>(items: T[]): T[] {
 function mockPosts(locale: Locale, limit: number): BlogPost[] {
   return sortByNewest(blogPostSeeds)
     .slice(0, limit)
-    .map((seed, index) => ({
+    .map((seed) => ({
       id: seed.slug,
       slug: seed.slug,
       url: '#',
+      path: blogPostPath(seed.slug, locale),
       title: seed.title[locale],
       excerpt: seed.excerpt[locale],
       cover: seed.cover,
       tags: seed.tags,
       categoryLabel: seed.categoryLabel[locale],
       publishedAt: seed.publishedAt,
-      accent: accentForIndex(index),
+      accent: accentForSlug(seed.slug),
       locale,
     }));
 }
@@ -80,6 +104,7 @@ interface WpRestPost {
   date: string;
   title: WpRenderedText;
   excerpt: WpRenderedText;
+  content?: WpRenderedText;
   rttpg_featured_image_url?: Record<string, [string, number, number, boolean]>;
   _embedded?: {
     'wp:featuredmedia'?: WpFeaturedMedia[];
@@ -101,7 +126,7 @@ function stripHtml(value: string): string {
     .trim();
 }
 
-function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): BlogPost {
+function mapWpPostToBlogPost(raw: WpRestPost, locale: Locale): BlogPost {
   const media = raw._embedded?.['wp:featuredmedia']?.[0];
   const rttpgImage = raw.rttpg_featured_image_url?.full ?? raw.rttpg_featured_image_url?.large;
   const terms = (raw._embedded?.['wp:term'] ?? []).flat();
@@ -116,6 +141,7 @@ function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): Bl
     id: String(raw.id),
     slug: raw.slug,
     url: raw.link,
+    path: blogPostPath(raw.slug, locale),
     title: stripHtml(raw.title.rendered),
     excerpt: stripHtml(raw.excerpt.rendered),
     cover: {
@@ -127,7 +153,7 @@ function mapWpPostToBlogPost(raw: WpRestPost, index: number, locale: Locale): Bl
     tags,
     categoryLabel,
     publishedAt: raw.date,
-    accent: accentForIndex(index),
+    accent: accentForSlug(raw.slug),
     locale,
   };
 }
@@ -156,25 +182,68 @@ async function fetchLocaleTagId(baseUrl: string, locale: Locale): Promise<number
   return tags.find((tag) => tag.slug === locale)?.id;
 }
 
+function buildPostsEndpoint(
+  baseUrl: string,
+  localeTagId: number,
+  perPage: number,
+  page: number,
+): URL {
+  const endpoint = new URL('/wp-json/wp/v2/posts', baseUrl);
+  endpoint.searchParams.set('_embed', 'true');
+  endpoint.searchParams.set('tags', String(localeTagId));
+  endpoint.searchParams.set('per_page', String(perPage));
+  endpoint.searchParams.set('page', String(page));
+  endpoint.searchParams.set('orderby', 'date');
+  endpoint.searchParams.set('order', 'desc');
+  return endpoint;
+}
+
+async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalPages: number }> {
+  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+  if (!response.ok) {
+    throw new CmsError(
+      `WordPress responded ${response.status} for ${endpoint.pathname}`,
+      'CMS_POSTS_UNAVAILABLE',
+      response.status,
+    );
+  }
+
+  return {
+    posts: (await response.json()) as WpRestPost[],
+    totalPages: Number(response.headers.get('x-wp-totalpages') ?? '1') || 1,
+  };
+}
+
 async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Promise<BlogPost[]> {
   const localeTagId = await fetchLocaleTagId(baseUrl, locale);
   if (!localeTagId) return [];
 
-  const endpoint = new URL('/wp-json/wp/v2/posts', baseUrl);
-  endpoint.searchParams.set('_embed', 'true');
-  endpoint.searchParams.set('tags', String(localeTagId));
-  endpoint.searchParams.set('per_page', String(limit));
-  endpoint.searchParams.set('orderby', 'date');
-  endpoint.searchParams.set('order', 'desc');
+  const { posts } = await fetchWpPage(buildPostsEndpoint(baseUrl, localeTagId, limit, 1));
+  return posts
+    .filter((post) => postLocale(post) === locale)
+    .slice(0, limit)
+    .map((post) => mapWpPostToBlogPost(post, locale));
+}
 
-  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    throw new Error(`WordPress responded ${response.status}`);
+async function fetchAllWpPosts(baseUrl: string, locale: Locale): Promise<WpRestPost[]> {
+  const localeTagId = await fetchLocaleTagId(baseUrl, locale);
+  if (!localeTagId) {
+    throw new CmsError(
+      `WordPress has no language tag for "${locale}"`,
+      'CMS_LOCALE_TAG_MISSING',
+      404,
+    );
   }
 
-  const raw = (await response.json()) as WpRestPost[];
-  const localized = raw.filter((post) => postLocale(post) === locale);
-  return localized.slice(0, limit).map((post, index) => mapWpPostToBlogPost(post, index, locale));
+  const first = await fetchWpPage(buildPostsEndpoint(baseUrl, localeTagId, WP_PER_PAGE, 1));
+  const collected = [...first.posts];
+
+  for (let page = 2; page <= first.totalPages; page += 1) {
+    const next = await fetchWpPage(buildPostsEndpoint(baseUrl, localeTagId, WP_PER_PAGE, page));
+    collected.push(...next.posts);
+  }
+
+  return collected.filter((post) => postLocale(post) === locale);
 }
 
 export async function getLatestPosts({
@@ -191,6 +260,32 @@ export async function getLatestPosts({
     return await fetchWpPosts(baseUrl, locale, limit);
   } catch (error) {
     logger.error('CMS: Failed to fetch latest blog posts', error);
-    return [];
+    throw error;
   }
+}
+
+export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
+  const baseUrl = import.meta.env.WP_API_URL;
+  const siteOrigin = import.meta.env.SITE_URL;
+
+  if (!baseUrl) {
+    return mockPosts(locale, blogPostSeeds.length).map((post) => ({
+      ...post,
+      content: '',
+      readingMinutes: 1,
+    }));
+  }
+
+  const raw = await fetchAllWpPosts(baseUrl, locale);
+
+  return sortByNewest(
+    raw.map((post) => {
+      const html = post.content?.rendered ?? '';
+      return {
+        ...mapWpPostToBlogPost(post, locale),
+        content: sanitizeArticleHtml(html, siteOrigin),
+        readingMinutes: estimateReadingMinutes(html),
+      };
+    }),
+  );
 }
