@@ -106,16 +106,20 @@ test('header compacto conserva logo a la izquierda y Menu a la derecha antes de 
 });
 
 test('Blog solo aparece en el menu de Home y no en las landings', async ({ page }) => {
+  test.slow();
   await gotoReady(page, '/en');
   const articleHref = await page.locator('.blog-card__link').first().getAttribute('href');
   expect(articleHref).toBeTruthy();
+  await expect(page.locator('.sm-menu-controls')).toHaveCount(2);
 
   await page.locator('.sm-toggle').click();
   await expect(page.getByRole('link', { name: 'Blog', exact: true })).toHaveCount(1);
 
   for (const path of ['/en/products/3d-cgi', '/en/portfolio/agencias-marketing', articleHref!]) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.sm-menu-controls')).toHaveCount(0);
     await page.locator('.sm-toggle').click();
     await expect(page.getByRole('link', { name: 'Blog', exact: true })).toHaveCount(0);
+    await expect(page.locator('.sm-menu-controls')).toHaveCount(0);
   }
 });

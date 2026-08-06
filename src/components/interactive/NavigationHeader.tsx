@@ -84,9 +84,15 @@ interface NavigationHeaderProps {
   logoUrl: string;
   items: StaggeredMenuItem[];
   locale: string;
+  showControls?: boolean;
 }
 
-export default function NavigationHeader({ logoUrl, items, locale }: NavigationHeaderProps) {
+export default function NavigationHeader({
+  logoUrl,
+  items,
+  locale,
+  showControls = true,
+}: NavigationHeaderProps) {
   const [isDark, setIsDark] = useState(true);
   const isEN = locale === 'en';
   const menuLabels = isEN
@@ -176,8 +182,8 @@ export default function NavigationHeader({ logoUrl, items, locale }: NavigationH
       displayItemNumbering={true}
       isFixed={true}
       closeOnClickAway={true}
-      rightExtras={renderControls()}
-      panelTopExtras={renderControls()}
+      rightExtras={showControls ? renderControls() : undefined}
+      panelTopExtras={showControls ? renderControls() : undefined}
       panelExtras={renderPanelExtras()}
       {...menuLabels}
     />

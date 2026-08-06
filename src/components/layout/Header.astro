@@ -32,4 +32,10 @@ const items = [
 ];
 ---
 
-<NavigationHeader client:load logoUrl={logoImg.src} items={items} locale={locale} />
+<NavigationHeader
+  client:load
+  logoUrl={logoImg.src}
+  items={items}
+  locale={locale}
+  showControls={isHome}
+/>
