@@ -14,7 +14,7 @@ La corrección consistió en regenerar `SSH_HOST`, `SSH_PORT` y `SSH_KNOWN_HOSTS
 
 Queda una lección operativa: entre el 2026-07-28 y el 2026-08-05 el sitio se publicó a mano mientras el pipeline fallaba en silencio, porque `deploy-production.yml` y `ci.yml` disparan en paralelo sin dependencia entre sí y nadie revisaba los runs. Un `main` rojo no detiene una publicación, y un despliegue fallido no detiene un merge.
 
-El Blueprint de Render se retiró el 2026-08-06 porque ese entorno ya no se usa. Producción se publica únicamente desde GitHub Actions hacia GoDaddy. Los respaldos `RENDER_EXTERNAL_URL` de `astro.config.mjs` y `scripts/validate-build.mjs` quedan inertes: sin esa variable, ambos resuelven `SITE_URL` y, en su defecto, el dominio de producción.
+El Blueprint de Render se retiró el 2026-08-06 porque ese entorno ya no se usa. Producción se publica únicamente desde GitHub Actions hacia GoDaddy, y con el Blueprint se retiraron también los respaldos `RENDER_EXTERNAL_URL` de `astro.config.mjs` y `scripts/validate-build.mjs`: ambos resuelven `SITE_URL` y, en su defecto, el dominio de producción.
 
 El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El secreto `SSH_PRIVATE_KEY` del environment `production` no tiene consumidor, porque `SSH_OPTS` fuerza `PubkeyAuthentication=no`, y debe eliminarse: es una credencial vigente que nadie usa.
 

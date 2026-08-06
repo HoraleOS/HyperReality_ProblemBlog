@@ -99,6 +99,21 @@ test.describe('sanitizeArticleHtml', () => {
     expect(result).toContain('<hr />');
   });
 
+  test('desenvuelve los enlaces sin destino conservando su texto', () => {
+    const result = sanitizeArticleHtml('<p><a>Linkedin</a> y <a href="/x">Interno</a></p>');
+    expect(result).toBe('<p>Linkedin y <a href="/x">Interno</a></p>');
+  });
+
+  test('elimina los iconos en linea vacios del editor', () => {
+    const result = sanitizeArticleHtml('<p>Texto <i></i><b> </b><em>&nbsp;</em></p>');
+    expect(result).toBe('<p>Texto </p>');
+  });
+
+  test('descarta el bloque que solo contenia un enlace sin destino vacio', () => {
+    const result = sanitizeArticleHtml('<p><a><i></i></a></p><p>Real</p>');
+    expect(result).toBe('<p>Real</p>');
+  });
+
   test('elimina los bloques que quedan vacios tras limpiar', () => {
     const result = sanitizeArticleHtml('<p><span class="x"></span></p><p>&nbsp;</p><p>Real</p>');
     expect(result).toBe('<p>Real</p>');

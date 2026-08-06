@@ -7,9 +7,7 @@ const ASSETS_URL = new URL('_astro/', DIST_URL);
 const SOURCE_MODEL_URL = new URL('../public/models/statue-humanoid.glb', import.meta.url);
 const BUILT_MODEL_URL = new URL('models/statue-humanoid.glb', DIST_URL);
 const INDEX_URLS = [new URL('index.html', DIST_URL), new URL('en/index.html', DIST_URL)];
-const SITE_URL = new URL(
-  process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://hyperrealitycompany.com',
-);
+const SITE_URL = new URL(process.env.SITE_URL || 'https://hyperrealitycompany.com');
 const KIB = 1024;
 const ARTICLE_PAGE = /^(articulos|en\/articles)\/[^/]+\/index\.html$/;
 const PROSE_MIN_CHARS = 200;
@@ -130,9 +128,25 @@ function validatePageMetadata(indexHtml, pageName, expectedUrl) {
   }
 }
 
+function extractProse(indexHtml, pageName) {
+  const opening = indexHtml.match(/<div data-blog-prose[^>]*>/);
+  if (!opening) throw new Error(`${pageName} no expone el contenedor de prosa`);
+
+  const start = opening.index + opening[0].length;
+  const containers = /<(\/?)div\b[^>]*>/g;
+  containers.lastIndex = start;
+  let depth = 1;
+
+  for (let match = containers.exec(indexHtml); match; match = containers.exec(indexHtml)) {
+    depth += match[1] ? -1 : 1;
+    if (depth === 0) return indexHtml.slice(start, match.index);
+  }
+
+  throw new Error(`${pageName} tiene el contenedor de prosa sin cerrar`);
+}
+
 function validateArticleProse(indexHtml, pageName) {
-  const prose = indexHtml.match(/<div data-blog-prose[^>]*>([\s\S]*?)<\/div>/)?.[1];
-  if (prose === undefined) throw new Error(`${pageName} no expone el contenedor de prosa`);
+  const prose = extractProse(indexHtml, pageName);
 
   const text = prose
     .replace(/<[^>]*>/g, ' ')

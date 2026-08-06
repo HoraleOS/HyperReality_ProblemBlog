@@ -6,8 +6,7 @@ import icon from 'astro-icon';
 
 import tailwindcss from '@tailwindcss/vite';
 
-const site =
-  process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://hyperrealitycompany.com';
+const site = process.env.SITE_URL || 'https://hyperrealitycompany.com';
 
 export default defineConfig({
   site,

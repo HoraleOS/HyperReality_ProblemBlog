@@ -248,11 +248,7 @@ async function fetchLocaleTagId(baseUrl: string, locale: Locale): Promise<number
   endpoint.searchParams.set('slug', locale);
   endpoint.searchParams.set('per_page', '1');
 
-  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    throw new Error(`WordPress tags responded ${response.status}`);
-  }
-
+  const response = await requestWp(endpoint);
   const tags = (await response.json()) as WpRestTag[];
   return tags.find((tag) => tag.slug === locale)?.id;
 }
@@ -277,7 +273,8 @@ function isRetryable(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
 
-async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalPages: number }> {
+export async function requestWp(endpoint: URL): Promise<Response> {
+  const target = `${endpoint.pathname}${endpoint.search}`;
   let lastStatus = 0;
 
   for (let attempt = 1; attempt <= WP_MAX_ATTEMPTS; attempt += 1) {
@@ -287,7 +284,7 @@ async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalP
     } catch (error) {
       if (attempt === WP_MAX_ATTEMPTS) {
         throw new CmsError(
-          `WordPress unreachable for ${endpoint.pathname}${endpoint.search}: ${String(error)}`,
+          `WordPress unreachable for ${target}: ${String(error)}`,
           'CMS_POSTS_UNREACHABLE',
           503,
         );
@@ -296,27 +293,31 @@ async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalP
       continue;
     }
 
-    if (response.ok) {
-      return {
-        posts: (await response.json()) as WpRestPost[],
-        totalPages: Number(response.headers.get('x-wp-totalpages') ?? '1') || 1,
-      };
-    }
+    if (response.ok) return response;
 
     lastStatus = response.status;
     if (!isRetryable(response.status) || attempt === WP_MAX_ATTEMPTS) break;
 
     logger.warn(
-      `CMS: WordPress responded ${response.status} for ${endpoint.pathname}${endpoint.search}, retrying (${attempt}/${WP_MAX_ATTEMPTS})`,
+      `CMS: WordPress responded ${response.status} for ${target}, retrying (${attempt}/${WP_MAX_ATTEMPTS})`,
     );
     await new Promise((resolve) => setTimeout(resolve, WP_RETRY_BASE_MS * attempt));
   }
 
   throw new CmsError(
-    `WordPress responded ${lastStatus} for ${endpoint.pathname}${endpoint.search}`,
+    `WordPress responded ${lastStatus} for ${target}`,
     'CMS_POSTS_UNAVAILABLE',
     lastStatus,
   );
+}
+
+async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalPages: number }> {
+  const response = await requestWp(endpoint);
+
+  return {
+    posts: (await response.json()) as WpRestPost[],
+    totalPages: Number(response.headers.get('x-wp-totalpages') ?? '1') || 1,
+  };
 }
 
 async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Promise<BlogPost[]> {

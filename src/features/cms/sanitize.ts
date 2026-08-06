@@ -42,6 +42,9 @@ const ALLOWED_TAGS = [
 ];
 
 const EMPTY_BLOCK = /<(p|li|h2|h3|h4|figcaption|blockquote)>\s*(?:<br\s*\/?>|&nbsp;|\s)*<\/\1>/gi;
+const EMPTY_INLINE =
+  /<(b|i|em|strong|u|s|small|mark|sub|sup|code)>\s*(?:<br\s*\/?>|&nbsp;|\s)*<\/\1>/gi;
+const LINKLESS_ANCHOR = /<a>([\s\S]*?)<\/a>/gi;
 
 function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
@@ -115,7 +118,10 @@ export function sanitizeArticleHtml(html: string, siteOrigin?: string): string {
   let previous = '';
   while (result !== previous) {
     previous = result;
-    result = result.replace(EMPTY_BLOCK, '');
+    result = result
+      .replace(LINKLESS_ANCHOR, '$1')
+      .replace(EMPTY_INLINE, '')
+      .replace(EMPTY_BLOCK, '');
   }
 
   return result.trim();
