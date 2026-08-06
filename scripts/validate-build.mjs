@@ -12,6 +12,11 @@ const KIB = 1024;
 const ARTICLE_PAGE = /^(articulos|en\/articles)\/[^/]+\/index\.html$/;
 const PROSE_MIN_CHARS = 200;
 const PROSE_BLOCK = /<(p|h2|h3|h4|ul|ol|blockquote|figure|table|pre)[\s>]/i;
+const SPANISH_MARKERS =
+  /\b(que|de|la|el|los|las|una|con|para|por|del|como|pero|sin|este|esta|son|más)\b/gi;
+const ENGLISH_MARKERS =
+  /\b(the|and|for|with|that|this|from|your|are|their|which|about|into|these|when|been)\b/gi;
+const LANGUAGE_MARGIN = 1.5;
 
 const budgets = {
   standard: { raw: 500000, gzip: 150 * KIB, brotli: 125 * KIB },
@@ -178,17 +183,42 @@ function validateArticleProse(indexHtml, pageName) {
     throw new Error(`${pageName} repite identificadores de encabezado`);
   }
 
-  return { withoutParagraph: !/<p[\s>]/i.test(prose) };
+  return {
+    withoutParagraph: !/<p[\s>]/i.test(prose),
+    language: detectLanguage(text),
+  };
+}
+
+function detectLanguage(text) {
+  const spanish = (text.match(SPANISH_MARKERS) ?? []).length;
+  const english = (text.match(ENGLISH_MARKERS) ?? []).length;
+
+  if (spanish >= english * LANGUAGE_MARGIN && spanish > 20) return 'es';
+  if (english >= spanish * LANGUAGE_MARGIN && english > 20) return 'en';
+  return '';
 }
 
 function reportContentWarnings(pages) {
   const withoutParagraph = pages.filter((page) => page.withoutParagraph).map((page) => page.name);
-  if (withoutParagraph.length === 0) return;
+  const mistagged = pages
+    .filter(
+      (page) => page.language && page.language !== (page.name.startsWith('en/') ? 'en' : 'es'),
+    )
+    .map((page) => page.name);
 
-  console.warn(
-    `\nAviso de contenido del CMS, sin efecto sobre el build: ${withoutParagraph.length} articulos sin ningun parrafo, redactados con encabezados`,
-  );
-  for (const name of withoutParagraph) console.warn(`    ${name}`);
+  if (withoutParagraph.length === 0 && mistagged.length === 0) return;
+
+  console.warn('\nAvisos de contenido del CMS, sin efecto sobre el build:');
+  if (withoutParagraph.length > 0) {
+    console.warn(
+      `- ${withoutParagraph.length} articulos sin ningun parrafo, redactados con encabezados`,
+    );
+    for (const name of withoutParagraph) console.warn(`    ${name}`);
+  }
+  if (mistagged.length > 0) {
+    console.warn(`- ${mistagged.length} articulos publicados en el idioma equivocado`);
+    for (const name of mistagged) console.warn(`    ${name}`);
+  }
 }
 
 function validateStatueIsland(indexHtml, pageName, statueScript) {

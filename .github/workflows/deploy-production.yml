@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   deploy:
@@ -33,6 +34,33 @@ jobs:
           fi
 
       - uses: actions/checkout@v6
+
+      - name: Require a green CI for this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 70); do
+            run="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --limit 1 \
+              --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')"
+            status="${run%% *}"
+            conclusion="${run##* }"
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                echo "CI en verde para $GITHUB_SHA"
+                exit 0
+              fi
+              echo "CI termino en '$conclusion' para $GITHUB_SHA. Produccion no se publica."
+              echo "Para publicar de todos modos, ejecuta este workflow con workflow_dispatch."
+              exit 1
+            fi
+            echo "CI en estado '$status'. Espera $attempt de 70."
+            sleep 30
+          done
+          echo "CI no termino dentro del margen de espera para $GITHUB_SHA"
+          exit 1
 
       - uses: actions/setup-node@v6
         with:
@@ -319,6 +347,17 @@ jobs:
             cp -p react-home/.htaccess "$release/.htaccess"
             echo "Preserved the existing react-home/.htaccess"
           fi
+          if ! grep -q 'hyper-html-revalidation' "$release/.htaccess" 2>/dev/null; then
+            {
+              printf '\n# hyper-html-revalidation\n'
+              printf '<IfModule mod_headers.c>\n'
+              printf '  <FilesMatch "\\.html$">\n'
+              printf '    Header set Cache-Control "public, max-age=0, must-revalidate"\n'
+              printf '  </FilesMatch>\n'
+              printf '</IfModule>\n'
+            } >> "$release/.htaccess"
+            echo "HTML revalidation headers added to .htaccess"
+          fi
           rm -rf ./react-home-previous
           if [ -e react-home ]; then
             mv ./react-home ./react-home-previous
@@ -397,11 +436,32 @@ jobs:
             echo "OK $url ($status $ctype $size bytes)"
           }
 
+          check_visitor() {
+            local url="$1"
+            local body
+            if ! body="$(curl --fail --silent --show-error --location \
+              --retry 3 --retry-delay 6 --retry-all-errors \
+              --connect-timeout 15 --max-time 120 "$url")"; then
+              echo "Aviso TD-011: no se pudo consultar $url sin invalidar cache"
+              return 0
+            fi
+            case "$body" in
+              *"$VERIFY_ASSET_PATH"*)
+                echo "OK visitante $url"
+                ;;
+              *)
+                echo "Aviso TD-011: el CDN sigue sirviendo HTML anterior en $url"
+                echo "El origen esta actualizado. Falta purgar el CDN para que el publico lo vea."
+                ;;
+            esac
+          }
+
           check_page "$base/?deploy=${GITHUB_SHA}" "$VERIFY_ASSET_PATH"
           check_page "$base/portfolio/salud/?deploy=${GITHUB_SHA}" '<html lang="es"'
           check_page "$base/en/portfolio/salud/?deploy=${GITHUB_SHA}" '<html lang="en"'
           check_page "$base${VERIFY_BLOG_PATH}?deploy=${GITHUB_SHA}" 'data-blog-prose'
           check_asset "$base$VERIFY_ASSET_PATH"
+          check_visitor "$base/"
 
           if [ "$failures" -ne 0 ]; then
             echo "HTTP verification failed on $failures checks"
