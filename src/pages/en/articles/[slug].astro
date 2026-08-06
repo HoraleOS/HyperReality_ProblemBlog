@@ -1,0 +1,27 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/layout/Header.astro';
+import BlogLanding from '../../../components/pages/BlogLanding.astro';
+import { getAllArticles, type BlogArticle } from '../../../features/cms/posts';
+
+export async function getStaticPaths() {
+  const articles = await getAllArticles('en');
+
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props as { article: BlogArticle };
+---
+
+<Layout
+  title={`${article.title} | Hyper Reality`}
+  description={article.excerpt}
+  lang="en"
+  showPreloader={false}
+>
+  <Header />
+  <BlogLanding locale="en" article={article} />
+</Layout>

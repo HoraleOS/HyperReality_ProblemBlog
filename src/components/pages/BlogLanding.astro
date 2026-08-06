@@ -1,0 +1,227 @@
+---
+import type { Locale } from '../../i18n/types';
+import type { BlogArticle } from '../../features/cms/posts';
+
+interface Props {
+  locale: Locale;
+  article: BlogArticle;
+}
+
+const { locale, article } = Astro.props;
+
+const labels = {
+  es: { readingTime: 'min de lectura', published: 'Publicado el' },
+  en: { readingTime: 'min read', published: 'Published on' },
+}[locale];
+
+const publishedLabel = new Date(article.publishedAt).toLocaleDateString(
+  locale === 'en' ? 'en-US' : 'es-ES',
+  { year: 'numeric', month: 'long', day: 'numeric' },
+);
+---
+
+<main data-blog-landing style={`--blog-accent:${article.accent}`}>
+  <article>
+    <header data-blog-header>
+      <p data-blog-eyebrow>{article.categoryLabel}</p>
+      <h1 data-blog-title>{article.title}</h1>
+      <p data-blog-meta>
+        <time datetime={article.publishedAt}>{publishedLabel}</time>
+        <span aria-hidden="true">·</span>
+        <span>{article.readingMinutes} {labels.readingTime}</span>
+      </p>
+    </header>
+
+    <figure data-blog-cover>
+      <img
+        src={article.cover.url}
+        alt={article.cover.alt}
+        width={article.cover.width}
+        height={article.cover.height}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </figure>
+
+    <div data-blog-prose set:html={article.content} />
+  </article>
+</main>
+
+<style>
+  [data-blog-landing] {
+    display: block;
+    padding: 6rem 1rem 4rem;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  [data-blog-landing] article {
+    max-width: 44rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  [data-blog-header] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  [data-blog-eyebrow] {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blog-accent, var(--color-accent));
+    margin: 0;
+  }
+
+  [data-blog-title] {
+    font-size: clamp(1.85rem, 6vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  [data-blog-meta] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--color-muted-foreground);
+    margin: 0;
+  }
+
+  [data-blog-cover] {
+    margin: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--color-card);
+  }
+
+  [data-blog-cover] img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  [data-blog-prose] {
+    display: flow-root;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--color-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  [data-blog-prose] :global(p),
+  [data-blog-prose] :global(ul),
+  [data-blog-prose] :global(ol),
+  [data-blog-prose] :global(blockquote),
+  [data-blog-prose] :global(pre),
+  [data-blog-prose] :global(figure) {
+    margin: 0 0 1.4em;
+  }
+
+  [data-blog-prose] :global(h2),
+  [data-blog-prose] :global(h3),
+  [data-blog-prose] :global(h4) {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 2.2em 0 0.7em;
+  }
+
+  [data-blog-prose] :global(h2) {
+    font-size: clamp(1.35rem, 4vw, 1.85rem);
+  }
+
+  [data-blog-prose] :global(h3) {
+    font-size: clamp(1.15rem, 3.2vw, 1.4rem);
+  }
+
+  [data-blog-prose] :global(h4) {
+    font-size: 1.05rem;
+  }
+
+  [data-blog-prose] :global(ul),
+  [data-blog-prose] :global(ol) {
+    padding-left: 1.35rem;
+  }
+
+  [data-blog-prose] :global(li) {
+    margin-bottom: 0.5em;
+  }
+
+  [data-blog-prose] :global(a) {
+    color: var(--blog-accent, var(--color-accent));
+    text-underline-offset: 0.2em;
+  }
+
+  [data-blog-prose] :global(a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  [data-blog-prose] :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    margin: 1.6em auto;
+  }
+
+  [data-blog-prose] :global(blockquote) {
+    border-left: 3px solid var(--blog-accent, var(--color-accent));
+    padding-left: 1rem;
+    color: var(--color-muted-foreground);
+    font-style: italic;
+  }
+
+  [data-blog-prose] :global(hr) {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 2.5em 0;
+  }
+
+  [data-blog-prose] :global(pre) {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-card);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  [data-blog-prose] :global(code) {
+    font-size: 0.92em;
+  }
+
+  [data-blog-prose] :global(figcaption) {
+    font-size: 0.85rem;
+    color: var(--color-muted-foreground);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    [data-blog-landing] {
+      padding: 8rem 2rem 5rem;
+    }
+
+    [data-blog-landing] article {
+      gap: 2.75rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    [data-blog-landing] {
+      padding: 9rem 2rem 6rem;
+    }
+
+    [data-blog-prose] {
+      font-size: 1.125rem;
+    }
+  }
+</style>
