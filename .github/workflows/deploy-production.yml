@@ -137,6 +137,19 @@ jobs:
               exit 1
             fi
           done
+          es_articles="$(find dist/articulos -mindepth 2 -name index.html 2>/dev/null | wc -l)"
+          en_articles="$(find dist/en/articles -mindepth 2 -name index.html 2>/dev/null | wc -l)"
+          if [ "$es_articles" -lt 50 ] || [ "$en_articles" -lt 50 ]; then
+            echo "Too few blog articles built: $es_articles in Spanish and $en_articles in English"
+            echo "The CMS probably returned an incomplete set"
+            exit 1
+          fi
+          blog_page="$(find dist/articulos -mindepth 2 -name index.html | sort | head -n 1)"
+          blog_path="/${blog_page#dist/}"
+          blog_path="${blog_path%index.html}"
+          echo "VERIFY_BLOG_PATH=$blog_path" >> "$GITHUB_ENV"
+          echo "Blog verified: $es_articles Spanish and $en_articles English articles"
+
           assets="$(grep -oE '/_astro/[A-Za-z0-9._-]+\.(css|js)' dist/index.html || true)"
           asset="${assets%%$'\n'*}"
           if [ -z "$asset" ]; then
@@ -386,6 +399,7 @@ jobs:
           check_page "$base/?deploy=${GITHUB_SHA}" "$VERIFY_ASSET_PATH"
           check_page "$base/portfolio/salud/?deploy=${GITHUB_SHA}" '<html lang="es"'
           check_page "$base/en/portfolio/salud/?deploy=${GITHUB_SHA}" '<html lang="en"'
+          check_page "$base${VERIFY_BLOG_PATH}?deploy=${GITHUB_SHA}" 'data-blog-prose'
           check_asset "$base$VERIFY_ASSET_PATH"
 
           if [ "$failures" -ne 0 ]; then

@@ -80,6 +80,54 @@ export function sanitizeArticleHtml(html: string, siteOrigin?: string): string {
   return result.trim();
 }
 
+export interface ArticleHeading {
+  id: string;
+  text: string;
+}
+
+const HEADING_MAX_CHARS = 90;
+
+function slugifyHeading(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+function truncate(value: string): string {
+  if (value.length <= HEADING_MAX_CHARS) return value;
+  return `${value.slice(0, HEADING_MAX_CHARS).replace(/\s+\S*$/, '')}…`;
+}
+
+export function withHeadingAnchors(html: string): {
+  html: string;
+  headings: ArticleHeading[];
+} {
+  const headings: ArticleHeading[] = [];
+  const used = new Map<string, number>();
+
+  const withAnchors = html.replace(/<h2>([\s\S]*?)<\/h2>/gi, (match, inner: string) => {
+    const text = inner
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) return match;
+
+    const base = slugifyHeading(text) || 'seccion';
+    const seen = used.get(base) ?? 0;
+    used.set(base, seen + 1);
+    const id = seen === 0 ? base : `${base}-${seen + 1}`;
+
+    headings.push({ id, text: truncate(text) });
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+
+  return { html: withAnchors, headings };
+}
+
 export function estimateReadingMinutes(html: string): number {
   const words = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
     .split(/\s+/)

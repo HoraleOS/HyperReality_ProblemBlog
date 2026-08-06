@@ -86,6 +86,19 @@ export interface TranslationSchema {
     tagContent3d: string;
     empty: string;
     viewAll: string;
+    article: {
+      publishedOn: string;
+      readingTime: string;
+      tableOfContents: string;
+      tableOfContentsNav: string;
+      share: string;
+      shareOn: string;
+      contactCta: string;
+      siblingsNav: string;
+      previous: string;
+      next: string;
+      coverAlt: string;
+    };
   };
   contact: {
     label: string;

@@ -1,0 +1,148 @@
+---
+import type { ArticleHeading } from '../../../features/cms/sanitize';
+
+interface Props {
+  headings: ArticleHeading[];
+  title: string;
+  navLabel: string;
+}
+
+const { headings, title, navLabel } = Astro.props;
+---
+
+<nav data-blog-toc aria-label={navLabel}>
+  <p data-blog-toc-title>{title}</p>
+  <ol data-blog-toc-list>
+    {
+      headings.map((heading, index) => (
+        <li>
+          <a href={`#${heading.id}`} data-blog-toc-link data-target={heading.id}>
+            <span data-blog-toc-index aria-hidden="true">
+              {index + 1}
+            </span>
+            <span data-blog-toc-text>{heading.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  [data-blog-toc] {
+    border-left: 3px solid var(--blog-accent-text, var(--color-accent));
+    border-radius: 0.5rem;
+    background: var(--color-card);
+    padding: 1.15rem 1.15rem 1.25rem;
+  }
+
+  [data-blog-toc-title] {
+    margin: 0 0 0.9rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  [data-blog-toc-list] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-height: 21rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-blog-toc-link] {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0.55rem;
+    align-items: start;
+    color: var(--color-muted-foreground);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-decoration: none;
+    padding: 0.15rem 0;
+  }
+
+  [data-blog-toc-index] {
+    color: var(--blog-accent-text, var(--color-accent));
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  [data-blog-toc-link]:hover [data-blog-toc-text],
+  [data-blog-toc-link]:focus-visible [data-blog-toc-text] {
+    color: var(--color-foreground);
+  }
+
+  [data-blog-toc-link]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+
+  [data-blog-toc-link][aria-current='true'] {
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-blog-toc-link] {
+      transition: color 0.2s ease;
+    }
+  }
+</style>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-blog-toc-link]'));
+
+  if (links.length) {
+    const ids = [...new Set(links.map((link) => link.dataset.target ?? '').filter(Boolean))];
+    const targets = ids
+      .map((id) => document.getElementById(id))
+      .filter((element): element is HTMLElement => Boolean(element));
+
+    let current = '';
+    let frame = 0;
+
+    const apply = (id: string) => {
+      if (id === current) return;
+      current = id;
+      links.forEach((link) => {
+        if (link.dataset.target === id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    const resolve = () => {
+      frame = 0;
+      if (!targets.length) return;
+
+      const threshold = window.innerHeight * 0.3;
+      let active = targets[0];
+
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= threshold) active = target;
+        else break;
+      }
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+      apply(atBottom ? targets[targets.length - 1].id : active.id);
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(resolve);
+    };
+
+    resolve();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('hashchange', schedule);
+  }
+</script>

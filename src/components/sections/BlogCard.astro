@@ -4,11 +4,10 @@ import type { BlogPost } from '../../features/cms/posts';
 interface Props {
   post: BlogPost;
   index: number;
-  openInNewTab: string;
   tagsLabel: string;
 }
 
-const { post, index, openInNewTab, tagsLabel } = Astro.props;
+const { post, index, tagsLabel } = Astro.props;
 const displayIndex = String(index + 1).padStart(2, '0');
 const isPortrait = post.cover.height > post.cover.width;
 const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
@@ -22,25 +21,12 @@ const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
   </div>
 
   <h3 class="blog-card__title">
-    <a
-      class="blog-card__link"
-      href={post.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${post.title} ${openInNewTab}`}
-    >
+    <a class="blog-card__link" href={post.path}>
       {post.title}
     </a>
   </h3>
 
-  <a
-    class="blog-card__frame"
-    href={post.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    tabindex="-1"
-    aria-hidden="true"
-  >
+  <a class="blog-card__frame" href={post.path} tabindex="-1" aria-hidden="true">
     <div class="blog-card__gradient">
       <p class="blog-card__excerpt">{post.excerpt}</p>
       <div class:list={['blog-card__window', { 'blog-card__window--portrait': isPortrait }]}>

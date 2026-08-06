@@ -3,7 +3,12 @@ import { useTranslations } from '../../i18n/utils';
 import { blogPostSeeds, type BlogPostImage } from '../../config/blogPosts';
 import { CmsError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
-import { estimateReadingMinutes, sanitizeArticleHtml } from './sanitize';
+import {
+  estimateReadingMinutes,
+  sanitizeArticleHtml,
+  withHeadingAnchors,
+  type ArticleHeading,
+} from './sanitize';
 
 export interface BlogPost {
   id: string;
@@ -23,6 +28,7 @@ export interface BlogPost {
 export interface BlogArticle extends BlogPost {
   content: string;
   readingMinutes: number;
+  headings: ArticleHeading[];
 }
 
 interface GetLatestPostsOptions {
@@ -31,7 +37,9 @@ interface GetLatestPostsOptions {
 }
 
 const ACCENTS = ['#f97316', '#10b981', '#d946ef', '#3b82f6'];
-const WP_PER_PAGE = 100;
+const WP_PER_PAGE = 50;
+const WP_MAX_ATTEMPTS = 3;
+const WP_RETRY_BASE_MS = 800;
 
 export const BLOG_SEGMENT: Record<Locale, string> = {
   es: 'articulos',
@@ -198,20 +206,50 @@ function buildPostsEndpoint(
   return endpoint;
 }
 
+function isRetryable(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
 async function fetchWpPage(endpoint: URL): Promise<{ posts: WpRestPost[]; totalPages: number }> {
-  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    throw new CmsError(
-      `WordPress responded ${response.status} for ${endpoint.pathname}`,
-      'CMS_POSTS_UNAVAILABLE',
-      response.status,
+  let lastStatus = 0;
+
+  for (let attempt = 1; attempt <= WP_MAX_ATTEMPTS; attempt += 1) {
+    let response: Response;
+    try {
+      response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+    } catch (error) {
+      if (attempt === WP_MAX_ATTEMPTS) {
+        throw new CmsError(
+          `WordPress unreachable for ${endpoint.pathname}${endpoint.search}: ${String(error)}`,
+          'CMS_POSTS_UNREACHABLE',
+          503,
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, WP_RETRY_BASE_MS * attempt));
+      continue;
+    }
+
+    if (response.ok) {
+      return {
+        posts: (await response.json()) as WpRestPost[],
+        totalPages: Number(response.headers.get('x-wp-totalpages') ?? '1') || 1,
+      };
+    }
+
+    lastStatus = response.status;
+    if (!isRetryable(response.status) || attempt === WP_MAX_ATTEMPTS) break;
+
+    logger.warn(
+      `CMS: WordPress responded ${response.status} for ${endpoint.pathname}${endpoint.search}, retrying (${attempt}/${WP_MAX_ATTEMPTS})`,
     );
+    await new Promise((resolve) => setTimeout(resolve, WP_RETRY_BASE_MS * attempt));
   }
 
-  return {
-    posts: (await response.json()) as WpRestPost[],
-    totalPages: Number(response.headers.get('x-wp-totalpages') ?? '1') || 1,
-  };
+  throw new CmsError(
+    `WordPress responded ${lastStatus} for ${endpoint.pathname}${endpoint.search}`,
+    'CMS_POSTS_UNAVAILABLE',
+    lastStatus,
+  );
 }
 
 async function fetchWpPosts(baseUrl: string, locale: Locale, limit: number): Promise<BlogPost[]> {
@@ -273,6 +311,7 @@ export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
       ...post,
       content: '',
       readingMinutes: 1,
+      headings: [],
     }));
   }
 
@@ -280,11 +319,14 @@ export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
 
   return sortByNewest(
     raw.map((post) => {
-      const html = post.content?.rendered ?? '';
+      const rawHtml = post.content?.rendered ?? '';
+      const { html, headings } = withHeadingAnchors(sanitizeArticleHtml(rawHtml, siteOrigin));
+
       return {
         ...mapWpPostToBlogPost(post, locale),
-        content: sanitizeArticleHtml(html, siteOrigin),
-        readingMinutes: estimateReadingMinutes(html),
+        content: html,
+        readingMinutes: estimateReadingMinutes(rawHtml),
+        headings,
       };
     }),
   );

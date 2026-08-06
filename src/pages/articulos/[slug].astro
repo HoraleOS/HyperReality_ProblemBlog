@@ -7,13 +7,24 @@ import { getAllArticles, type BlogArticle } from '../../features/cms/posts';
 export async function getStaticPaths() {
   const articles = await getAllArticles('es');
 
-  return articles.map((article) => ({
+  return articles.map((article, index) => ({
     params: { slug: article.slug },
-    props: { article },
+    props: {
+      article,
+      prev: articles[(index - 1 + articles.length) % articles.length],
+      next: articles[(index + 1) % articles.length],
+    },
   }));
 }
 
-const { article } = Astro.props as { article: BlogArticle };
+const { article, prev, next } = Astro.props as {
+  article: BlogArticle;
+  prev: BlogArticle;
+  next: BlogArticle;
+};
+
+const shareUrl = new URL(article.path, Astro.site ?? Astro.url.origin).href;
+const hasSiblings = prev.slug !== article.slug && next.slug !== article.slug;
 ---
 
 <Layout
@@ -23,5 +34,11 @@ const { article } = Astro.props as { article: BlogArticle };
   showPreloader={false}
 >
   <Header />
-  <BlogLanding locale="es" article={article} />
+  <BlogLanding
+    locale="es"
+    article={article}
+    shareUrl={shareUrl}
+    prev={hasSiblings ? { name: prev.title, href: prev.path } : undefined}
+    next={hasSiblings ? { name: next.title, href: next.path } : undefined}
+  />
 </Layout>

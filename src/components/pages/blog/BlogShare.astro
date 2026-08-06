@@ -1,0 +1,87 @@
+---
+import { shareTargets } from '../../../config/blogShare';
+
+interface Props {
+  url: string;
+  title: string;
+  heading: string;
+  shareOnLabel: string;
+}
+
+const { url, title, heading, shareOnLabel } = Astro.props;
+---
+
+<section data-blog-share aria-label={heading}>
+  <h2 data-blog-share-title>{heading}</h2>
+  <ul data-blog-share-list>
+    {
+      shareTargets.map((target) => (
+        <li>
+          <a
+            href={target.build(url, title)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${shareOnLabel} ${target.label}`}
+          >
+            <Fragment set:html={target.icon} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  [data-blog-share] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  [data-blog-share-title] {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  [data-blog-share-list] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  [data-blog-share-list] a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    color: var(--color-muted-foreground);
+  }
+
+  [data-blog-share-list] a:hover,
+  [data-blog-share-list] a:focus-visible {
+    color: var(--color-foreground);
+    border-color: var(--blog-accent-text, var(--color-accent));
+  }
+
+  [data-blog-share-list] a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-blog-share-list] a {
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+    }
+  }
+</style>
