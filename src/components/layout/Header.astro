@@ -26,7 +26,9 @@ const items = [
     link: sectionHref('clientes'),
   },
   { label: t.navigation.contact, ariaLabel: t.navigation.contact, link: sectionHref('contacto') },
-  { label: t.navigation.blog, ariaLabel: t.navigation.blog, link: sectionHref('blog') },
+  ...(isHome
+    ? [{ label: t.navigation.blog, ariaLabel: t.navigation.blog, link: sectionHref('blog') }]
+    : []),
 ];
 ---
 
