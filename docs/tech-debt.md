@@ -14,6 +14,8 @@ La corrección consistió en regenerar `SSH_HOST`, `SSH_PORT` y `SSH_KNOWN_HOSTS
 
 Queda una lección operativa: entre el 2026-07-28 y el 2026-08-05 el sitio se publicó a mano mientras el pipeline fallaba en silencio, porque `deploy-production.yml` y `ci.yml` disparan en paralelo sin dependencia entre sí y nadie revisaba los runs. Un `main` rojo no detiene una publicación, y un despliegue fallido no detiene un merge.
 
+El Blueprint de Render se retiró el 2026-08-06 porque ese entorno ya no se usa. Producción se publica únicamente desde GitHub Actions hacia GoDaddy. Los respaldos `RENDER_EXTERNAL_URL` de `astro.config.mjs` y `scripts/validate-build.mjs` quedan inertes: sin esa variable, ambos resuelven `SITE_URL` y, en su defecto, el dominio de producción.
+
 El workflow usa el método documentado para este hosting: usuario y contraseña SSH/SFTP, sin llave privada. El secreto `SSH_PRIVATE_KEY` del environment `production` no tiene consumidor, porque `SSH_OPTS` fuerza `PubkeyAuthentication=no`, y debe eliminarse: es una credencial vigente que nadie usa.
 
 ## Controles vigentes
@@ -24,7 +26,7 @@ El workflow usa el método documentado para este hosting: usuario y contraseña 
 - La experiencia entre 1024 y 1279 px se mantiene deliberadamente en el layout adaptable sin escena 3D; es una decisión de producto y rendimiento, no una deuda técnica.
 - El grafo completo de la escena 3D y su hidratación tienen presupuestos de tamaño verificados automáticamente después de cada build.
 - La integridad SHA-256 del GLB fuente y del artefacto publicado en `dist` se valida durante el build.
-- El Blueprint de Render versiona el build reproducible, publica `dist` y declara `model/gltf-binary` para los GLB.
+- Cada landing de artículo se audita después del build: prosa con texto real, con algún bloque de contenido, sin scripts, iframes, contenedores, clases ni atributos heredados del editor, y con identificadores de encabezado únicos.
 - El guardián de consola E2E no ignora errores de React Three Fiber. La escena carga en desarrollo sin `dispatcher.getOwner is not a function`.
 - Typecheck, ESLint, Prettier, build y Playwright forman parte del flujo de calidad del repositorio.
 - Móvil y tablet están separados por orientación en una tabla única de device classes documentada en `docs/architecture.md`, con proyectos de Playwright por clase.

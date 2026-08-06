@@ -11,6 +11,9 @@ const SITE_URL = new URL(
   process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://hyperrealitycompany.com',
 );
 const KIB = 1024;
+const ARTICLE_PAGE = /^(articulos|en\/articles)\/[^/]+\/index\.html$/;
+const PROSE_MIN_CHARS = 200;
+const PROSE_BLOCK = /<(p|h2|h3|h4|ul|ol|blockquote|figure|table|pre)[\s>]/i;
 
 const budgets = {
   standard: { raw: 500000, gzip: 150 * KIB, brotli: 125 * KIB },
@@ -127,6 +130,41 @@ function validatePageMetadata(indexHtml, pageName, expectedUrl) {
   }
 }
 
+function validateArticleProse(indexHtml, pageName) {
+  const prose = indexHtml.match(/<div data-blog-prose[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  if (prose === undefined) throw new Error(`${pageName} no expone el contenedor de prosa`);
+
+  const text = prose
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length < PROSE_MIN_CHARS) {
+    throw new Error(
+      `${pageName} tiene la prosa vacia o demasiado corta: ${text.length} caracteres`,
+    );
+  }
+  if (!PROSE_BLOCK.test(prose)) throw new Error(`${pageName} no tiene bloques de contenido`);
+
+  const forbidden = [
+    ['scripts', /<script/i],
+    ['iframes', /<iframe/i],
+    ['contenedores del editor', /<div/i],
+    ['estilos en linea', /\sstyle\s*=/i],
+    ['clases heredadas', /\sclass\s*=/i],
+    ['atributos data heredados', /\sdata-[a-z-]+\s*=/i],
+  ];
+
+  for (const [label, pattern] of forbidden) {
+    if (pattern.test(prose)) throw new Error(`${pageName} conserva ${label} despues de sanear`);
+  }
+
+  const ids = [...prose.matchAll(/<h2 id="([^"]+)"/gi)].map((match) => match[1]);
+  if (ids.length !== new Set(ids).size) {
+    throw new Error(`${pageName} repite identificadores de encabezado`);
+  }
+}
+
 function validateStatueIsland(indexHtml, pageName, statueScript) {
   const statueIsland = indexHtml.match(
     /<astro-island\b[^>]*component-url="\/_astro\/StatueScene\.[^"]+\.js"[^>]*>/,
@@ -196,11 +234,19 @@ if (digest(sourceModel) !== digest(builtModel)) {
 
 const htmlUrls = await findHtmlFiles(DIST_URL);
 if (htmlUrls.length === 0) throw new Error('El build no contiene paginas HTML');
+let articlePages = 0;
 for (const htmlUrl of htmlUrls) {
   const pageName = decodeURIComponent(htmlUrl.pathname.slice(DIST_URL.pathname.length));
   const indexHtml = await readFile(htmlUrl, 'utf8');
   validatePageMetadata(indexHtml, pageName, expectedCanonicalUrl(htmlUrl));
+
+  if (ARTICLE_PAGE.test(pageName)) {
+    validateArticleProse(indexHtml, pageName);
+    articlePages += 1;
+  }
 }
+
+if (articlePages === 0) throw new Error('El build no contiene landings de articulos');
 
 const rendererNames = new Set();
 for (const indexUrl of INDEX_URLS) {
@@ -227,4 +273,5 @@ console.log(
   `Hidratacion 3D validada: ${hydrationNames.size} bundles, ${statueHydrationSizes.raw} bytes raw, ${statueHydrationSizes.gzip} bytes gzip y ${statueHydrationSizes.brotli} bytes Brotli`,
 );
 console.log(`Metadatos SEO validados: ${htmlUrls.length} paginas en ${SITE_URL.origin}`);
+console.log(`Articulos validados: ${articlePages} landings con prosa saneada`);
 console.log(`Build validado: ${scriptNames.length} bundles y GLB ${digest(builtModel)}`);
