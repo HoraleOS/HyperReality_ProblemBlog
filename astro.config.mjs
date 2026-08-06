@@ -16,6 +16,10 @@ export default defineConfig({
 
   devToolbar: { enabled: false },
 
+  image: {
+    remotePatterns: [{ protocol: 'https', hostname: 'hyperrealitycompany.com' }],
+  },
+
   vite: {
     plugins: [tailwindcss()],
     build: {
