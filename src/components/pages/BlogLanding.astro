@@ -4,18 +4,16 @@ import { useTranslations } from '../../i18n/utils';
 import type { BlogArticle } from '../../features/cms/posts';
 import BlogToc from './blog/BlogToc.astro';
 import BlogShare from './blog/BlogShare.astro';
-import DetailSiblingNav from './detail/DetailSiblingNav.astro';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
+import { Icon } from 'astro-icon/components';
 
 interface Props {
   locale: Locale;
   article: BlogArticle;
   shareUrl: string;
-  prev?: { name: string; href: string };
-  next?: { name: string; href: string };
 }
 
-const { locale, article, shareUrl, prev, next } = Astro.props;
+const { locale, article, shareUrl } = Astro.props;
 const t = useTranslations(locale).blog.article;
 
 const publishedLabel = new Date(article.publishedAt).toLocaleDateString(
@@ -26,6 +24,12 @@ const publishedLabel = new Date(article.publishedAt).toLocaleDateString(
 const hasToc = article.headings.length >= 2;
 const homePath = locale === 'en' ? '/en/' : '/';
 const contactHref = `${homePath}#contacto`;
+const backHref = `${homePath}#blog`;
+
+const titleWords = article.title.split(/\s+/).filter(Boolean);
+const accentCount = titleWords.length > 6 ? 3 : titleWords.length > 3 ? 2 : 0;
+const titleLead = titleWords.slice(0, titleWords.length - accentCount).join(' ');
+const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCount).join(' ') : '';
 ---
 
 <main
@@ -36,8 +40,9 @@ const contactHref = `${homePath}#contacto`;
   <div data-blog-grid>
     <article data-blog-main>
       <header data-blog-header>
-        <p data-blog-eyebrow>{article.categoryLabel}</p>
-        <h1 data-blog-title>{article.title}</h1>
+        <h1 data-blog-title>
+          {titleLead}{titleAccent && <span data-blog-title-accent> {titleAccent}</span>}
+        </h1>
         <p data-blog-meta>
           <time datetime={article.publishedAt}>{t.publishedOn} {publishedLabel}</time>
           <span aria-hidden="true">·</span>
@@ -48,10 +53,11 @@ const contactHref = `${homePath}#contacto`;
       <figure data-blog-cover>
         <img
           src={article.cover.url}
+          srcset={article.cover.srcset}
+          sizes="(min-width: 1280px) 46rem, (min-width: 768px) 44rem, 100vw"
           alt={article.cover.alt || t.coverAlt}
           width={article.cover.width}
           height={article.cover.height}
-          fetchpriority="high"
           decoding="async"
         />
       </figure>
@@ -82,19 +88,10 @@ const contactHref = `${homePath}#contacto`;
 
       <BlogShare url={shareUrl} title={article.title} heading={t.share} shareOnLabel={t.shareOn} />
 
-      {
-        prev && next && (
-          <section data-blog-siblings aria-label={t.siblingsNav}>
-            <DetailSiblingNav
-              kind="portfolio"
-              prevLabel={t.previous}
-              nextLabel={t.next}
-              prev={prev}
-              next={next}
-            />
-          </section>
-        )
-      }
+      <a data-blog-back href={backHref}>
+        <Icon name="lucide:arrow-left" aria-hidden="true" />
+        <span>{t.back}</span>
+      </a>
     </article>
 
     {
@@ -122,11 +119,36 @@ const contactHref = `${homePath}#contacto`;
 
 <style>
   [data-blog-landing] {
+    position: relative;
+    z-index: 1;
     display: block;
-    padding: 6rem 1rem 4rem;
-    background: var(--color-background);
+    padding: 5rem 1rem 4rem;
     color: var(--color-foreground);
     --blog-accent-text: var(--blog-accent, var(--color-accent));
+  }
+
+  [data-detail-scroll-hint] {
+    display: none;
+  }
+
+  @media (max-width: 1279px) {
+    :global(html[data-mobile-scroll-indicator-active]) [data-detail-scroll-hint] {
+      position: fixed;
+      right: calc(
+        max(1rem, env(safe-area-inset-right)) + var(--scroll-indicator-visual-inset-right, 0px) +
+          2.1rem
+      );
+      bottom: calc(
+        max(1rem, env(safe-area-inset-bottom)) + var(--scroll-indicator-visual-inset, 0px) + 1.2rem
+      );
+      z-index: 40;
+      display: block;
+      pointer-events: none;
+    }
+
+    :global(html[data-scroll-hint-dismissed]) [data-detail-scroll-hint] {
+      display: none;
+    }
   }
 
   :global([data-theme='light']) [data-blog-landing] {
@@ -154,20 +176,16 @@ const contactHref = `${homePath}#contacto`;
     gap: 0.85rem;
   }
 
-  [data-blog-eyebrow] {
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--blog-accent-text);
-    margin: 0;
-  }
-
   [data-blog-title] {
     font-size: clamp(1.85rem, 6vw, 3.25rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
     text-wrap: balance;
     margin: 0;
+  }
+
+  [data-blog-title-accent] {
+    color: var(--color-primary);
   }
 
   [data-blog-meta] {
@@ -215,8 +233,46 @@ const contactHref = `${homePath}#contacto`;
     color: var(--color-muted-foreground);
   }
 
-  [data-blog-siblings] {
-    padding-top: 1rem;
+  [data-blog-back] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    align-self: flex-start;
+    padding: 0.75rem 1.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: linear-gradient(
+      to right,
+      var(--color-primary) 50%,
+      color-mix(in srgb, var(--color-foreground) 8%, transparent) 50%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    color: var(--color-foreground);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  [data-blog-back]:hover,
+  [data-blog-back]:focus-visible {
+    background-position: 0% 0;
+    color: var(--color-primary-foreground);
+    border-color: var(--color-primary);
+  }
+
+  [data-blog-back]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-blog-back] {
+      transition:
+        background-position 0.4s ease,
+        color 0.3s ease,
+        border-color 0.25s ease;
+    }
   }
 
   [data-blog-prose] {
@@ -333,9 +389,9 @@ const contactHref = `${homePath}#contacto`;
     }
 
     [data-blog-landing][data-has-toc] [data-blog-grid] {
-      grid-template-columns: minmax(0, 1fr) 20rem;
-      gap: 3.5rem;
-      max-width: 72rem;
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      gap: 3rem;
+      max-width: 76rem;
     }
 
     [data-blog-landing][data-has-toc] [data-blog-toc-inline] {
@@ -358,17 +414,38 @@ const contactHref = `${homePath}#contacto`;
     [data-blog-aside-cta] {
       display: block;
       text-align: center;
-      padding: 0.85rem 1rem;
-      border-radius: 0.5rem;
-      background: var(--color-primary);
+      padding: 0.9rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--color-primary);
+      background: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-foreground) 8%, transparent) 50%,
+        var(--color-primary) 50%
+      );
+      background-size: 200% 100%;
+      background-position: 100% 0;
       color: var(--color-primary-foreground);
       font-weight: 600;
       text-decoration: none;
     }
 
+    [data-blog-aside-cta]:hover,
+    [data-blog-aside-cta]:focus-visible {
+      background-position: 0% 0;
+      color: var(--color-foreground);
+    }
+
     [data-blog-aside-cta]:focus-visible {
       outline: 2px solid var(--color-focus);
       outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      [data-blog-aside-cta] {
+        transition:
+          background-position 0.4s ease,
+          color 0.3s ease;
+      }
     }
 
     [data-blog-prose] {

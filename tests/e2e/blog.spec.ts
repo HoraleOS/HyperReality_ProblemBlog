@@ -1,5 +1,4 @@
 import { test, expect, type Page } from '@playwright/test';
-import { scrollWindowTo } from './helpers';
 
 async function openFirstArticle(page: Page): Promise<string> {
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
@@ -163,8 +162,9 @@ test('el contraste del texto se mantiene en tema claro y oscuro', async ({ page 
 
       return {
         prose: read('[data-blog-prose] p'),
-        eyebrow: read('[data-blog-eyebrow]'),
+        titleAccent: read('[data-blog-title-accent]'),
         meta: read('[data-blog-meta]'),
+        tocLink: read('[data-blog-toc-link]'),
       };
     });
   };
@@ -173,21 +173,98 @@ test('el contraste del texto se mantiene en tema claro y oscuro', async ({ page 
     const ratios = await measure(theme);
     expect(ratios.prose, `prosa en tema ${theme}`).toBeGreaterThanOrEqual(4.5);
     expect(ratios.meta, `meta en tema ${theme}`).toBeGreaterThanOrEqual(4.5);
-    expect(ratios.eyebrow, `eyebrow en tema ${theme}`).toBeGreaterThanOrEqual(4.5);
+    if (ratios.titleAccent) {
+      expect(ratios.titleAccent, `titulo destacado en tema ${theme}`).toBeGreaterThanOrEqual(3);
+    }
+    if (ratios.tocLink) {
+      expect(ratios.tocLink, `indice en tema ${theme}`).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 
-test('la navegacion entre articulos lleva a otra landing de blog', async ({ page }) => {
+test('solo existe el boton de volver, sin navegacion entre articulos', async ({ page }) => {
   await openFirstArticle(page);
 
-  const next = page.locator('[data-detail-sibling-next]');
-  const count = await next.count();
-  test.skip(count === 0, 'solo hay un articulo publicado');
+  await expect(page.locator('[data-detail-siblings-pill]')).toHaveCount(0);
 
-  const href = await next.getAttribute('href');
-  expect(href).toMatch(/^\/(en\/articles|articulos)\//);
+  const back = page.locator('[data-blog-back]');
+  await expect(back).toHaveCount(1);
+  await expect(back).toHaveAttribute('href', /#blog$/);
+  await expect(back).toBeVisible();
+});
 
-  await scrollWindowTo(page, 0);
-  await next.click();
-  await expect(page.locator('[data-blog-landing]')).toBeVisible();
+test('la portada no descarga la imagen original de WordPress', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const cover = page.locator('[data-blog-cover] img');
+  await expect(cover).toHaveAttribute('srcset', /\d+w/);
+  await expect(cover).not.toHaveAttribute('fetchpriority', 'high');
+
+  const used = await cover.evaluate((img: HTMLImageElement) => ({
+    natural: img.naturalWidth,
+    current: img.currentSrc,
+  }));
+
+  expect(used.natural).toBeLessThanOrEqual(1600);
+});
+
+test('el glow del cursor queda por detras del contenido', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const stacking = await page.evaluate(() => {
+    const landing = document.querySelector('[data-blog-landing]');
+    const styles = landing ? getComputedStyle(landing) : null;
+    const title = document.querySelector('[data-blog-title]');
+    const box = title?.getBoundingClientRect();
+    const hit = box
+      ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      : null;
+    return {
+      position: styles?.position ?? '',
+      zIndex: styles?.zIndex ?? '',
+      topmostIsContent: hit ? Boolean(hit.closest('[data-blog-landing]')) : false,
+    };
+  });
+
+  expect(stacking.position).toBe('relative');
+  expect(Number(stacking.zIndex)).toBeGreaterThanOrEqual(1);
+  expect(stacking.topmostIsContent).toBe(true);
+});
+
+test('el titulo resalta las ultimas palabras en azul hyper', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const accent = page.locator('[data-blog-title-accent]');
+  const count = await accent.count();
+  test.skip(count === 0, 'el titulo es demasiado corto para resaltar palabras');
+
+  await expect(page.locator('[data-blog-eyebrow]')).toHaveCount(0);
+  await expect(accent).toHaveCSS('color', 'rgb(15, 63, 255)');
+});
+
+test('el indice no muestra barra de scroll propia', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'el indice lateral es de escritorio');
+  await openFirstArticle(page);
+
+  const hasToc = await page.locator('[data-blog-landing][data-has-toc]').count();
+  test.skip(hasToc === 0, 'este articulo no tiene encabezados suficientes');
+
+  const metrics = await page.evaluate(() => {
+    const list = document.querySelector('[data-blog-aside] [data-blog-toc-list]');
+    const card = document.querySelector('[data-blog-aside] [data-blog-toc]');
+    if (!list || !card) return null;
+    const styles = getComputedStyle(card);
+    return {
+      scrollable: list.scrollHeight - list.clientHeight,
+      background: styles.backgroundColor,
+      borderRadius: styles.borderTopLeftRadius,
+      width: Math.round(card.getBoundingClientRect().width),
+    };
+  });
+
+  expect(metrics).not.toBeNull();
+  expect(metrics!.scrollable).toBeLessThanOrEqual(1);
+  expect(metrics!.background).toMatch(/rgba\([^)]*,\s*0?\.\d+\)/);
+  expect(metrics!.borderRadius).not.toBe('0px');
+  expect(metrics!.width).toBeGreaterThanOrEqual(340);
 });

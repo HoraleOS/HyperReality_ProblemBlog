@@ -5,6 +5,7 @@ export interface BlogPostImage {
   alt: string;
   width: number;
   height: number;
+  srcset?: string;
 }
 
 export interface BlogPostSeed {

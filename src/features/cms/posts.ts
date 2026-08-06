@@ -88,10 +88,59 @@ interface WpRenderedText {
   rendered: string;
 }
 
+interface WpMediaSize {
+  source_url?: string;
+  width?: number;
+  height?: number;
+}
+
 interface WpFeaturedMedia {
   source_url?: string;
   alt_text?: string;
-  media_details?: { width?: number; height?: number };
+  media_details?: {
+    width?: number;
+    height?: number;
+    sizes?: Record<string, WpMediaSize>;
+  };
+}
+
+const COVER_MAX_WIDTH = 1200;
+
+function pickCover(media: WpFeaturedMedia | undefined): {
+  url?: string;
+  width?: number;
+  height?: number;
+  srcset?: string;
+} {
+  const sizes = Object.values(media?.media_details?.sizes ?? {}).filter(
+    (size): size is Required<WpMediaSize> =>
+      Boolean(size.source_url) && Boolean(size.width) && Boolean(size.height),
+  );
+
+  if (!sizes.length) {
+    return {
+      url: media?.source_url,
+      width: media?.media_details?.width,
+      height: media?.media_details?.height,
+    };
+  }
+
+  const ordered = [...sizes].sort((a, b) => a.width - b.width);
+  const usable = ordered.filter((size) => size.width >= 480);
+  const chosen =
+    usable.find((size) => size.width >= COVER_MAX_WIDTH) ??
+    usable[usable.length - 1] ??
+    ordered[ordered.length - 1];
+
+  return {
+    url: chosen.source_url,
+    width: chosen.width,
+    height: chosen.height,
+    srcset: ordered
+      .filter((size) => size.width >= 300)
+      .map((size) => `${size.source_url} ${size.width}w`)
+      .join(', '),
+  };
 }
 
 interface WpTerm {
@@ -136,7 +185,8 @@ function stripHtml(value: string): string {
 
 function mapWpPostToBlogPost(raw: WpRestPost, locale: Locale): BlogPost {
   const media = raw._embedded?.['wp:featuredmedia']?.[0];
-  const rttpgImage = raw.rttpg_featured_image_url?.full ?? raw.rttpg_featured_image_url?.large;
+  const cover = pickCover(media);
+  const rttpgImage = raw.rttpg_featured_image_url?.large ?? raw.rttpg_featured_image_url?.full;
   const terms = (raw._embedded?.['wp:term'] ?? []).flat();
   const { tagContent3d } = useTranslations(locale).blog;
   const tags = terms
@@ -153,10 +203,11 @@ function mapWpPostToBlogPost(raw: WpRestPost, locale: Locale): BlogPost {
     title: stripHtml(raw.title.rendered),
     excerpt: stripHtml(raw.excerpt.rendered),
     cover: {
-      url: rttpgImage?.[0] ?? media?.source_url ?? '/images/about-visual.png',
+      url: cover.url ?? rttpgImage?.[0] ?? '/images/about-visual.png',
       alt: media?.alt_text ?? stripHtml(raw.title.rendered),
-      width: rttpgImage?.[1] ?? media?.media_details?.width ?? 1200,
-      height: rttpgImage?.[2] ?? media?.media_details?.height ?? 750,
+      width: cover.width ?? rttpgImage?.[1] ?? 1200,
+      height: cover.height ?? rttpgImage?.[2] ?? 750,
+      srcset: cover.srcset,
     },
     tags,
     categoryLabel,

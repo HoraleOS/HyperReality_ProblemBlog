@@ -94,9 +94,7 @@ export interface TranslationSchema {
       share: string;
       shareOn: string;
       contactCta: string;
-      siblingsNav: string;
-      previous: string;
-      next: string;
+      back: string;
       coverAlt: string;
     };
   };
