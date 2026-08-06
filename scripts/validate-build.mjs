@@ -177,6 +177,18 @@ function validateArticleProse(indexHtml, pageName) {
   if (ids.length !== new Set(ids).size) {
     throw new Error(`${pageName} repite identificadores de encabezado`);
   }
+
+  return { withoutParagraph: !/<p[\s>]/i.test(prose) };
+}
+
+function reportContentWarnings(pages) {
+  const withoutParagraph = pages.filter((page) => page.withoutParagraph).map((page) => page.name);
+  if (withoutParagraph.length === 0) return;
+
+  console.warn(
+    `\nAviso de contenido del CMS, sin efecto sobre el build: ${withoutParagraph.length} articulos sin ningun parrafo, redactados con encabezados`,
+  );
+  for (const name of withoutParagraph) console.warn(`    ${name}`);
 }
 
 function validateStatueIsland(indexHtml, pageName, statueScript) {
@@ -248,19 +260,18 @@ if (digest(sourceModel) !== digest(builtModel)) {
 
 const htmlUrls = await findHtmlFiles(DIST_URL);
 if (htmlUrls.length === 0) throw new Error('El build no contiene paginas HTML');
-let articlePages = 0;
+const articleReports = [];
 for (const htmlUrl of htmlUrls) {
   const pageName = decodeURIComponent(htmlUrl.pathname.slice(DIST_URL.pathname.length));
   const indexHtml = await readFile(htmlUrl, 'utf8');
   validatePageMetadata(indexHtml, pageName, expectedCanonicalUrl(htmlUrl));
 
   if (ARTICLE_PAGE.test(pageName)) {
-    validateArticleProse(indexHtml, pageName);
-    articlePages += 1;
+    articleReports.push({ name: pageName, ...validateArticleProse(indexHtml, pageName) });
   }
 }
 
-if (articlePages === 0) throw new Error('El build no contiene landings de articulos');
+if (articleReports.length === 0) throw new Error('El build no contiene landings de articulos');
 
 const rendererNames = new Set();
 for (const indexUrl of INDEX_URLS) {
@@ -287,5 +298,6 @@ console.log(
   `Hidratacion 3D validada: ${hydrationNames.size} bundles, ${statueHydrationSizes.raw} bytes raw, ${statueHydrationSizes.gzip} bytes gzip y ${statueHydrationSizes.brotli} bytes Brotli`,
 );
 console.log(`Metadatos SEO validados: ${htmlUrls.length} paginas en ${SITE_URL.origin}`);
-console.log(`Articulos validados: ${articlePages} landings con prosa saneada`);
+console.log(`Articulos validados: ${articleReports.length} landings con prosa saneada`);
 console.log(`Build validado: ${scriptNames.length} bundles y GLB ${digest(builtModel)}`);
+reportContentWarnings(articleReports);

@@ -37,6 +37,7 @@ interface GetLatestPostsOptions {
 }
 
 const ACCENTS = ['#f97316', '#10b981', '#d946ef', '#3b82f6'];
+const LINKLESS_SOURCE_ANCHOR = /<a\b(?![^>]*\shref\s*=)[^>]*>/gi;
 const WP_PER_PAGE = 50;
 const WP_MAX_ATTEMPTS = 3;
 const WP_RETRY_BASE_MS = 800;
@@ -383,6 +384,11 @@ export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
   return sortByNewest(
     raw.map((post) => {
       const rawHtml = post.content?.rendered ?? '';
+      const linkless = (rawHtml.match(LINKLESS_SOURCE_ANCHOR) ?? []).length;
+      if (linkless > 0) {
+        logger.warn(`CMS: ${post.slug} publica ${linkless} enlaces sin destino en WordPress`);
+      }
+
       const { html, headings } = withHeadingAnchors(sanitizeArticleHtml(rawHtml, siteOrigin));
 
       return {

@@ -50,6 +50,17 @@ function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
+function siteHome(siteOrigin?: string): { host: string; href: string } {
+  if (!siteOrigin) return { host: '', href: '' };
+
+  try {
+    const url = new URL('/', siteOrigin);
+    return { host: url.host, href: url.href };
+  } catch {
+    return { host: '', href: '' };
+  }
+}
+
 export function sanitizeArticleHtml(html: string, siteOrigin?: string): string {
   if (!html) return '';
 
@@ -114,12 +125,19 @@ export function sanitizeArticleHtml(html: string, siteOrigin?: string): string {
     },
   });
 
+  const home = siteHome(siteOrigin);
+
   let result = clean;
   let previous = '';
   while (result !== previous) {
     previous = result;
     result = result
-      .replace(LINKLESS_ANCHOR, '$1')
+      .replace(LINKLESS_ANCHOR, (_match, inner: string) => {
+        const text = inner.replace(/<[^>]*>/g, '');
+        return home.host && text.includes(home.host)
+          ? `<a href="${home.href}">${inner}</a>`
+          : inner;
+      })
       .replace(EMPTY_INLINE, '')
       .replace(EMPTY_BLOCK, '');
   }

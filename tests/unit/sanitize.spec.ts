@@ -104,6 +104,24 @@ test.describe('sanitizeArticleHtml', () => {
     expect(result).toBe('<p>Linkedin y <a href="/x">Interno</a></p>');
   });
 
+  test('restaura el enlace del CTA cuando su texto nombra el dominio propio', () => {
+    const result = sanitizeArticleHtml(
+      '<p><a>Descubre mas en hyperrealitycompany.com</a></p>',
+      'https://hyperrealitycompany.com',
+    );
+    expect(result).toBe(
+      '<p><a href="https://hyperrealitycompany.com/">Descubre mas en hyperrealitycompany.com</a></p>',
+    );
+  });
+
+  test('no inventa destino cuando el texto no nombra ninguno', () => {
+    const result = sanitizeArticleHtml(
+      '<p>Segun <a>Google</a> el dato crece</p>',
+      'https://hyperrealitycompany.com',
+    );
+    expect(result).toBe('<p>Segun Google el dato crece</p>');
+  });
+
   test('elimina los iconos en linea vacios del editor', () => {
     const result = sanitizeArticleHtml('<p>Texto <i></i><b> </b><em>&nbsp;</em></p>');
     expect(result).toBe('<p>Texto </p>');
