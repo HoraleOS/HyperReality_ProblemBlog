@@ -112,6 +112,45 @@ test.describe('sanitizeArticleHtml', () => {
   test('devuelve cadena vacia sin entrada', () => {
     expect(sanitizeArticleHtml('')).toBe('');
   });
+
+  test('conserva emojis, acentos y simbolos tal como vienen', () => {
+    const source = '<p>Impacto 🚀 memorable — ¿ñandú? «citas» 50 % · café ✨</p>';
+    const result = sanitizeArticleHtml(source);
+    for (const fragment of ['🚀', '—', '¿ñandú?', '«citas»', '·', 'café', '✨']) {
+      expect(result, `falta ${fragment}`).toContain(fragment);
+    }
+  });
+
+  test('conserva los videos incrustados sin reproducirlos solos', () => {
+    const result = sanitizeArticleHtml(
+      '<video src="https://cdn.test/a.mp4" autoplay poster="https://cdn.test/p.jpg"></video>',
+    );
+    expect(result).toContain('<video');
+    expect(result).toContain('src="https://cdn.test/a.mp4"');
+    expect(result).toContain('poster="https://cdn.test/p.jpg"');
+    expect(result).toContain('controls');
+    expect(result).toContain('preload="none"');
+    expect(result).not.toContain('autoplay');
+  });
+
+  test('conserva la estructura de las tablas', () => {
+    const result = sanitizeArticleHtml(
+      '<table><caption>Datos</caption><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td colspan="2">B</td></tr></tbody></table>',
+    );
+    expect(result).toContain('<table>');
+    expect(result).toContain('<caption>Datos</caption>');
+    expect(result).toContain('<th scope="col">A</th>');
+    expect(result).toContain('<td colspan="2">B</td>');
+  });
+
+  test('conserva el formato tipografico habitual del editor', () => {
+    const result = sanitizeArticleHtml(
+      '<p><u>sub</u> <s>tach</s> <sub>b</sub> <sup>a</sup> <mark>marca</mark> <small>peq</small></p>',
+    );
+    for (const tag of ['u', 's', 'sub', 'sup', 'mark', 'small']) {
+      expect(result, `falta <${tag}>`).toContain(`<${tag}>`);
+    }
+  });
 });
 
 test.describe('estimateReadingMinutes', () => {

@@ -30,6 +30,9 @@ const { headings, title, navLabel } = Astro.props;
 
 <style>
   [data-blog-toc] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     border: 1px solid var(--blog-toc-border, rgba(255, 255, 255, 0.12));
     border-left: 3px solid var(--blog-accent-text, var(--color-accent));
     border-radius: 0.75rem;
@@ -54,6 +57,24 @@ const { headings, title, navLabel } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--blog-toc-thumb, rgba(255, 255, 255, 0.28)) transparent;
+  }
+
+  [data-blog-toc-list]::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  [data-blog-toc-list]::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  [data-blog-toc-list]::-webkit-scrollbar-thumb {
+    background: var(--blog-toc-thumb, rgba(255, 255, 255, 0.28));
+    border-radius: 999px;
   }
 
   [data-blog-toc-link] {
@@ -93,6 +114,7 @@ const { headings, title, navLabel } = Astro.props;
   :global([data-theme='light']) [data-blog-toc] {
     --blog-toc-surface: rgba(255, 255, 255, 0.72);
     --blog-toc-border: rgba(15, 23, 42, 0.12);
+    --blog-toc-thumb: rgba(15, 23, 42, 0.28);
     box-shadow: 0 12px 40px -26px rgba(15, 23, 42, 0.45);
   }
 

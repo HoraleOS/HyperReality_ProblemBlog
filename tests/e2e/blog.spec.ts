@@ -193,6 +193,106 @@ test('solo existe el boton de volver, sin navegacion entre articulos', async ({ 
   await expect(back).toBeVisible();
 });
 
+test('siempre hay un CTA de contacto visible al terminar el articulo', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const cta = page.locator('[data-blog-landing] a[href*="#contacto"]:visible');
+  await expect(cta.first()).toBeVisible();
+
+  const href = await cta.first().getAttribute('href');
+  expect(href).toMatch(/^\/(en\/)?#contacto$/);
+});
+
+test('volver al blog aterriza en la seccion de blog', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const back = page.locator('[data-blog-back]');
+  await back.scrollIntoViewIfNeeded();
+  await back.click();
+  await page.waitForLoadState('load');
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const section = document.getElementById('blog');
+          if (!section) return false;
+          const rect = section.getBoundingClientRect();
+          return rect.top < window.innerHeight && rect.bottom > 0;
+        }),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+});
+
+test('el CTA de contacto aterriza en la seccion del formulario', async ({ page }) => {
+  await openFirstArticle(page);
+
+  const cta = page.locator('[data-blog-landing] a[href*="#contacto"]:visible').first();
+  await cta.scrollIntoViewIfNeeded();
+  await cta.click();
+  await page.waitForLoadState('load');
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const section = document.getElementById('contacto');
+          const form = section?.querySelector('form');
+          if (!section || !form) return null;
+          const rect = section.getBoundingClientRect();
+          return {
+            sectionInView: rect.top < window.innerHeight && rect.bottom > 0,
+            sectionTop: Math.round(rect.top),
+            viewport: window.innerHeight,
+          };
+        }),
+      { timeout: 20_000 },
+    )
+    .toMatchObject({ sectionInView: true });
+
+  const landing = await page.evaluate(() => {
+    const rect = document.getElementById('contacto')!.getBoundingClientRect();
+    return { top: Math.round(rect.top), viewport: window.innerHeight };
+  });
+
+  expect(landing.top).toBeLessThanOrEqual(landing.viewport * 0.35);
+});
+
+test('las etiquetas del articulo usan la misma pildora que las tarjetas', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const cardTag = page.locator('.blog-card__tag').first();
+  await expect(cardTag).toBeVisible();
+  const reference = await cardTag.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    return {
+      background: styles.backgroundColor,
+      color: styles.color,
+      radius: styles.borderTopLeftRadius,
+      transform: styles.textTransform,
+      spacing: styles.letterSpacing,
+    };
+  });
+
+  await openFirstArticle(page);
+  const articleTag = page.locator('[data-blog-tags] li').first();
+  const count = await articleTag.count();
+  test.skip(count === 0, 'este articulo no tiene etiquetas');
+
+  const actual = await articleTag.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    return {
+      background: styles.backgroundColor,
+      color: styles.color,
+      radius: styles.borderTopLeftRadius,
+      transform: styles.textTransform,
+      spacing: styles.letterSpacing,
+    };
+  });
+
+  expect(actual).toEqual(reference);
+});
+
 test('la portada no descarga la imagen original de WordPress', async ({ page }) => {
   await openFirstArticle(page);
 
@@ -242,7 +342,7 @@ test('el titulo resalta las ultimas palabras en azul hyper', async ({ page }) =>
   await expect(accent).toHaveCSS('color', 'rgb(15, 63, 255)');
 });
 
-test('el indice no muestra barra de scroll propia', async ({ page }, testInfo) => {
+test('el indice lateral cabe en pantalla y deja alcanzable el CTA', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'el indice lateral es de escritorio');
   await openFirstArticle(page);
 
@@ -250,12 +350,15 @@ test('el indice no muestra barra de scroll propia', async ({ page }, testInfo) =
   test.skip(hasToc === 0, 'este articulo no tiene encabezados suficientes');
 
   const metrics = await page.evaluate(() => {
+    const inner = document.querySelector('[data-blog-aside-inner]');
     const list = document.querySelector('[data-blog-aside] [data-blog-toc-list]');
     const card = document.querySelector('[data-blog-aside] [data-blog-toc]');
-    if (!list || !card) return null;
+    if (!inner || !list || !card) return null;
     const styles = getComputedStyle(card);
     return {
-      scrollable: list.scrollHeight - list.clientHeight,
+      innerHeight: Math.round(inner.getBoundingClientRect().height),
+      viewport: window.innerHeight,
+      thinScrollbar: getComputedStyle(list).scrollbarWidth,
       background: styles.backgroundColor,
       borderRadius: styles.borderTopLeftRadius,
       width: Math.round(card.getBoundingClientRect().width),
@@ -263,8 +366,13 @@ test('el indice no muestra barra de scroll propia', async ({ page }, testInfo) =
   });
 
   expect(metrics).not.toBeNull();
-  expect(metrics!.scrollable).toBeLessThanOrEqual(1);
+  expect(metrics!.innerHeight).toBeLessThanOrEqual(metrics!.viewport);
+  expect(metrics!.thinScrollbar).toBe('thin');
   expect(metrics!.background).toMatch(/rgba\([^)]*,\s*0?\.\d+\)/);
   expect(metrics!.borderRadius).not.toBe('0px');
   expect(metrics!.width).toBeGreaterThanOrEqual(340);
+
+  const cta = page.locator('[data-blog-aside] a[href*="contacto"]');
+  await expect(cta).toBeVisible();
+  await expect(cta).toBeInViewport();
 });

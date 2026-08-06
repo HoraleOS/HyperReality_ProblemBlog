@@ -94,10 +94,13 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
 
       <BlogShare url={shareUrl} title={article.title} heading={t.share} shareOnLabel={t.shareOn} />
 
-      <div data-blog-back-wrap>
+      <div data-blog-actions>
         <Button href={backHref} variant="outline" data-blog-back>
           <Icon name="lucide:arrow-left" aria-hidden="true" />
           {t.back}
+        </Button>
+        <Button href={contactHref} variant="outline" data-blog-cta-inline>
+          {t.contactCta}
         </Button>
       </div>
     </article>
@@ -233,16 +236,23 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
   }
 
   [data-blog-tags] li {
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    padding: 0.32rem 0.7rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 78%, #ffffff);
     border-radius: 999px;
-    border: 1px solid var(--color-border);
-    color: var(--color-muted-foreground);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--color-primary) 32%, transparent);
+    font-size: clamp(0.62rem, 2.2vw, 0.72rem);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  [data-blog-back-wrap] {
+  [data-blog-actions] {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   [data-blog-prose] {
@@ -343,6 +353,51 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
     text-align: center;
   }
 
+  [data-blog-prose] :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.6em 0;
+    border-radius: 0.5rem;
+    background: #000000;
+  }
+
+  [data-blog-prose] :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.6em 0;
+    font-size: 0.95rem;
+  }
+
+  [data-blog-prose] :global(th),
+  [data-blog-prose] :global(td) {
+    border: 1px solid var(--color-border);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  [data-blog-prose] :global(th) {
+    font-weight: 600;
+    background: var(--color-card);
+  }
+
+  [data-blog-prose] :global(caption) {
+    caption-side: bottom;
+    padding-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--color-muted-foreground);
+  }
+
+  [data-blog-prose] :global(mark) {
+    background: color-mix(in srgb, var(--blog-accent-text) 22%, transparent);
+    color: inherit;
+    padding: 0 0.15em;
+    border-radius: 0.2em;
+  }
+
   @media (min-width: 768px) {
     [data-blog-landing] {
       padding: 8rem 2rem 5rem;
@@ -364,7 +419,8 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
       max-width: 76rem;
     }
 
-    [data-blog-landing][data-has-toc] [data-blog-toc-inline] {
+    [data-blog-landing][data-has-toc] [data-blog-toc-inline],
+    [data-blog-landing][data-has-toc] [data-blog-cta-inline] {
       display: none;
     }
 
@@ -379,6 +435,12 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      max-height: calc(100vh - 9rem);
+      min-height: 0;
+    }
+
+    [data-blog-aside-inner] > :first-child {
+      min-height: 0;
     }
 
     [data-blog-prose] {
