@@ -84,6 +84,22 @@ function mockPosts(locale: Locale, limit: number): BlogPost[] {
     }));
 }
 
+function mockArticles(locale: Locale, siteOrigin?: string): BlogArticle[] {
+  const bodies = new Map(blogPostSeeds.map((seed) => [seed.slug, seed.body[locale]]));
+
+  return mockPosts(locale, blogPostSeeds.length).map((post) => {
+    const rawHtml = bodies.get(post.slug) ?? '';
+    const { html, headings } = withHeadingAnchors(sanitizeArticleHtml(rawHtml, siteOrigin));
+
+    return {
+      ...post,
+      content: html,
+      readingMinutes: estimateReadingMinutes(rawHtml),
+      headings,
+    };
+  });
+}
+
 interface WpRenderedText {
   rendered: string;
 }
@@ -358,12 +374,7 @@ export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
   const siteOrigin = import.meta.env.SITE_URL;
 
   if (!baseUrl) {
-    return mockPosts(locale, blogPostSeeds.length).map((post) => ({
-      ...post,
-      content: '',
-      readingMinutes: 1,
-      headings: [],
-    }));
+    return mockArticles(locale, siteOrigin);
   }
 
   const raw = await fetchAllWpPosts(baseUrl, locale);

@@ -144,7 +144,8 @@ jobs:
             echo "The CMS probably returned an incomplete set"
             exit 1
           fi
-          blog_page="$(find dist/articulos -mindepth 2 -name index.html | sort | head -n 1)"
+          blog_pages="$(find dist/articulos -mindepth 2 -name index.html | sort)"
+          blog_page="${blog_pages%%$'\n'*}"
           blog_path="/${blog_page#dist/}"
           blog_path="${blog_path%index.html}"
           echo "VERIFY_BLOG_PATH=$blog_path" >> "$GITHUB_ENV"
