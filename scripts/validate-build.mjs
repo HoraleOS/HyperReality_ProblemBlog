@@ -17,6 +17,7 @@ const SPANISH_MARKERS =
 const ENGLISH_MARKERS =
   /\b(the|and|for|with|that|this|from|your|are|their|which|about|into|these|when|been)\b/gi;
 const LANGUAGE_MARGIN = 1.5;
+const VIDEO_BLOCK = /<video\b([^>]*)>([\s\S]*?)<\/video>/gi;
 
 const budgets = {
   standard: { raw: 500000, gzip: 150 * KIB, brotli: 125 * KIB },
@@ -189,6 +190,29 @@ function validateArticleProse(indexHtml, pageName) {
   };
 }
 
+function validateLazyMedia(indexHtml, pageName, prose) {
+  const markup = prose ? indexHtml.replace(prose, '') : indexHtml;
+  let count = 0;
+
+  for (const match of markup.matchAll(VIDEO_BLOCK)) {
+    const [, attributes, inner] = match;
+    count += 1;
+
+    const eagerAttributes = attributes.replace(/\sdata-smart-video-src\s*=\s*"[^"]*"/gi, '');
+    if (/\ssrc\s*=/i.test(eagerAttributes)) {
+      throw new Error(`${pageName} publica un <video> con src directo y rompe la carga diferida`);
+    }
+    if (/\sautoplay[\s=>]/i.test(attributes)) {
+      throw new Error(`${pageName} publica un <video> con autoplay nativo`);
+    }
+    if (/<source\b/i.test(inner)) {
+      throw new Error(`${pageName} publica un <video> con <source> y rompe la carga diferida`);
+    }
+  }
+
+  return count;
+}
+
 function detectLanguage(text) {
   const spanish = (text.match(SPANISH_MARKERS) ?? []).length;
   const english = (text.match(ENGLISH_MARKERS) ?? []).length;
@@ -291,12 +315,20 @@ if (digest(sourceModel) !== digest(builtModel)) {
 const htmlUrls = await findHtmlFiles(DIST_URL);
 if (htmlUrls.length === 0) throw new Error('El build no contiene paginas HTML');
 const articleReports = [];
+let lazyVideoCount = 0;
 for (const htmlUrl of htmlUrls) {
   const pageName = decodeURIComponent(htmlUrl.pathname.slice(DIST_URL.pathname.length));
   const indexHtml = await readFile(htmlUrl, 'utf8');
   validatePageMetadata(indexHtml, pageName, expectedCanonicalUrl(htmlUrl));
 
-  if (ARTICLE_PAGE.test(pageName)) {
+  const isArticle = ARTICLE_PAGE.test(pageName);
+  lazyVideoCount += validateLazyMedia(
+    indexHtml,
+    pageName,
+    isArticle ? extractProse(indexHtml, pageName) : undefined,
+  );
+
+  if (isArticle) {
     articleReports.push({ name: pageName, ...validateArticleProse(indexHtml, pageName) });
   }
 }
@@ -328,6 +360,7 @@ console.log(
   `Hidratacion 3D validada: ${hydrationNames.size} bundles, ${statueHydrationSizes.raw} bytes raw, ${statueHydrationSizes.gzip} bytes gzip y ${statueHydrationSizes.brotli} bytes Brotli`,
 );
 console.log(`Metadatos SEO validados: ${htmlUrls.length} paginas en ${SITE_URL.origin}`);
+console.log(`Carga diferida validada: ${lazyVideoCount} etiquetas <video> sin descarga anticipada`);
 console.log(`Articulos validados: ${articleReports.length} landings con prosa saneada`);
 console.log(`Build validado: ${scriptNames.length} bundles y GLB ${digest(builtModel)}`);
 reportContentWarnings(articleReports);

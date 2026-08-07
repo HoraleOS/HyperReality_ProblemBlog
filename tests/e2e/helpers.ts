@@ -35,6 +35,19 @@ export async function gotoReady(page: Page, path = '/en') {
   await page.waitForTimeout(600);
 }
 
+export async function scrollToCarousel(page: Page) {
+  await page.evaluate(async () => {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const h = document.body.scrollHeight;
+    for (let y = 0; y <= h; y += 400) {
+      window.scrollTo(0, y);
+      await sleep(40);
+    }
+    document.querySelector('[data-products-viewport]')?.scrollIntoView({ block: 'center' });
+  });
+  await page.waitForTimeout(700);
+}
+
 export async function revealAboutMobile(page: Page) {
   await expect
     .poll(

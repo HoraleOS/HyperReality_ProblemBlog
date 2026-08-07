@@ -1,12 +1,10 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import { clients } from '../../config/clients';
+import { publicFileExists, resolvePosterUrl } from '../../lib/media';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
-const publicDir = path.resolve(process.cwd(), 'public');
 const DESKTOP_TITLE_COLUMNS = 3;
 const DESKTOP_TARGET_RATIO = 2.4;
 // ponytail: fixed slot count so the grid keeps its old 7x3 size as more
@@ -14,8 +12,6 @@ const DESKTOP_TARGET_RATIO = 2.4;
 // same slots client-side instead of growing the grid. 18 is what exactly
 // fills 7 columns x 3 rows (21 cells - 3 for the title block) with no gaps.
 const VISIBLE_SLOTS = 18;
-
-const fileExists = (assetPath: string) => fs.existsSync(path.join(publicDir, assetPath));
 
 const initials = (name: string) =>
   name
@@ -54,7 +50,12 @@ function createDesktopGrid(clientCount: number) {
   return bestGrid;
 }
 
-const visibleClients = clients.slice(0, VISIBLE_SLOTS);
+const optimizedClients = clients.map((client) => ({
+  ...client,
+  logo: resolvePosterUrl(client.logo, 480) ?? client.logo,
+}));
+
+const visibleClients = optimizedClients.slice(0, VISIBLE_SLOTS);
 
 const desktopGrid = createDesktopGrid(visibleClients.length);
 const desktopGridMaxWidth = `${((desktopGrid.columns / desktopGrid.rows) * 88).toFixed(3)}vh`;
@@ -62,7 +63,7 @@ const desktopGridMaxWidth = `${((desktopGrid.columns / desktopGrid.rows) * 88).t
 const pool = visibleClients.map((client, index) => ({
   ...client,
   index,
-  hasLogo: fileExists(client.logo),
+  hasLogo: publicFileExists(client.logo),
   initials: initials(client.name),
 }));
 
@@ -147,7 +148,12 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
   </div>
 </section>
 
-<script type="application/json" data-clients-pool is:inline set:html={JSON.stringify(clients)} />
+<script
+  type="application/json"
+  data-clients-pool
+  is:inline
+  set:html={JSON.stringify(optimizedClients)}
+/>
 
 <style is:global>
   [data-clients-section] {

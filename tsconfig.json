@@ -16,6 +16,7 @@
       "@lib/*": ["src/lib/*"],
       "@styles/*": ["src/styles/*"],
       "@motion/*": ["src/shared/motion/*"],
+      "@media/*": ["src/shared/media/*"],
       "@responsive/*": ["src/shared/responsive/*"]
     }
   }

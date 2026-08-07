@@ -1,14 +1,11 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
+import SmartVideo from '../ui/SmartVideo.astro';
+import { publicFileExists } from '../../lib/media';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { products } from '../../config/products';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
-
-const publicDir = path.resolve(process.cwd(), 'public');
-const fileExists = (p?: string) => !!p && fs.existsSync(path.join(publicDir, p));
 
 const productHref = (slug: string) =>
   locale === 'en' ? `/en/products/${slug}` : `/productos/${slug}`;
@@ -16,8 +13,8 @@ const productCards = products.map((product) => ({
   ...product,
   name: product.name[locale],
   href: productHref(product.slug),
-  hasVideo: fileExists(product.video),
-  resolvedPoster: fileExists(product.poster) ? product.poster : undefined,
+  resolvedVideo: publicFileExists(product.video) ? product.video : undefined,
+  resolvedPoster: publicFileExists(product.poster) ? product.poster : undefined,
 }));
 const allCards = [...productCards, ...productCards, ...productCards];
 ---
@@ -592,19 +589,13 @@ const allCards = [...productCards, ...productCards, ...productCards];
                     style={`background: ${product.gradient};`}
                     aria-hidden="true"
                   >
-                    {product.hasVideo && (
-                      <video
+                    {product.resolvedVideo && i < products.length && (
+                      <SmartVideo
                         class="product-card__video"
+                        src={product.resolvedVideo}
                         poster={product.resolvedPoster}
-                        muted
-                        loop
-                        autoplay
-                        playsinline
-                        preload="metadata"
                         data-product-video
-                      >
-                        <source src={product.video} type="video/mp4" />
-                      </video>
+                      />
                     )}
                   </div>
                   <div class="product-card__info">
@@ -669,6 +660,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
   import { Draggable } from 'gsap/Draggable';
   import { InertiaPlugin } from 'gsap/InertiaPlugin';
   import { prefersReducedMotion } from '@motion/motion-preferences';
+  import { getSmartVideo, observeSmartVideos } from '@media/smart-video';
 
   gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
 
@@ -683,14 +675,20 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     const sectionEl = section;
 
-    for (const video of track.querySelectorAll<HTMLVideoElement>('[data-product-video]')) {
+    const isTouchLayout = window.matchMedia('(hover: none), (max-width: 1279px)').matches;
+    const productVideos = Array.from(
+      track.querySelectorAll<HTMLVideoElement>('video[data-product-video]'),
+    );
+
+    for (const video of productVideos) {
       const setRate = () => {
         video.playbackRate = 1.5;
       };
       setRate();
       video.addEventListener('loadedmetadata', setRate);
-      void video.play().catch(() => {});
     }
+
+    observeSmartVideos(productVideos, { autoplay: !isTouchLayout, playThreshold: 0.2 });
 
     const label = header.querySelector<HTMLElement>('[data-products-problem-title]');
     const copyLines = Array.from(header.querySelectorAll<HTMLElement>('[data-products-copy-line]'));
@@ -731,7 +729,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
     // seamless wraparound scrolling, so the unique card count is always a third of the total.
     const totalCards = cards.length / 3;
 
-    if (window.matchMedia('(hover: none), (max-width: 1279px)').matches) {
+    if (isTouchLayout) {
       gsap.set(track, { clearProps: 'transform' });
 
       const UNIQUE = totalCards;
@@ -750,6 +748,15 @@ const allCards = [...productCards, ...productCards, ...productCards];
       let step = cardWidth * STEP_RATIO;
       const position = { value: 0 };
       let activeIndex = 0;
+
+      const playActiveVideo = () => {
+        const activeCard = touchCards[activeIndex];
+        for (const video of productVideos) {
+          const handle = getSmartVideo(video);
+          if (activeCard?.contains(video)) handle.play();
+          else handle.pause();
+        }
+      };
 
       const wrapOffset = (index: number, at: number) => {
         const raw = (((index - at) % UNIQUE) + UNIQUE) % UNIQUE;
@@ -780,7 +787,10 @@ const allCards = [...productCards, ...productCards, ...productCards];
         });
 
         const next = ((Math.round(at) % UNIQUE) + UNIQUE) % UNIQUE;
-        if (next !== activeIndex) activeIndex = next;
+        if (next !== activeIndex) {
+          activeIndex = next;
+          playActiveVideo();
+        }
         cards.forEach((card, index) => card.classList.toggle('is-centered', index === activeIndex));
       };
 
@@ -806,6 +816,18 @@ const allCards = [...productCards, ...productCards, ...productCards];
         measure();
         layoutTouchArc();
       });
+
+      if ('IntersectionObserver' in window) {
+        const stageObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) playActiveVideo();
+            }
+          },
+          { threshold: 0.25 },
+        );
+        stageObserver.observe(viewport);
+      }
       window.addEventListener('load', () => {
         measure();
         layoutTouchArc();

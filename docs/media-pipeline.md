@@ -89,9 +89,35 @@ El script recorre todas las carpetas `raw/` bajo `public/media/` y sobrescribe r
 - Limita el lado más largo a 1920 px.
 - Genera JPG con `q:v 3`.
 
+### Renditions de video
+
+Sobre cada MP4 final el script genera tres escalones medidos por el **lado corto**, de modo que un vertical 1080x1920 y un horizontal 1920x1080 producen el mismo escalón:
+
+| Archivo           | Lado corto | CRF | Techo de bitrate | Audio    |
+| ----------------- | ---------- | --- | ---------------- | -------- |
+| `nombre.480.mp4`  | 480 px     | 28  | 1200 kbps        | 96 kbps  |
+| `nombre.720.mp4`  | 720 px     | 26  | 2600 kbps        | 128 kbps |
+| `nombre.1080.mp4` | 1080 px    | 24  | 4800 kbps        | 128 kbps |
+
+Nunca escala hacia arriba: si la fuente tiene el lado corto en 540 px, el escalón 720 se codifica a 540 px y el 1080 se omite por duplicado. Todos llevan `-g 60` y `faststart` para que el arranque y el seek sean inmediatos.
+
+Si una carpeta con video no contiene ninguna imagen, el script extrae el primer fotograma como poster. No toca las carpetas que ya tienen una imagen, para no alterar la que `findMedia()` selecciona.
+
+### Variantes de imagen
+
+Por cada JPG/PNG final se generan `nombre.<ancho>.avif` y `nombre.<ancho>.webp` en los anchos 480, 960, 1440 y el ancho nativo (con tope en 1920). Los anchos mayores que el nativo se omiten.
+
+El AVIF usa `yuv444p` para no degradar el croma de logos y texto. **Las imágenes con canal alfa solo generan WebP**: el codificador AVIF de ffmpeg descarta la transparencia sin avisar, así que emitirlas produciría un fondo opaco.
+
+### Escalones acoplados
+
+Los escalones de video y los anchos de imagen están declarados por duplicado en `scripts/optimize-media.mjs` y en `src/shared/media/types.ts`. Deben mantenerse iguales: el resolvedor de build solo emite las variantes que encuentra en disco y con el nombre exacto que espera, así que una variante generada fuera de esos escalones nunca llegaría al HTML.
+
 ## Resolución automática en el frontend
 
-`findMedia()` ordena alfabéticamente los archivos de un slot y selecciona el primer video compatible y la primera imagen compatible. Si ambos existen, los componentes reproducen el video y usan la imagen como poster. Si no encuentra formatos finales válidos, la tarjeta muestra el fallback con el nombre del cliente.
+`findMedia()` ordena alfabéticamente los archivos de un slot y selecciona el primer video compatible y la primera imagen compatible. Si ambos existen, los componentes reproducen el video y usan la imagen como poster. Si no encuentra formatos finales válidos, la tarjeta muestra el fallback con el nombre del cliente. Ignora los archivos generados (`nombre.<numero>.<ext>`) para que una variante nunca desplace al archivo maestro.
+
+`resolveVideo()` y `resolveImage()` comprueban el disco en tiempo de build y solo declaran las variantes que existen. El sitio funciona igual antes y después de ejecutar el optimizador: sin variantes cae al archivo maestro.
 
 Las rutas de `hero/` para productos se declaran manualmente en `src/config/products.ts`. Los slots `collage/`, `showcase/` e `image/` se resuelven por convención de carpetas.
 

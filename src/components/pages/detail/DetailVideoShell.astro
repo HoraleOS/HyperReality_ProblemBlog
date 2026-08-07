@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import SmartVideo from '../../ui/SmartVideo.astro';
 
 interface Props {
   video: string;
@@ -14,10 +15,7 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
 ---
 
 <div data-detail-video-shell>
-  <video poster={poster} autoplay muted playsinline preload="metadata" data-detail-video>
-    <source src={video} type="video/mp4" />
-    <track kind="captions" />
-  </video>
+  <SmartVideo src={video} poster={poster} loop={false} data-detail-video />
   <div data-detail-video-controls data-detail-video-controls-live>
     <button type="button" data-detail-play aria-label={playLabel} aria-pressed="false">
       <svg data-icon-play viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -189,9 +187,19 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
 </style>
 
 <script>
+  import { getSmartVideo, observeSmartVideos } from '@media/smart-video';
+
   function setupVideoShellControls() {
     const shells = Array.from(document.querySelectorAll<HTMLElement>('[data-detail-video-shell]'));
     if (shells.length === 0) return;
+
+    observeSmartVideos(
+      shells.flatMap((shell) => {
+        const video = shell.querySelector<HTMLVideoElement>('video[data-detail-video]');
+        return video ? [video] : [];
+      }),
+      { playThreshold: 0.35 },
+    );
 
     const modal = document.querySelector<HTMLElement>('[data-detail-video-modal]');
     const modalPanel = modal?.querySelector<HTMLElement>('[data-detail-video-modal-panel]') ?? null;
@@ -289,9 +297,11 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
       syncPlayState();
       syncMuteState();
 
+      const handle = getSmartVideo(video);
+
       const togglePlay = () => {
-        if (video.paused || video.ended) void video.play();
-        else video.pause();
+        if (video.paused || video.ended) handle.play();
+        else handle.pause();
       };
 
       playBtn?.addEventListener('click', togglePlay);
@@ -321,10 +331,13 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
       video.addEventListener('ended', () => {
         video.muted = true;
         video.currentTime = 0;
-        void video.play();
+        handle.play();
       });
 
-      expandBtn?.addEventListener('click', () => openModal(shell));
+      expandBtn?.addEventListener('click', () => {
+        handle.prepare();
+        openModal(shell);
+      });
 
       let hideControlsTimer: number | undefined;
       const showControls = () => {

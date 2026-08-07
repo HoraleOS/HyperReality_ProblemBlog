@@ -1,18 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoReady } from './helpers';
-
-async function scrollToCarousel(page: import('@playwright/test').Page) {
-  await page.evaluate(async () => {
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const h = document.body.scrollHeight;
-    for (let y = 0; y <= h; y += 400) {
-      window.scrollTo(0, y);
-      await sleep(40);
-    }
-    document.querySelector('[data-products-viewport]')?.scrollIntoView({ block: 'center' });
-  });
-  await page.waitForTimeout(700);
-}
+import { gotoReady, scrollToCarousel } from './helpers';
 
 test('renderiza el set triplicado (12 tarjetas)', async ({ page }) => {
   await gotoReady(page, '/en');

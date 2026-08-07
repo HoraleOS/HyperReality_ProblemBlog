@@ -1,5 +1,6 @@
 ---
 import type { BlogPost } from '../../features/cms/posts';
+import SmartImage from '../ui/SmartImage.astro';
 
 interface Props {
   post: BlogPost;
@@ -40,13 +41,13 @@ const mediaRatio = `${post.cover.width} / ${post.cover.height}`;
           data-image-orientation={isPortrait ? 'portrait' : 'landscape'}
           style={`--blog-media-ratio:${mediaRatio}`}
         >
-          <img
+          <SmartImage
             src={post.cover.url}
+            srcset={post.cover.srcset}
+            sizes="(min-width: 1280px) 30rem, (min-width: 768px) 42vw, 84vw"
             alt={post.cover.alt}
             width={post.cover.width}
             height={post.cover.height}
-            loading="lazy"
-            decoding="async"
           />
         </div>
       </div>

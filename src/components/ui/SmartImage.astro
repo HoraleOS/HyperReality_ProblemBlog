@@ -1,0 +1,47 @@
+---
+import { resolveImage } from '../../lib/media';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src'> {
+  src: string;
+  alt: string;
+  sizes?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes,
+  loading = 'lazy',
+  decoding = 'async',
+  width,
+  height,
+  ...rest
+} = Astro.props;
+
+const resolved = resolveImage(src);
+---
+
+<picture data-smart-image>
+  {
+    resolved.sources.map((source) => (
+      <source type={source.type} srcset={source.srcset} sizes={sizes} />
+    ))
+  }
+  <img
+    src={resolved.src}
+    sizes={sizes}
+    alt={alt}
+    width={width ?? resolved.width}
+    height={height ?? resolved.height}
+    loading={loading}
+    decoding={decoding}
+    {...rest}
+  />
+</picture>
+
+<style is:global>
+  [data-smart-image] {
+    display: contents;
+  }
+</style>

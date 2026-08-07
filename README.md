@@ -95,7 +95,34 @@ npm run optimize:media
 
 El script conserva la proporción, evita aumentar la resolución, limita el lado más largo a 1920 px, genera MP4 H.264 con `faststart` y crea un poster JPG. Los originales en `raw/` no se versionan ni se publican en producción.
 
+Además genera las variantes responsive que consumen `SmartVideo` y `SmartImage`:
+
+- Video: `nombre.480.mp4`, `nombre.720.mp4` y `nombre.1080.mp4`, con CRF y techo de bitrate por escalón. El escalón se mide sobre el lado corto, así que funciona igual en horizontal y en vertical. Nunca se escala hacia arriba.
+- Imagen: `nombre.<ancho>.avif` y `nombre.<ancho>.webp` en los anchos 480, 960, 1440 y el ancho nativo. Las imágenes con canal alfa solo generan WebP, porque el codificador AVIF de ffmpeg descarta la transparencia.
+- Poster: si una carpeta con video no tiene ninguna imagen, se extrae el primer fotograma.
+
+El script es idempotente y reanudable: omite lo que ya está al día. Opciones útiles:
+
+```sh
+npm run optimize:media -- --dry-run
+npm run optimize:media -- --only=portfolio/salud
+npm run optimize:media -- --videos --force
+```
+
+Los escalones `480 / 720 / 1080` y los anchos `480 / 960 / 1440` están declarados en `scripts/optimize-media.mjs` y en `src/shared/media/types.ts`. Deben mantenerse iguales en ambos archivos: el resolvedor de build solo emite las variantes que encuentra en disco, y una variante fuera de esos escalones nunca se serviría.
+
+Todo el sitio sigue funcionando aunque las variantes no existan todavía: `src/lib/media.ts` comprueba el disco en tiempo de build y cae al archivo maestro cuando falta un escalón.
+
 Consulta [public/media/README.md](public/media/README.md) para el uso diario y [docs/media-pipeline.md](docs/media-pipeline.md) para la referencia técnica completa.
+
+## Carga diferida de medios
+
+`SmartVideo` no emite `src` ni `<source>` en el HTML: publica el catálogo de renditions en un atributo `data-` y deja que `src/shared/media/smart-video.ts` decida. El controlador es global para toda la página y aplica:
+
+- Carga solo al acercarse al viewport, y elige la rendition según el tamaño real del elemento, el `devicePixelRatio` (con tope en 2) y `navigator.connection` (`saveData` y `effectiveType` fuerzan el escalón más bajo).
+- Un presupuesto compartido de reproducciones simultáneas: 1 en móvil y tablet, 4 en escritorio. Al superarlo pausa la más antigua.
+- Pausa al salir del viewport y al ocultarse la pestaña, con reanudación al volver.
+- Sin autoplay cuando el usuario pide `prefers-reduced-motion`; la reproducción manual sigue disponible.
 
 ## Responsive y temas
 

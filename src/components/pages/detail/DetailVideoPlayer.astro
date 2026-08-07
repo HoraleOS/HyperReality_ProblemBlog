@@ -1,5 +1,6 @@
 ---
 import DetailVideoShell from './DetailVideoShell.astro';
+import { resolveAspect } from '../../../lib/media';
 
 interface Props {
   video?: string;
@@ -24,9 +25,16 @@ const {
   settingsLabel,
   frameLabel,
 } = Astro.props;
+
+const aspect = resolveAspect(poster);
 ---
 
-<div data-detail-video-frame aria-label={frameLabel}>
+<div
+  data-detail-video-frame
+  aria-label={frameLabel}
+  data-video-orientation={aspect?.orientation}
+  style={aspect ? `--detail-video-aspect:${aspect.ratio}` : undefined}
+>
   {
     video ? (
       <DetailVideoShell

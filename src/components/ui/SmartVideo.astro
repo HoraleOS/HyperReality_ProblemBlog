@@ -1,0 +1,35 @@
+---
+import { resolvePosterUrl, resolveVideo } from '../../lib/media';
+import {
+  SMART_VIDEO_ATTRIBUTE,
+  SMART_VIDEO_FALLBACK_ATTRIBUTE,
+  SMART_VIDEO_SOURCES_ATTRIBUTE,
+} from '../../shared/media/types';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'video'>, 'src' | 'poster' | 'preload'> {
+  src: string;
+  poster?: string;
+  loop?: boolean;
+}
+
+const { src, poster, loop = true, ...rest } = Astro.props;
+
+const { src: resolvedSrc, renditions } = resolveVideo(src);
+const resolvedPoster = resolvePosterUrl(poster);
+const sources = renditions.length > 0 ? JSON.stringify(renditions) : undefined;
+---
+
+<video
+  poster={resolvedPoster}
+  loop={loop}
+  muted
+  playsinline
+  preload="none"
+  {...{ [SMART_VIDEO_ATTRIBUTE]: true }}
+  {...{ [SMART_VIDEO_FALLBACK_ATTRIBUTE]: resolvedSrc }}
+  {...{ [SMART_VIDEO_SOURCES_ATTRIBUTE]: sources }}
+  {...rest}
+>
+  <track kind="captions" />
+</video>

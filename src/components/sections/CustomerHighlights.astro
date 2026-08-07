@@ -3,6 +3,7 @@ import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { highlights } from '../../config/highlights';
 import { findMedia } from '../../lib/media';
 import Button from '../ui/Button.astro';
+import SmartVideo from '../ui/SmartVideo.astro';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -65,17 +66,12 @@ const items = highlights.map((h) => {
               <div data-highlight-media>
                 {h.hasVideo ? (
                   <div data-highlight-frame>
-                    <video
+                    <SmartVideo
                       data-highlight-video
+                      src={h.video}
                       poster={h.resolvedPoster}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
                       aria-label={h.name[locale]}
-                    >
-                      <source src={h.video} type="video/mp4" />
-                    </video>
+                    />
                     <button
                       type="button"
                       data-highlight-sound
@@ -516,6 +512,7 @@ const items = highlights.map((h) => {
 <script>
   import { gsap, ScrollTrigger } from '@motion/gsap';
   import { prefersReducedMotion } from '@motion/motion-preferences';
+  import { getSmartVideo, observeSmartVideos } from '@media/smart-video';
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -529,22 +526,16 @@ const items = highlights.map((h) => {
     let active: HTMLVideoElement | null = null;
 
     const deactivate = (video: HTMLVideoElement) => {
-      video.pause();
+      getSmartVideo(video).pause(true);
       video.muted = true;
-      try {
-        video.currentTime = 0;
-      } catch {
-        /* currentTime no seteable si aun no hay datos */
-      }
       if (active === video) active = null;
     };
 
     const activate = (video: HTMLVideoElement) => {
       if (active && active !== video) deactivate(active);
       active = video;
-      if (video.preload === 'none') video.preload = 'auto';
       video.muted = false;
-      void video.play().catch(() => {});
+      getSmartVideo(video).play();
     };
 
     for (const video of videos) {
@@ -583,36 +574,11 @@ const items = highlights.map((h) => {
       }
     }
 
-    if ('IntersectionObserver' in window) {
-      const preloadIO = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const video = entry.target as HTMLVideoElement;
-            if (video.preload === 'none') {
-              video.preload = 'metadata';
-              video.load();
-            }
-            preloadIO.unobserve(video);
-          }
-        },
-        { rootMargin: '400px 0px', threshold: 0 },
-      );
-
-      const lifecycleIO = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) deactivate(entry.target as HTMLVideoElement);
-          }
-        },
-        { threshold: 0.15 },
-      );
-
-      for (const video of videos) {
-        preloadIO.observe(video);
-        lifecycleIO.observe(video);
-      }
-    }
+    observeSmartVideos(videos, {
+      autoplay: false,
+      playThreshold: 0.15,
+      onExit: (handle) => deactivate(handle.element),
+    });
   }
 
   function cometTimeline(divider: HTMLElement, trigger: ScrollTrigger.Vars) {
