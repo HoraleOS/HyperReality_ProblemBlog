@@ -69,7 +69,7 @@ test('el CTA flotante sigue siendo accionable mientras el menú está cerrado', 
   expect(hit).toBe('cta');
 });
 
-test('en móvil y tablet el menú abierto queda sobre el CTA y libera tema e idioma', async ({
+test('en móvil y tablet el menú abierto queda sobre el CTA y la landing no expone tema ni idioma', async ({
   page,
 }) => {
   await page.goto(DETAIL_PATH, { waitUntil: 'domcontentloaded' });
@@ -115,14 +115,8 @@ test('en móvil y tablet el menú abierto queda sobre el CTA y libera tema e idi
   expect(stacking.wrapperZ).toBeGreaterThan(stacking.ctaZ);
   expect(stacking.ctaVisibility).toBe('hidden');
   expect(stacking.ctaPointerEvents).toBe('none');
-  expect(stacking.theme).toBe('reachable');
-  expect(stacking.language).toBe('reachable');
-
-  const themeBefore = await page.evaluate(() => document.documentElement.dataset.theme);
-  await page.locator('.sm-panel-top-extras .nav-extra-btn:not(.nav-lang-btn)').click();
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
-    .not.toBe(themeBefore);
+  expect(stacking.theme).toBe('missing');
+  expect(stacking.language).toBe('missing');
 
   await expect(page.locator('.staggered-menu-panel')).toHaveAttribute('aria-hidden', 'false');
   await expect(page.locator('.sm-toggle')).toHaveAttribute('aria-expanded', 'true');

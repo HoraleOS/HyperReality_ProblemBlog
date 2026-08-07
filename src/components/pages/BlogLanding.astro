@@ -6,7 +6,7 @@ import BlogToc from './blog/BlogToc.astro';
 import BlogShare from './blog/BlogShare.astro';
 import ScrollHintLabel from '../ui/ScrollHintLabel.astro';
 import Button from '../ui/Button.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 
 interface Props {
@@ -39,6 +39,16 @@ const coverOrientation = coverRatio >= COVER_ORIENTATION_THRESHOLD ? 'landscape'
 const coverCandidateWidths = [480, 768, 1024, 1440].filter((width) => width <= article.cover.width);
 const coverWidths = coverCandidateWidths.length ? coverCandidateWidths : [article.cover.width];
 const coverBackdropWidth = Math.min(480, article.cover.width);
+const coverBackdrop = await getImage({
+  src: article.cover.url,
+  width: coverBackdropWidth,
+  height: Math.max(
+    1,
+    Math.round((coverBackdropWidth * article.cover.height) / article.cover.width),
+  ),
+  format: 'webp',
+  quality: 40,
+});
 ---
 
 <main
@@ -59,22 +69,11 @@ const coverBackdropWidth = Math.min(480, article.cover.width);
         </p>
       </header>
 
-      <figure data-blog-cover data-cover-orientation={coverOrientation}>
-        <Image
-          class="blog-cover-backdrop"
-          src={article.cover.url}
-          alt=""
-          width={article.cover.width}
-          height={article.cover.height}
-          widths={[coverBackdropWidth]}
-          sizes={`${coverBackdropWidth}px`}
-          format="webp"
-          quality={40}
-          loading="eager"
-          decoding="async"
-          inferSize={false}
-          aria-hidden="true"
-        />
+      <figure
+        data-blog-cover
+        data-cover-orientation={coverOrientation}
+        style={`--blog-cover-backdrop:url('${coverBackdrop.src}')`}
+      >
         <Image
           src={article.cover.url}
           alt={article.cover.alt || t.coverAlt}
@@ -257,11 +256,14 @@ const coverBackdropWidth = Math.min(480, article.cover.width);
     object-position: center;
   }
 
-  [data-blog-cover] .blog-cover-backdrop {
+  [data-blog-cover]::before {
+    content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    object-fit: cover;
+    background-image: var(--blog-cover-backdrop);
+    background-size: cover;
+    background-position: center;
     filter: blur(28px) saturate(1.15) brightness(0.55);
     transform: scale(1.12);
   }
