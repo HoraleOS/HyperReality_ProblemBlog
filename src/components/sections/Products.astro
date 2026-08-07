@@ -393,7 +393,10 @@ const allCards = [...productCards, ...productCards, ...productCards];
       top: auto;
       margin-left: 0;
       width: 100%;
-      height: clamp(18rem, 72vw, 30rem);
+      --pc-width: min(62vw, 19rem);
+      --pc-info: clamp(3.1rem, 10vw, 4.25rem);
+      --pc-breathing: clamp(1.5rem, 5vw, 2.75rem);
+      height: calc(var(--pc-width) * 0.75 + var(--pc-info) + var(--pc-breathing));
       margin-top: clamp(1.5rem, 5vw, 3.25rem);
       padding-top: 0;
       perspective: 1100px;
@@ -418,7 +421,7 @@ const allCards = [...productCards, ...productCards, ...productCards];
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(56vw, 18rem);
+      width: var(--pc-width);
       opacity: 1;
       transition:
         border-color 260ms ease,
@@ -433,14 +436,14 @@ const allCards = [...productCards, ...productCards, ...productCards];
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-block-size: clamp(5.5rem, 19vw, 7.5rem);
-      padding: clamp(0.9rem, 3.5vw, 1.35rem) clamp(1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.6rem);
+      min-block-size: var(--pc-info);
+      padding: clamp(0.5rem, 2vw, 0.9rem) clamp(0.75rem, 3vw, 1.25rem) clamp(0.65rem, 2.4vw, 1rem);
       text-align: center;
     }
     .product-card__name {
       color: #ffffff;
-      font-size: clamp(1.5rem, 6.5vw, 2.4rem);
-      max-width: 12ch;
+      font-size: clamp(1.1rem, 4.4vw, 1.7rem);
+      max-width: 14ch;
       text-shadow:
         0 2px 12px rgba(0, 0, 0, 0.9),
         0 1px 4px rgba(0, 0, 0, 0.9);
@@ -460,11 +463,15 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
   @media (min-width: 768px) and (max-width: 1279px) {
     [data-products-viewport] {
-      height: clamp(26rem, 60vw, 34rem);
+      --pc-width: min(48vw, 25rem);
+      --pc-info: clamp(3.5rem, 6vw, 4.75rem);
+      --pc-breathing: clamp(2rem, 4vw, 3rem);
     }
+  }
 
-    .product-card {
-      width: min(42vw, 22rem);
+  @media (max-width: 1279px) and (orientation: landscape) and (min-height: 521px) {
+    [data-products-viewport] {
+      --pc-width: clamp(17rem, 52vh, 27rem);
     }
   }
 
@@ -506,27 +513,24 @@ const allCards = [...productCards, ...productCards, ...productCards];
       transform: none;
     }
 
-    .product-card {
-      width: min(48vw, 15rem);
+    [data-products-viewport] {
+      --pc-width: min(62vw, 19rem);
     }
   }
 
   @media (max-width: 1279px) and (orientation: landscape) and (max-height: 520px) {
     [data-products-viewport] {
-      height: clamp(15rem, 74vh, 22rem);
-    }
-
-    .product-card {
-      width: clamp(190px, 46vh, 260px);
+      --pc-width: clamp(12rem, 56vh, 18rem);
+      --pc-info: clamp(2.5rem, 8vh, 3.4rem);
+      --pc-breathing: clamp(1rem, 4vh, 1.75rem);
     }
 
     .product-card__info {
-      min-block-size: clamp(4.25rem, 20vh, 5.5rem);
-      padding: clamp(0.6rem, 2.5vh, 1rem) clamp(0.9rem, 3vw, 1.35rem);
+      padding: clamp(0.4rem, 1.6vh, 0.75rem) clamp(0.75rem, 2.5vw, 1.15rem);
     }
 
     .product-card__name {
-      font-size: clamp(1.3rem, 5vw, 2rem);
+      font-size: clamp(1rem, 3.4vh, 1.45rem);
     }
   }
 
@@ -735,10 +739,10 @@ const allCards = [...productCards, ...productCards, ...productCards];
       const prevBtn = section.querySelector<HTMLElement>('[data-products-prev]');
       const nextBtn = section.querySelector<HTMLElement>('[data-products-next]');
 
-      const STEP_RATIO = 0.62;
-      const DEPTH = 150;
-      const TILT = 17;
-      const MIN_SCALE = 0.78;
+      const STEP_RATIO = 0.46;
+      const DEPTH = 170;
+      const TILT = 19;
+      const MIN_SCALE = 0.68;
       const MIN_OPACITY = 0.42;
       const VISIBLE_RANGE = 1.5;
 
