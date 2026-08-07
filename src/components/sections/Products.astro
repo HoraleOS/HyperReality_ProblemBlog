@@ -387,56 +387,43 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     [data-products-viewport] {
       cursor: auto;
-      overflow-x: auto;
+      overflow: hidden;
       position: relative;
       left: auto;
       top: auto;
       margin-left: 0;
       width: 100%;
-      height: auto;
-      padding-top: clamp(1.5rem, 5vw, 3.25rem);
-      perspective: none;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    [data-products-viewport]::-webkit-scrollbar {
-      display: none;
+      height: clamp(18rem, 72vw, 30rem);
+      margin-top: clamp(1.5rem, 5vw, 3.25rem);
+      padding-top: 0;
+      perspective: 1100px;
+      touch-action: pan-y;
     }
     [data-products-tilt] {
-      width: max-content;
-      height: auto;
+      width: 100%;
+      height: 100%;
       transform: none;
+      transform-style: preserve-3d;
     }
     [data-products-track] {
-      position: static;
-      display: flex;
-      align-items: flex-start;
-      gap: clamp(22px, 5vw, 52px);
-      width: max-content;
-      height: auto;
-      padding: 0 max(12vw, calc((100vw - min(76vw, 26rem)) / 2));
-      transform-style: flat;
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
       transform: none;
+      transform-style: preserve-3d;
     }
     .product-card {
-      position: static;
-      left: auto;
-      top: auto;
-      width: auto;
-      flex: 0 0 min(76vw, 26rem);
-      transform: scale(0.92) rotate(-2deg);
-      opacity: 0.72;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(56vw, 18rem);
+      opacity: 1;
       transition:
-        transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 320ms ease,
         border-color 260ms ease,
         box-shadow 260ms ease;
-      scroll-snap-align: center;
       cursor: pointer;
-    }
-    .product-card:nth-child(n + 5) {
-      display: flex;
     }
     [data-products-cursor] {
       display: none;
@@ -459,8 +446,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
         0 1px 4px rgba(0, 0, 0, 0.9);
     }
     .product-card.is-centered {
-      transform: scale(1) rotate(0deg);
-      opacity: 1;
       border-color: rgba(15, 63, 255, 0.5);
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.5),
@@ -470,6 +455,16 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     .product-card.is-centered .product-card__visual {
       transform: none;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1279px) {
+    [data-products-viewport] {
+      height: clamp(26rem, 60vw, 34rem);
+    }
+
+    .product-card {
+      width: min(42vw, 22rem);
     }
   }
 
@@ -512,13 +507,17 @@ const allCards = [...productCards, ...productCards, ...productCards];
     }
 
     .product-card {
-      flex-basis: min(76vw, 24rem);
+      width: min(48vw, 15rem);
     }
   }
 
   @media (max-width: 1279px) and (orientation: landscape) and (max-height: 520px) {
+    [data-products-viewport] {
+      height: clamp(15rem, 74vh, 22rem);
+    }
+
     .product-card {
-      flex-basis: clamp(230px, 60vh, 330px);
+      width: clamp(190px, 46vh, 260px);
     }
 
     .product-card__info {
@@ -730,150 +729,159 @@ const allCards = [...productCards, ...productCards, ...productCards];
 
     if (window.matchMedia('(hover: none), (max-width: 1279px)').matches) {
       gsap.set(track, { clearProps: 'transform' });
-      const UNIQUE = totalCards;
-      const g = parseFloat(getComputedStyle(track).gap) || 18;
-      const getSet = () =>
-        cards.slice(0, UNIQUE).reduce((acc, c) => acc + c.offsetWidth, 0) + g * UNIQUE;
-      let sw = getSet();
 
+      const UNIQUE = totalCards;
+      const touchCards = cards.slice(0, UNIQUE);
       const prevBtn = section.querySelector<HTMLElement>('[data-products-prev]');
       const nextBtn = section.querySelector<HTMLElement>('[data-products-next]');
 
-      const recenter = () => {
-        if (sw > 0) viewport.scrollLeft = sw;
+      const STEP_RATIO = 0.62;
+      const DEPTH = 150;
+      const TILT = 17;
+      const MIN_SCALE = 0.78;
+      const MIN_OPACITY = 0.42;
+      const VISIBLE_RANGE = 1.5;
+
+      let cardWidth = touchCards[0].offsetWidth || 260;
+      let step = cardWidth * STEP_RATIO;
+      const position = { value: 0 };
+      let activeIndex = 0;
+
+      const wrapOffset = (index: number, at: number) => {
+        const raw = (((index - at) % UNIQUE) + UNIQUE) % UNIQUE;
+        return raw > UNIQUE / 2 ? raw - UNIQUE : raw;
       };
-      requestAnimationFrame(recenter);
+
+      const layoutTouchArc = () => {
+        const at = position.value;
+        touchCards.forEach((card, index) => {
+          const offset = wrapOffset(index, at);
+          const distance = Math.abs(offset);
+          const visible = distance <= VISIBLE_RANGE;
+          card.style.setProperty('--arc-x', `${offset * step}px`);
+          card.style.setProperty('--arc-z', `${-distance * DEPTH}px`);
+          card.style.setProperty(
+            '--arc-rotate-y',
+            `${gsap.utils.clamp(-34, 34, -offset * TILT)}deg`,
+          );
+          card.style.setProperty(
+            '--arc-scale',
+            String(gsap.utils.clamp(MIN_SCALE, 1, 1 - distance * (1 - MIN_SCALE))),
+          );
+          card.style.opacity = visible
+            ? String(gsap.utils.clamp(MIN_OPACITY, 1, 1 - distance * 0.4))
+            : '0';
+          card.style.zIndex = String(Math.round(100 - distance * 10));
+          card.style.pointerEvents = visible ? '' : 'none';
+        });
+
+        const next = ((Math.round(at) % UNIQUE) + UNIQUE) % UNIQUE;
+        if (next !== activeIndex) activeIndex = next;
+        cards.forEach((card, index) => card.classList.toggle('is-centered', index === activeIndex));
+      };
+
+      const measure = () => {
+        cardWidth = touchCards[0].offsetWidth || cardWidth;
+        step = cardWidth * STEP_RATIO;
+      };
+
+      const goTo = (target: number) => {
+        gsap.killTweensOf(position);
+        gsap.to(position, {
+          value: target,
+          duration: 0.55,
+          ease: 'power3.out',
+          onUpdate: layoutTouchArc,
+          onComplete: layoutTouchArc,
+        });
+      };
+
+      measure();
+      layoutTouchArc();
+      requestAnimationFrame(() => {
+        measure();
+        layoutTouchArc();
+      });
       window.addEventListener('load', () => {
-        sw = getSet();
-        recenter();
+        measure();
+        layoutTouchArc();
       });
-
-      const markCentered = () => {
-        if (sw <= 0) return;
-        const mid = viewport.scrollLeft + viewport.clientWidth / 2;
-        let best: HTMLElement | null = null;
-        let bestDist = Infinity;
-        for (const c of cards) {
-          const cMid = c.offsetLeft + c.offsetWidth / 2;
-          const d = Math.abs(cMid - mid);
-          if (d < bestDist) {
-            bestDist = d;
-            best = c;
-          }
-        }
-        for (const c of cards) c.classList.toggle('is-centered', c === best);
-      };
-
-      let rafId = 0;
-      const wrapScroll = () => {
-        rafId = 0;
-        if (sw <= 0) return;
-        const x = viewport.scrollLeft;
-        markCentered();
-        if (x >= sw && x < 2 * sw) return;
-        const next = x < sw ? x + sw : x - sw;
-        viewport.style.scrollSnapType = 'none';
-        viewport.scrollLeft = next;
-        requestAnimationFrame(() => {
-          viewport.style.scrollSnapType = '';
-        });
-      };
-      viewport.addEventListener(
-        'scroll',
-        () => {
-          if (rafId) return;
-          rafId = requestAnimationFrame(wrapScroll);
-        },
-        { passive: true },
-      );
-
-      requestAnimationFrame(markCentered);
-      window.addEventListener('load', markCentered);
       window.addEventListener('resize', () => {
-        sw = getSet();
-        recenter();
-        markCentered();
+        measure();
+        layoutTouchArc();
       });
 
-      if (window.matchMedia('(hover: hover)').matches) {
-        let dragging = false;
-        let dragStartX = 0;
-        let dragStartLeft = 0;
-        viewport.style.cursor = 'grab';
-        viewport.addEventListener('pointerdown', (e: PointerEvent) => {
-          dragging = true;
-          dragStartX = e.clientX;
-          dragStartLeft = viewport.scrollLeft;
-          viewport.setPointerCapture(e.pointerId);
-          viewport.style.cursor = 'grabbing';
-        });
-        viewport.addEventListener('pointermove', (e: PointerEvent) => {
-          if (!dragging) return;
-          viewport.scrollLeft = dragStartLeft - (e.clientX - dragStartX);
-        });
-        const endDrag = () => {
-          dragging = false;
-          viewport.style.cursor = 'grab';
-        };
-        viewport.addEventListener('pointerup', endDrag);
-        viewport.addEventListener('pointercancel', endDrag);
-      }
+      const dragProxy = document.createElement('div');
+      let dragStartX = 0;
+      let dragStartPosition = 0;
+      let dragged = false;
 
-      const moveToAdjacentCard = (direction: -1 | 1) => {
-        const step = cards[0].offsetWidth + g;
-        viewport.style.scrollSnapType = 'none';
-        viewport.scrollLeft += direction * step;
-        wrapScroll();
-        markCentered();
-        requestAnimationFrame(() => {
-          viewport.style.scrollSnapType = '';
-        });
-      };
+      Draggable.create(dragProxy, {
+        trigger: viewport,
+        type: 'x',
+        inertia: true,
+        allowNativeTouchScrolling: true,
+        dragClickables: true,
+        minimumMovement: 6,
+        onPress(this: typeof Draggable.prototype) {
+          gsap.killTweensOf(position);
+          dragStartX = this.x;
+          dragStartPosition = position.value;
+          dragged = false;
+        },
+        onDrag(this: typeof Draggable.prototype) {
+          dragged = true;
+          position.value = dragStartPosition - (this.x - dragStartX) / step;
+          layoutTouchArc();
+        },
+        onThrowUpdate(this: typeof Draggable.prototype) {
+          position.value = dragStartPosition - (this.x - dragStartX) / step;
+          layoutTouchArc();
+        },
+        onRelease() {
+          if (dragged) goTo(Math.round(position.value));
+        },
+        onThrowComplete() {
+          goTo(Math.round(position.value));
+        },
+      });
 
       prevBtn?.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        moveToAdjacentCard(-1);
+        goTo(Math.round(position.value) - 1);
       });
       nextBtn?.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        moveToAdjacentCard(1);
+        goTo(Math.round(position.value) + 1);
       });
 
-      let pointerStart: { x: number; y: number } | null = null;
-      let isSwipe = false;
       const cardFromTarget = (target: EventTarget | null) =>
         target instanceof Element ? target.closest<HTMLElement>('[data-product-card]') : null;
-
-      viewport.addEventListener(
-        'pointerdown',
-        (event: PointerEvent) => {
-          if (!cardFromTarget(event.target)) return;
-          pointerStart = { x: event.clientX, y: event.clientY };
-          isSwipe = false;
-        },
-        { passive: true },
-      );
-
-      viewport.addEventListener(
-        'pointermove',
-        (event: PointerEvent) => {
-          if (!pointerStart) return;
-          isSwipe ||=
-            Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 10;
-        },
-        { passive: true },
-      );
 
       track.addEventListener('click', (event: MouseEvent) => {
         const card = cardFromTarget(event.target);
         if (!card) return;
-        if (isSwipe) {
+        if (dragged) {
           event.preventDefault();
-          isSwipe = false;
+          dragged = false;
+          return;
         }
+        const index = touchCards.indexOf(card);
+        if (index === -1 || index === activeIndex) return;
+        event.preventDefault();
+        goTo(Math.round(position.value) + wrapOffset(index, position.value));
       });
+
+      track.addEventListener('focusin', (event: FocusEvent) => {
+        const card = cardFromTarget(event.target);
+        if (!card) return;
+        const index = touchCards.indexOf(card);
+        if (index === -1 || index === activeIndex) return;
+        goTo(Math.round(position.value) + wrapOffset(index, position.value));
+      });
+
       return;
     }
 

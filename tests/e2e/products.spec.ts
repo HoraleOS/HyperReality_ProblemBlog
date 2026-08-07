@@ -19,47 +19,55 @@ test('renderiza el set triplicado (12 tarjetas)', async ({ page }) => {
   await expect(page.locator('[data-product-card]')).toHaveCount(12);
 });
 
-test('el carrusel táctil es infinito y no llega al final real', async ({ page }) => {
+test('el carrusel táctil es circular y no tiene extremos', async ({ page }) => {
   await gotoReady(page, '/en');
   const isTouch = await page.evaluate(() => window.matchMedia('(hover: none)').matches);
   test.skip(!isTouch, 'solo aplica al carrusel táctil (mobile/tablet)');
 
   await scrollToCarousel(page);
 
-  const sw = await page.evaluate(() => {
-    const track = document.querySelector<HTMLElement>('[data-products-track]')!;
-    const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
-    const g = parseFloat(getComputedStyle(track).gap) || 18;
-    return cards.slice(0, 4).reduce((a, c) => a + c.offsetWidth, 0) + g * 4;
-  });
-  expect(sw).toBeGreaterThan(0);
+  const centeredIndex = () =>
+    document.querySelector<HTMLElement>('[data-product-card].is-centered')?.dataset.productIndex ??
+    '';
 
-  await page.evaluate((setWidth) => {
-    const vp = document.querySelector<HTMLElement>('[data-products-viewport]')!;
-    vp.scrollLeft = 2.4 * setWidth;
-    vp.dispatchEvent(new Event('scroll'));
-  }, sw);
+  const unique = await page.evaluate(
+    () => document.querySelectorAll('[data-product-card]').length / 3,
+  );
+  expect(unique).toBeGreaterThan(1);
 
-  const readScrollLeft = () =>
-    page.evaluate(
-      () => document.querySelector<HTMLElement>('[data-products-viewport]')!.scrollLeft,
-    );
+  const start = await page.evaluate(centeredIndex);
+  const seen = new Set<string>([start]);
 
-  await expect.poll(readScrollLeft, { timeout: 10_000 }).toBeLessThan(2 * sw);
+  for (let step = 0; step < unique - 1; step += 1) {
+    await page.locator('[data-products-next]').click();
+    await page.waitForTimeout(700);
+    seen.add(await page.evaluate(centeredIndex));
+  }
+  expect(seen.size).toBe(unique);
 
-  const res = await page.evaluate(() => {
-    const vp = document.querySelector<HTMLElement>('[data-products-viewport]')!;
+  await page.locator('[data-products-next]').click();
+  await expect.poll(() => page.evaluate(centeredIndex), { timeout: 2_500 }).toBe(start);
+
+  const state = await page.evaluate(() => {
+    const viewport = document.querySelector<HTMLElement>('[data-products-viewport]')!;
     const track = document.querySelector<HTMLElement>('[data-products-track]')!;
     return {
-      afterForwardWrap: vp.scrollLeft,
-      maxScroll: vp.scrollWidth - vp.clientWidth,
+      overflowX: getComputedStyle(viewport).overflowX,
+      documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       centered: track.querySelectorAll('.is-centered').length,
+      onScreen: Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]')).filter(
+        (card) => {
+          const styles = getComputedStyle(card);
+          return styles.display !== 'none' && Number.parseFloat(styles.opacity) > 0.01;
+        },
+      ).length,
     };
   });
 
-  expect(res.afterForwardWrap).toBeLessThan(2 * sw);
-  expect(res.afterForwardWrap).toBeLessThan(res.maxScroll - 1);
-  expect(res.centered).toBe(1);
+  expect(state.overflowX).toBe('hidden');
+  expect(state.documentOverflow).toBeLessThanOrEqual(0);
+  expect(state.centered).toBe(1);
+  expect(state.onScreen).toBeLessThanOrEqual(3);
 });
 
 test('las flechas táctiles avanzan y retroceden entre tarjetas centradas', async ({ page }) => {
