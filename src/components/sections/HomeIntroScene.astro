@@ -30,20 +30,11 @@ const t = useTranslations(locale);
   }
 
   @media (max-width: 1279px) {
-    [data-mobile-welcome-section] {
-      transition:
-        opacity 0.22s ease,
-        transform 0.22s ease,
-        visibility 0s linear 0.22s;
-    }
-
     [data-mobile-welcome-section][data-dismissed] {
       height: 0;
       min-height: 0 !important;
       padding: 0;
       overflow: hidden;
-      opacity: 0;
-      transform: translateY(-1.25rem);
       visibility: hidden;
       pointer-events: none;
     }
@@ -584,17 +575,52 @@ const t = useTranslations(locale);
     const welcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
     if (!welcome || !isMobileViewport()) return;
 
-    const dismissWelcome = () => {
-      if (window.scrollY <= 8 || welcome.dataset.dismissed === 'true') return;
+    const badge = welcome.querySelector<HTMLElement>('[data-preload-welcome]');
+
+    const collapseWelcome = (compensateScroll: boolean) => {
+      if (welcome.dataset.dismissed === 'true') return;
+      const anchor = document.querySelector<HTMLElement>('[data-mobile-hero-track]');
+      const anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
       welcome.dataset.dismissed = 'true';
       document.documentElement.dataset.mobileWelcomeDismissed = 'true';
       window.dispatchEvent(new CustomEvent('hr:mobile-welcome-dismissed'));
-      window.removeEventListener('scroll', dismissWelcome);
-      ScrollTrigger.refresh();
+      if (compensateScroll && anchor) {
+        window.scrollBy({
+          top: anchor.getBoundingClientRect().top - anchorTop,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
-    window.addEventListener('scroll', dismissWelcome, { passive: true });
-    dismissWelcome();
+    if (prefersReducedMotion() || !badge) {
+      const dismissOnScroll = () => {
+        if (window.scrollY <= 8) return;
+        window.removeEventListener('scroll', dismissOnScroll);
+        collapseWelcome(false);
+      };
+      window.addEventListener('scroll', dismissOnScroll, { passive: true });
+      dismissOnScroll();
+      return;
+    }
+
+    gsap.to(badge, {
+      opacity: 0,
+      scale: 0.86,
+      y: -48,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: welcome,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+        onLeave: (self) => {
+          self.disable(false);
+          gsap.set(badge, { opacity: 0 });
+          collapseWelcome(true);
+        },
+      },
+    });
   }
 
   function prepareMobileScene() {

@@ -192,7 +192,7 @@ test('el indicador móvil y su etiqueta están en la esquina inferior derecha de
   expect(afterScroll.mouseDisplay).toBe('block');
 });
 
-test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender el recorrido', async ({
+test('el scroll compacto funde la bienvenida en el hero sin extender el recorrido', async ({
   page,
 }) => {
   await gotoReady(page, '/en');
@@ -201,24 +201,37 @@ test('el primer scroll compacto reemplaza la bienvenida por el hero sin extender
   );
   test.skip(!compactViewport, 'solo aplica a movil y tablet');
 
-  await scrollWindowTo(page, 64);
+  const viewportHeight = page.viewportSize()?.height ?? 0;
+
+  await scrollWindowTo(page, Math.round(viewportHeight * 0.4));
+  const midOpacity = await page.evaluate(() => {
+    const badge = document.querySelector<HTMLElement>(
+      '[data-mobile-welcome-section] [data-preload-welcome]',
+    );
+    return badge ? Number.parseFloat(getComputedStyle(badge).opacity) : 1;
+  });
+  expect(midOpacity).toBeGreaterThan(0);
+  expect(midOpacity).toBeLessThan(1);
+
+  await scrollWindowTo(page, Math.round(viewportHeight * 1.4));
   await expect
     .poll(() => page.locator('[data-mobile-welcome-section]').getAttribute('data-dismissed'))
     .toBe('true');
 
   const layout = await page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('[data-mobile-hero-track]');
-    const hero = document.querySelector<HTMLElement>('[data-mobile-hero-sticky]');
+    const welcome = document.querySelector<HTMLElement>('[data-mobile-welcome-section]');
     const trackBox = track?.getBoundingClientRect();
-    const heroBox = hero?.getBoundingClientRect();
     return {
       trackHeight: trackBox?.height ?? 0,
-      heroTop: heroBox?.top ?? Number.POSITIVE_INFINITY,
+      welcomeHeight: welcome?.getBoundingClientRect().height ?? Number.POSITIVE_INFINITY,
+      heroDocumentTop: (trackBox?.top ?? 0) + window.scrollY,
     };
   });
 
-  expect(layout.trackHeight).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) * 1.3);
-  expect(layout.heroTop).toBeLessThanOrEqual(1);
+  expect(layout.trackHeight).toBeLessThanOrEqual(viewportHeight * 1.3);
+  expect(layout.welcomeHeight).toBe(0);
+  expect(layout.heroDocumentTop).toBeLessThanOrEqual(1);
 });
 
 test('las landings compactas muestran la guia de scroll y el CTA permanece centrado tras el scroll', async ({

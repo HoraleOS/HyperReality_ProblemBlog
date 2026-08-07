@@ -67,7 +67,22 @@ export default function FuzzyText({
           ? window.getComputedStyle(canvas).fontFamily || 'sans-serif'
           : fontFamily;
 
-      const fontSizeStr = typeof fontSize === 'number' ? `${fontSize}px` : fontSize;
+      let numericFontSize: number;
+      if (typeof fontSize === 'number') {
+        numericFontSize = fontSize;
+      } else {
+        const temp = document.createElement('span');
+        temp.style.fontSize = fontSize;
+        temp.style.position = 'absolute';
+        temp.style.visibility = 'hidden';
+        document.body.appendChild(temp);
+        const computedSize = window.getComputedStyle(temp).fontSize;
+        numericFontSize = parseFloat(computedSize);
+        document.body.removeChild(temp);
+      }
+      if (!Number.isFinite(numericFontSize) || numericFontSize <= 0) numericFontSize = 16;
+
+      const fontSizeStr = `${numericFontSize}px`;
       const fontString = `${fontWeight} ${fontSizeStr} ${computedFontFamily}`;
 
       try {
@@ -76,18 +91,6 @@ export default function FuzzyText({
         await document.fonts.ready;
       }
       if (isCancelled) return;
-
-      let numericFontSize: number;
-      if (typeof fontSize === 'number') {
-        numericFontSize = fontSize;
-      } else {
-        const temp = document.createElement('span');
-        temp.style.fontSize = fontSize;
-        document.body.appendChild(temp);
-        const computedSize = window.getComputedStyle(temp).fontSize;
-        numericFontSize = parseFloat(computedSize);
-        document.body.removeChild(temp);
-      }
 
       const text = Children.toArray(children).join('');
 

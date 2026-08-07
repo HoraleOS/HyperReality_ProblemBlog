@@ -32,6 +32,13 @@ const titleWords = article.title.split(/\s+/).filter(Boolean);
 const accentCount = titleWords.length > 6 ? 3 : titleWords.length > 3 ? 2 : 0;
 const titleLead = titleWords.slice(0, titleWords.length - accentCount).join(' ');
 const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCount).join(' ') : '';
+
+const COVER_ORIENTATION_THRESHOLD = 1.19;
+const coverRatio = article.cover.height > 0 ? article.cover.width / article.cover.height : 1;
+const coverOrientation = coverRatio >= COVER_ORIENTATION_THRESHOLD ? 'landscape' : 'portrait';
+const coverCandidateWidths = [480, 768, 1024, 1440].filter((width) => width <= article.cover.width);
+const coverWidths = coverCandidateWidths.length ? coverCandidateWidths : [article.cover.width];
+const coverBackdropWidth = Math.min(480, article.cover.width);
 ---
 
 <main
@@ -52,13 +59,28 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
         </p>
       </header>
 
-      <figure data-blog-cover>
+      <figure data-blog-cover data-cover-orientation={coverOrientation}>
+        <Image
+          class="blog-cover-backdrop"
+          src={article.cover.url}
+          alt=""
+          width={article.cover.width}
+          height={article.cover.height}
+          widths={[coverBackdropWidth]}
+          sizes={`${coverBackdropWidth}px`}
+          format="webp"
+          quality={40}
+          loading="eager"
+          decoding="async"
+          inferSize={false}
+          aria-hidden="true"
+        />
         <Image
           src={article.cover.url}
           alt={article.cover.alt || t.coverAlt}
           width={article.cover.width}
           height={article.cover.height}
-          widths={[480, 768, 1024]}
+          widths={coverWidths}
           sizes="(min-width: 1280px) 46rem, (min-width: 768px) 44rem, 100vw"
           format="webp"
           quality={72}
@@ -210,16 +232,44 @@ const titleAccent = accentCount ? titleWords.slice(titleWords.length - accentCou
   }
 
   [data-blog-cover] {
+    position: relative;
     margin: 0;
     border-radius: 0.75rem;
     overflow: hidden;
     background: var(--color-card);
+    isolation: isolate;
+  }
+
+  [data-blog-cover][data-cover-orientation='landscape'] {
+    aspect-ratio: 16 / 9;
+  }
+
+  [data-blog-cover][data-cover-orientation='portrait'] {
+    aspect-ratio: 4 / 5;
+    max-height: 80svh;
   }
 
   [data-blog-cover] img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  [data-blog-cover] .blog-cover-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    object-fit: cover;
+    filter: blur(28px) saturate(1.15) brightness(0.55);
+    transform: scale(1.12);
+  }
+
+  @media (max-width: 767px) {
+    [data-blog-cover][data-cover-orientation='portrait'] {
+      max-height: 70svh;
+    }
   }
 
   [data-blog-aside] {
