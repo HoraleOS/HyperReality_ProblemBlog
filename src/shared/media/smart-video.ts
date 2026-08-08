@@ -1,9 +1,15 @@
 import { prefersReducedMotion } from '@motion/motion-preferences';
-import { measureShortSide, parseRenditions, pickRendition, prefersLightMedia } from './rendition';
+import {
+  parseRenditions,
+  pickRendition,
+  prefersLightMedia,
+  resolveTargetShortSide,
+} from './rendition';
 import {
   SMART_VIDEO_FALLBACK_ATTRIBUTE,
   SMART_VIDEO_READY_ATTRIBUTE,
   SMART_VIDEO_SOURCES_ATTRIBUTE,
+  SMART_VIDEO_TARGET_ATTRIBUTE,
 } from './types';
 
 export interface SmartVideoHandle {
@@ -76,10 +82,12 @@ export function getSmartVideo(element: HTMLVideoElement): SmartVideoHandle {
     prepared = true;
 
     const renditions = parseRenditions(element.getAttribute(SMART_VIDEO_SOURCES_ATTRIBUTE));
-    const chosen = pickRendition(renditions, measureShortSide(element));
+    const target = resolveTargetShortSide(element);
+    const chosen = pickRendition(renditions, target);
     const source = chosen?.src ?? element.getAttribute(SMART_VIDEO_FALLBACK_ATTRIBUTE);
     if (!source) return;
 
+    if (chosen) element.setAttribute(SMART_VIDEO_TARGET_ATTRIBUTE, String(Math.round(target)));
     element.src = source;
     if (element.preload === 'none') element.preload = 'metadata';
     element.setAttribute(SMART_VIDEO_READY_ATTRIBUTE, 'true');
@@ -100,9 +108,7 @@ export function getSmartVideo(element: HTMLVideoElement): SmartVideoHandle {
     if (!reset) return;
     try {
       element.currentTime = 0;
-    } catch {
-      /* currentTime no es asignable mientras no haya datos cargados */
-    }
+    } catch {}
   };
 
   element.addEventListener('play', () => {

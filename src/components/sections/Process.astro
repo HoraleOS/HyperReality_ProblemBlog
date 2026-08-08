@@ -1010,8 +1010,6 @@ const techTitleMainLine = techTitle1Words.slice(2).join(' ');
       const pathLength = path.getTotalLength();
       const viewBoxWidth = 560;
       const viewBoxHeight = 960;
-      // Stretches every threshold so the exit fade finishes just shy of progress 1,
-      // leaving a small buffer of scroll before the next section (was 1/0.88 with zero buffer).
       const tailStretch = 1 / 0.95;
       const cometStart = 0.02 * tailStretch;
       const cometEnd = 0.84 * tailStretch;

@@ -27,12 +27,16 @@ export default defineConfig(
     },
     rules: {
       'no-undef': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
   {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: { ...globals.node },
+    },
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
   {

@@ -86,8 +86,9 @@ export default function Preloader() {
   useEffect(() => {
     if (phase !== 'counting') return;
 
-    let pageLoaded =
-      document.readyState === 'complete' || document.documentElement.dataset.pageLoaded === 'true';
+    let domReady =
+      document.readyState !== 'loading' ||
+      document.documentElement.dataset.domContentLoaded === 'true';
     let fontsReady = document.fonts?.status === 'loaded';
     const hasStatueScene = Boolean(document.querySelector('[data-statue-figure]'));
     const shouldWaitForStatue = window.matchMedia(STATUE_MEDIA_QUERY).matches;
@@ -104,8 +105,8 @@ export default function Preloader() {
     const compactViewport = window.matchMedia('(max-width: 1279px), (hover: none)').matches;
     const minimumDuration = prefersReducedMotion() ? 600 : compactViewport ? 1600 : 4200;
 
-    const onPageLoaded = () => {
-      pageLoaded = true;
+    const onDomReady = () => {
+      domReady = true;
       document.documentElement.dataset.pageLoaded = 'true';
     };
     const onStatueReady = () => {
@@ -123,15 +124,15 @@ export default function Preloader() {
       });
     }
 
-    if (document.readyState === 'complete') {
-      onPageLoaded();
+    if (domReady) {
+      onDomReady();
     } else {
-      window.addEventListener('load', onPageLoaded, { once: true });
+      document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
     }
     window.addEventListener('hr:statue-ready', onStatueReady, { once: true });
 
     const completionFallback = window.setTimeout(() => {
-      pageLoaded = true;
+      domReady = true;
       fontsReady = true;
       statueReady = true;
     }, 7000);
@@ -140,7 +141,7 @@ export default function Preloader() {
       const elapsed = now - startedAt;
       const baseProgress = Math.min(elapsed / minimumDuration, 1);
       const easedProgress = 1 - Math.pow(1 - baseProgress, 2.2);
-      const canComplete = pageLoaded && fontsReady && statueReady;
+      const canComplete = domReady && fontsReady && statueReady;
       const maxAllowed = canComplete ? 100 : 96;
       const nextCount = Math.min(Math.floor(easedProgress * 100), maxAllowed);
 
@@ -160,7 +161,7 @@ export default function Preloader() {
       window.clearTimeout(fontsFallback);
       window.clearTimeout(completionFallback);
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('load', onPageLoaded);
+      document.removeEventListener('DOMContentLoaded', onDomReady);
       window.removeEventListener('hr:statue-ready', onStatueReady);
     };
   }, [phase]);
@@ -214,10 +215,10 @@ export default function Preloader() {
   const progressWidth = `${phase === 'counting' ? count : 100}%`;
   const loadingContent = (
     <>
-      <span className="preloader-loading-label text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold uppercase leading-none tracking-[0.14em]">
+      <span className="preloader-loading-label text-[clamp(1.25rem,2.1vw,2.25rem)] font-semibold uppercase leading-none tracking-[0.14em]">
         {loadingText}
       </span>
-      <span className="preloader-loading-count text-[clamp(1.45rem,2.4vw,2.6rem)] font-semibold leading-none tabular-nums">
+      <span className="preloader-loading-count text-[clamp(1.25rem,2.1vw,2.25rem)] font-semibold leading-none tabular-nums">
         {`${count}%`}
       </span>
     </>
@@ -263,7 +264,7 @@ export default function Preloader() {
         </div>
       </div>
 
-      <div className="preloader-shell relative z-10 w-[min(88vw,620px)]">
+      <div className="preloader-shell relative z-10">
         <div
           className={[
             'preloader-panel relative overflow-hidden rounded-full border border-primary/85 bg-card shadow-[0_0_40px_rgba(15,63,255,0.22)]',
@@ -276,14 +277,14 @@ export default function Preloader() {
             style={{ width: progressWidth }}
           />
 
-          <div className="preloader-button relative grid min-h-[86px] place-items-center px-8 py-5 md:min-h-[92px] md:px-14">
+          <div className="preloader-button relative grid place-items-center">
             {showLoading && (
               <>
-                <div className="preloader-loading-row relative z-10 flex w-full items-center justify-center gap-7 text-center text-foreground md:gap-10">
+                <div className="preloader-loading-row relative z-10 flex w-full items-center justify-center gap-7 text-center text-foreground md:gap-8">
                   {loadingContent}
                 </div>
                 <div
-                  className="preloader-loading-row pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-7 overflow-hidden px-8 text-center text-white md:gap-10 md:px-14"
+                  className="preloader-loading-row preloader-loading-row--overlay pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-7 overflow-hidden text-center text-white md:gap-8"
                   style={{
                     clipPath: `inset(0 ${100 - (phase === 'counting' ? count : 100)}% 0 0)`,
                   }}
@@ -298,17 +299,30 @@ export default function Preloader() {
       </div>
 
       <style>{`
+        .preloader-shell {
+          width: var(--pill-width);
+        }
+
+        .preloader-panel {
+          height: var(--pill-height);
+        }
+
+        .preloader-button {
+          height: 100%;
+          padding-inline: var(--pill-padding-inline);
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .preloader-loading-row--overlay {
+          padding-inline: var(--pill-padding-inline);
+        }
+
+        .preloader-loading-label,
+        .preloader-loading-count {
+          white-space: nowrap;
+        }
+
         @media (max-width: 1279px) {
-          .preloader-shell {
-            width: min(78vw, 32rem);
-            min-width: min(18rem, calc(100vw - 2rem));
-          }
-
-          .preloader-button {
-            min-height: clamp(4.75rem, 12vw, 5.75rem);
-            padding: clamp(1rem, 3vw, 1.25rem) clamp(1.2rem, 4vw, 2.25rem);
-          }
-
           .preloader-loading-row {
             gap: clamp(0.85rem, 4vw, 1.8rem);
           }
@@ -329,15 +343,6 @@ export default function Preloader() {
         }
 
         @media (orientation: landscape) and (max-width: 1279px) {
-          .preloader-shell {
-            width: min(56vw, 31rem);
-          }
-
-          .preloader-button {
-            min-height: clamp(4.2rem, 15svh, 5.25rem);
-            padding-block: clamp(0.85rem, 3svh, 1.1rem);
-          }
-
           .preloader-loading-label,
           .preloader-loading-count {
             font-size: clamp(1.05rem, 3.4vw, 1.85rem);
@@ -349,15 +354,6 @@ export default function Preloader() {
         }
 
         @media (max-width: 380px) {
-          .preloader-shell {
-            width: min(82vw, 22rem);
-          }
-
-          .preloader-button {
-            min-height: 4.45rem;
-            padding-inline: 1rem;
-          }
-
           .preloader-loading-row {
             gap: 0.8rem;
           }

@@ -56,8 +56,14 @@ const webpQuality = readOption('webp-quality', '82');
 const force = hasFlag('force');
 const dryRun = hasFlag('dry-run');
 
+const pruneMastersRequested = hasFlag('prune-masters');
+const apply = hasFlag('apply');
 const stageFlags = ['raw', 'videos', 'images'].filter((stage) => hasFlag(stage));
-const stages = stageFlags.length > 0 ? new Set(stageFlags) : new Set(['raw', 'videos', 'images']);
+const stages = pruneMastersRequested
+  ? new Set()
+  : stageFlags.length > 0
+    ? new Set(stageFlags)
+    : new Set(['raw', 'videos', 'images']);
 
 const stats = { generated: 0, skipped: 0, failed: 0, sourceBytes: 0, outputBytes: 0 };
 
@@ -353,6 +359,75 @@ function encodeVideoRenditions() {
   }
 }
 
+function isUsable(file) {
+  try {
+    return fs.statSync(file).size > 0;
+  } catch {
+    return false;
+  }
+}
+
+function pruneMasters() {
+  const sources = [];
+  walk(mediaDir, (file) => {
+    if (GENERATED_PATTERN.test(path.basename(file))) return;
+    if (!SERVED_VIDEO_EXTS.has(path.extname(file).toLowerCase())) return;
+    if (!matchesFilter(file)) return;
+    sources.push(file);
+  });
+
+  let removed = 0;
+  let freed = 0;
+  let kept = 0;
+
+  for (const input of sources) {
+    const label = path.relative(mediaDir, input).replace(/\\/g, '/');
+    const info = probe(input);
+    if (!info) {
+      console.log(`· conservado ${label}: no se pudo leer con ffprobe`);
+      kept += 1;
+      continue;
+    }
+
+    const extension = path.extname(input);
+    const base = input.slice(0, -extension.length);
+    const plan = renditionPlan(Math.min(info.width, info.height));
+    const missing = plan.filter(({ slot }) => !isUsable(`${base}.${slot}${extension}`));
+
+    if (missing.length > 0) {
+      console.log(
+        `· conservado ${label}: faltan renditions ${missing.map((entry) => entry.slot).join(', ')}`,
+      );
+      kept += 1;
+      continue;
+    }
+
+    if (!hasSiblingImage(input)) {
+      console.log(`· conservado ${label}: no tiene poster`);
+      kept += 1;
+      continue;
+    }
+
+    const size = fs.statSync(input).size;
+    if (!apply) {
+      console.log(`· se borraria ${label} (${(size / 1048576).toFixed(2)} MB)`);
+      removed += 1;
+      freed += size;
+      continue;
+    }
+
+    fs.rmSync(input);
+    console.log(`✓ borrado ${label} (${(size / 1048576).toFixed(2)} MB)`);
+    removed += 1;
+    freed += size;
+  }
+
+  console.log(
+    `\n${apply ? 'borrados' : 'se borrarian'}: ${removed} | conservados: ${kept} | espacio: ${(freed / 1048576).toFixed(1)} MB`,
+  );
+  if (!apply) console.log('Simulacion. Repite con --apply para borrar.');
+}
+
 function encodeImageVariants() {
   const sources = [];
   for (const root of ['media', 'logos', 'images']) {
@@ -430,6 +505,12 @@ function encodeImageVariants() {
 if (!fs.existsSync(publicDir)) {
   console.error(`No existe ${publicDir}.`);
   process.exit(1);
+}
+
+if (pruneMastersRequested) {
+  console.log('\n── Poda de archivos maestro ──');
+  pruneMasters();
+  process.exit(stats.failed > 0 ? 1 : 0);
 }
 
 if (stages.has('raw')) {

@@ -1,6 +1,6 @@
 ---
 import SmartVideo from '../ui/SmartVideo.astro';
-import { publicFileExists } from '../../lib/media';
+import { publicFileExists, videoExists } from '../../lib/media';
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
 import { products } from '../../config/products';
 
@@ -13,7 +13,7 @@ const productCards = products.map((product) => ({
   ...product,
   name: product.name[locale],
   href: productHref(product.slug),
-  resolvedVideo: publicFileExists(product.video) ? product.video : undefined,
+  resolvedVideo: videoExists(product.video) ? product.video : undefined,
   resolvedPoster: publicFileExists(product.poster) ? product.poster : undefined,
 }));
 const allCards = [...productCards, ...productCards, ...productCards];
@@ -725,8 +725,6 @@ const allCards = [...productCards, ...productCards, ...productCards];
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-product-card]'));
     if (cards.length === 0) return;
 
-    // The track renders the product list tripled (see allCards in the frontmatter) to allow
-    // seamless wraparound scrolling, so the unique card count is always a third of the total.
     const totalCards = cards.length / 3;
 
     if (isTouchLayout) {

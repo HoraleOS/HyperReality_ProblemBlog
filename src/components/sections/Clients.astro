@@ -7,10 +7,6 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const DESKTOP_TITLE_COLUMNS = 3;
 const DESKTOP_TARGET_RATIO = 2.4;
-// ponytail: fixed slot count so the grid keeps its old 7x3 size as more
-// brands get added to config/clients.ts — extra brands rotate through these
-// same slots client-side instead of growing the grid. 18 is what exactly
-// fills 7 columns x 3 rows (21 cells - 3 for the title block) with no gaps.
 const VISIBLE_SLOTS = 18;
 
 const initials = (name: string) =>
@@ -241,8 +237,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     transform: translateY(-0.4rem) scale(1.045);
   }
 
-  /* Pure CSS hover/focus lift — separate from .is-active so hovering a card
-     never triggers its name pill, only the random autoplay reveal does. */
   @media (hover: hover) {
     [data-client-card]:hover [data-client-fan] {
       transform: translateY(-0.4rem) scale(1.045);
@@ -274,9 +268,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     outline-offset: 3px;
   }
 
-  /* Logos always sit on their own white plate — transparent PNGs get a
-     background, and logos that are already solid-color squares get a frame
-     instead of butting straight into the card's rounded corner. */
   [data-client-face] {
     position: absolute;
     inset: 9%;
@@ -312,8 +303,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     filter: invert(1);
   }
 
-  /* Name plate floats above the card, free to overflow onto a neighboring
-     tile if the name is long — readability wins over strict containment. */
   [data-client-badge] {
     position: absolute;
     bottom: calc(100% - clamp(0.55rem, 1vw, 0.85rem));
@@ -471,8 +460,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
     }
   }
 
-  // A card only moves to its next brand once its own pill has fully hidden —
-  // the logo underneath never changes while the name is on screen.
   function createCardRotator(
     card: HTMLElement,
     pool: ClientData[],
@@ -563,7 +550,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       });
     };
 
-    // Fisher-Yates so every card gets a turn before any card repeats.
     const refillShuffleBag = () => {
       shuffleBag = cards.map((_, i) => i);
       for (let i = shuffleBag.length - 1; i > 0; i--) {
@@ -620,8 +606,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
 
       const activateFromInteraction = () => activateCard(index);
 
-      // Hover only lifts the card (pure CSS above) — the pill stays reserved
-      // for the ambient autoplay reveal and explicit focus/click.
       button.addEventListener('focus', activateFromInteraction);
       button.addEventListener('click', activateFromInteraction);
     });
@@ -633,8 +617,6 @@ const titleAccentWords = splitWords(t.clients.titleAccent);
       refillShuffleBag();
 
       if (reduced) {
-        // Pills stay up permanently (no motion), but these slots still cycle
-        // through the rest of the pool so those brands aren't left unseen.
         for (let i = 0; i < maxConcurrent; i++) {
           const index = nextFromBag();
           if (index === undefined) continue;

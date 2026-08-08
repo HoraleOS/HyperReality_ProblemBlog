@@ -40,21 +40,23 @@ export function parseRenditions(value: string | null | undefined): VideoRenditio
   }
 }
 
-export function measureShortSide(element: Element): number {
+function measureShortSide(element: Element): number {
   const rect = element.getBoundingClientRect();
   const width = rect.width || window.innerWidth || 360;
   const height = rect.height || window.innerHeight || 640;
   return Math.min(width, height);
 }
 
+export function resolveTargetShortSide(element: Element): number {
+  if (prefersLightMedia()) return 0;
+  const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+  return measureShortSide(element) * ratio;
+}
+
 export function pickRendition(
   renditions: VideoRendition[],
-  shortSide: number,
+  target: number,
 ): VideoRendition | undefined {
   if (renditions.length === 0) return undefined;
-  if (prefersLightMedia()) return renditions[0];
-
-  const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  const target = shortSide * ratio;
   return renditions.find((rendition) => rendition.shortSide >= target) ?? renditions.at(-1);
 }

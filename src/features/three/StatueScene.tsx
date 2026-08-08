@@ -112,9 +112,6 @@ export default function StatueScene() {
     [handleContextLost],
   );
 
-  // The statue keeps rendering every frame for as long as the canvas exists, even after
-  // scrolling past it, competing for GPU with things like the autoplaying product videos
-  // further down the page. Pause the R3F render loop while it's off-screen.
   useEffect(() => {
     const target = document.querySelector<HTMLElement>('[data-statue-figure]');
     if (!target) return;

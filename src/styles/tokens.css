@@ -21,6 +21,24 @@
 
   --z-floating-cta: 45;
   --z-nav-shell: 60;
+
+  --pill-width: min(92vw, 38rem);
+  --pill-height: clamp(4.5rem, 15vw, 5.75rem);
+  --pill-padding-inline: clamp(1.1rem, 4vw, 2rem);
+}
+
+@media (orientation: landscape) and (max-width: 1279px) {
+  :root {
+    --pill-height: clamp(3.9rem, 15svh, 5rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --pill-width: min(28vw, 30rem);
+    --pill-height: clamp(4.5rem, 5.5vw, 6rem);
+    --pill-padding-inline: clamp(1.4rem, 2.2vw, 2.4rem);
+  }
 }
 
 @media (orientation: landscape) and (max-width: 1279px) {

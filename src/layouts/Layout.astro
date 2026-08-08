@@ -90,9 +90,7 @@ const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
                 window.location.hash,
             );
           }
-        } catch {
-          // no-op
-        }
+        } catch {}
 
         const markDomContentLoaded = function () {
           document.documentElement.dataset.domContentLoaded = 'true';

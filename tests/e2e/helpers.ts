@@ -36,15 +36,29 @@ export async function gotoReady(page: Page, path = '/en') {
 }
 
 export async function scrollToCarousel(page: Page) {
-  await page.evaluate(async () => {
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const h = document.body.scrollHeight;
-    for (let y = 0; y <= h; y += 400) {
-      window.scrollTo(0, y);
-      await sleep(40);
-    }
-    document.querySelector('[data-products-viewport]')?.scrollIntoView({ block: 'center' });
-  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+          const height = document.body.scrollHeight;
+          for (let y = 0; y <= height; y += 400) {
+            window.scrollTo(0, y);
+            await sleep(40);
+          }
+
+          const viewport = document.querySelector('[data-products-viewport]');
+          viewport?.scrollIntoView({ block: 'center' });
+          await sleep(400);
+
+          const rect = viewport?.getBoundingClientRect();
+          return Boolean(
+            rect && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0,
+          );
+        }),
+      { timeout: 45_000 },
+    )
+    .toBe(true);
   await page.waitForTimeout(700);
 }
 

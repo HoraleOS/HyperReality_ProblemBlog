@@ -11,6 +11,24 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
 
+<style is:global>
+  [data-welcome-pill] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    width: var(--pill-width);
+    height: var(--pill-height);
+    padding-inline: var(--pill-padding-inline);
+    border-radius: 999px;
+    background: var(--color-primary);
+    box-shadow:
+      0 0 40px rgba(15, 63, 255, 0.32),
+      0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 0 14px rgba(255, 255, 255, 0.28);
+  }
+</style>
+
 <style>
   @media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
     [data-intro-track] {
@@ -82,15 +100,8 @@ const t = useTranslations(locale);
         data-preload-welcome
         class="pointer-events-none absolute left-1/2 top-[52%] z-30 origin-center -translate-x-1/2 -translate-y-1/2"
       >
-        <div
-          class="rounded-full bg-primary px-[clamp(1.1rem,2.3vw,2.2rem)] py-[clamp(0.65rem,1.2vw,1.15rem)] shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
-        >
-          <PreloadWelcome
-            client:load
-            line1={t.hero.readyLine1}
-            line2={t.hero.readyLine2}
-            fontSize="clamp(1.35rem,2.15vw,2.6rem)"
-          />
+        <div data-welcome-pill>
+          <PreloadWelcome client:load line1={t.hero.readyLine1} line2={t.hero.readyLine2} />
         </div>
       </div>
     </div>
@@ -102,15 +113,8 @@ const t = useTranslations(locale);
       class="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 pb-32 pt-20 landscape:min-h-[20rem] landscape:pb-20"
     >
       <div data-preload-welcome class="pointer-events-none">
-        <div
-          class="rounded-full bg-primary px-[clamp(1.25rem,6vw,2rem)] py-[clamp(0.85rem,3.5vw,1.25rem)] shadow-[0_0_40px_rgba(15,63,255,0.32),0_0_0_1px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.28)]"
-        >
-          <PreloadWelcome
-            client:load
-            line1={t.hero.readyLine1}
-            line2={t.hero.readyLine2}
-            fontSize="clamp(1.9rem,8vw,3.1rem)"
-          />
+        <div data-welcome-pill>
+          <PreloadWelcome client:load line1={t.hero.readyLine1} line2={t.hero.readyLine2} />
         </div>
       </div>
     </section>

@@ -10,6 +10,7 @@ const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const VIDEO_EXTS = new Set(['.mp4', '.webm']);
 
 const GENERATED_PATTERN = /\.\d{2,4}\.(?:mp4|webm|avif|webp)$/i;
+const GENERATED_VIDEO_PATTERN = /^(.*)\.\d{2,4}(\.(?:mp4|webm))$/i;
 
 export interface ResolvedMedia {
   video?: string;
@@ -46,16 +47,25 @@ export function publicFileExists(publicPath?: string): boolean {
   return fs.existsSync(toAbsolutePath(publicPath));
 }
 
+function canonicalVideoName(files: string[]): string | undefined {
+  for (const file of files) {
+    const match = file.match(GENERATED_VIDEO_PATTERN);
+    if (match) return `${match[1]}${match[2]}`;
+  }
+  return undefined;
+}
+
 export function findMedia(relDir: string): ResolvedMedia {
   const absDir = path.join(publicDir, relDir);
   if (!fs.existsSync(absDir)) return {};
 
-  const files = fs
-    .readdirSync(absDir)
-    .filter((file) => !GENERATED_PATTERN.test(file))
-    .sort();
-  const videoFile = files.find((file) => VIDEO_EXTS.has(path.extname(file).toLowerCase()));
-  const imageFile = files.find((file) => IMAGE_EXTS.has(path.extname(file).toLowerCase()));
+  const files = fs.readdirSync(absDir).sort();
+  const plain = files.filter((file) => !GENERATED_PATTERN.test(file));
+
+  const videoFile =
+    plain.find((file) => VIDEO_EXTS.has(path.extname(file).toLowerCase())) ??
+    canonicalVideoName(files);
+  const imageFile = plain.find((file) => IMAGE_EXTS.has(path.extname(file).toLowerCase()));
 
   return {
     video: videoFile ? `/${relDir}/${videoFile}` : undefined,
@@ -64,7 +74,7 @@ export function findMedia(relDir: string): ResolvedMedia {
 }
 
 export function resolveVideo(publicPath?: string): ResolvedVideo {
-  if (!publicPath || !publicFileExists(publicPath)) return { renditions: [] };
+  if (!publicPath || isRemote(publicPath)) return { renditions: [] };
 
   const extension = path.extname(publicPath);
   const base = publicPath.slice(0, -extension.length);
@@ -76,7 +86,14 @@ export function resolveVideo(publicPath?: string): ResolvedVideo {
     renditions.push({ src: toPublicUrl(candidate), shortSide });
   }
 
-  return { src: toPublicUrl(publicPath), renditions };
+  const src = publicFileExists(publicPath) ? toPublicUrl(publicPath) : renditions.at(-1)?.src;
+  if (!src) return { renditions: [] };
+
+  return { src, renditions };
+}
+
+export function videoExists(publicPath?: string): boolean {
+  return Boolean(resolveVideo(publicPath).src);
 }
 
 function widthsFor(intrinsicWidth?: number): number[] {

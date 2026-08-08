@@ -184,8 +184,14 @@ export default function FuzzyText({
 
       if (glitchMode) startGlitchLoop();
 
+      let isVisible = true;
+
       const run = (timestamp: number) => {
         if (isCancelled) return;
+        if (!isVisible) {
+          animationFrameId = 0;
+          return;
+        }
 
         if (timestamp - lastFrameTime < frameDuration) {
           animationFrameId = window.requestAnimationFrame(run);
@@ -261,6 +267,19 @@ export default function FuzzyText({
 
       animationFrameId = window.requestAnimationFrame(run);
 
+      const visibilityObserver =
+        'IntersectionObserver' in window
+          ? new IntersectionObserver((entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              isVisible = entry.isIntersecting;
+              if (isVisible && !animationFrameId) {
+                animationFrameId = window.requestAnimationFrame(run);
+              }
+            })
+          : null;
+      visibilityObserver?.observe(canvas);
+
       const isInsideTextArea = (x: number, y: number) =>
         x >= interactiveLeft &&
         x <= interactiveRight &&
@@ -315,6 +334,7 @@ export default function FuzzyText({
       }
 
       const cleanup = () => {
+        visibilityObserver?.disconnect();
         window.cancelAnimationFrame(animationFrameId);
         window.clearTimeout(glitchTimeoutId);
         window.clearTimeout(glitchEndTimeoutId);

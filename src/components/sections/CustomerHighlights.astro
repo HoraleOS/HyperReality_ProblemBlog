@@ -640,9 +640,6 @@ const items = highlights.map((h) => {
           invalidateOnRefresh: true,
         },
       });
-      // Holds the first card centered before the slide starts, so it never
-      // enters mid-animation looking cut off. Weight is ~0.8:9 vs. the move
-      // below (matches the extra 32vh added to the section's min-height).
       horizontal.to({}, { duration: 0.8 });
       horizontal.to(track, { x: () => -getDistance(), ease: 'none', duration: 9 });
 

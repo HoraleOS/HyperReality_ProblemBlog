@@ -327,7 +327,6 @@ const { video, poster, playLabel, muteLabel, seekLabel, fullscreenLabel } = Astr
         syncTime();
       });
 
-      // Sin `loop` nativo: al terminar, se reinicia muteado para no autoreproducir audio sin gesto del usuario.
       video.addEventListener('ended', () => {
         video.muted = true;
         video.currentTime = 0;

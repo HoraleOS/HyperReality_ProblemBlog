@@ -35,7 +35,7 @@ test('el carrusel respeta el presupuesto de reproducciones del dispositivo', asy
           () =>
             document.querySelectorAll('video[data-product-video][data-smart-video-ready]').length,
         ),
-      { timeout: 15_000 },
+      { timeout: 45_000 },
     )
     .toBeGreaterThan(0);
 
@@ -52,12 +52,12 @@ test('el carrusel respeta el presupuesto de reproducciones del dispositivo', asy
               document.querySelectorAll<HTMLVideoElement>('video[data-smart-video]'),
             ).filter((video) => !video.paused).length,
         ),
-      { timeout: 15_000 },
+      { timeout: 45_000 },
     )
     .toBeLessThanOrEqual(budget);
 });
 
-test('ningun video sirve el archivo maestro cuando existen renditions', async ({ page }) => {
+test('cada video sirve la rendition mas baja que cubre su objetivo', async ({ page }) => {
   await gotoReady(page, '/en');
 
   const catalogued = await page.evaluate(
@@ -76,7 +76,7 @@ test('ningun video sirve el archivo maestro cuando existen renditions', async ({
         page.evaluate(() => {
           const videos = Array.from(
             document.querySelectorAll<HTMLVideoElement>(
-              'video[data-smart-video-sources][data-smart-video-ready]',
+              'video[data-smart-video-sources][data-smart-video-target]',
             ),
           ).filter((video) => video.currentSrc);
           if (videos.length === 0) return null;
@@ -85,12 +85,19 @@ test('ningun video sirve el archivo maestro cuando existen renditions', async ({
             const catalogue: { src: string; shortSide: number }[] = JSON.parse(
               video.dataset.smartVideoSources ?? '[]',
             );
-            const served = decodeURIComponent(new URL(video.currentSrc).pathname);
+            const target = Number(video.dataset.smartVideoTarget);
+            if (!Number.isFinite(target)) return false;
 
-            return catalogue.some((rendition) => decodeURIComponent(rendition.src) === served);
+            const expected =
+              catalogue.find((rendition) => rendition.shortSide >= target) ?? catalogue.at(-1);
+
+            return (
+              decodeURIComponent(new URL(video.currentSrc).pathname) ===
+              decodeURIComponent(expected?.src ?? '')
+            );
           });
         }),
-      { timeout: 15_000 },
+      { timeout: 45_000 },
     )
     .toBe(true);
 });

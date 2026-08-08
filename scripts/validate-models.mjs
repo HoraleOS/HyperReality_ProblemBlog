@@ -110,7 +110,6 @@ function getJpegDimensions(image, label) {
   fail(`${label} no declara dimensiones JPEG`);
 }
 
-// KTX2 header: 12-byte magic + fixed uint32 fields (vkFormat, typeSize, pixelWidth, pixelHeight, ...).
 function getKtx2Dimensions(image, label) {
   if (image.length < 44 || !image.subarray(0, 12).equals(KTX2_MAGIC)) {
     fail(`${label} no contiene una firma KTX2 válida`);

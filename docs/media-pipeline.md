@@ -109,6 +109,21 @@ Por cada JPG/PNG final se generan `nombre.<ancho>.avif` y `nombre.<ancho>.webp` 
 
 El AVIF usa `yuv444p` para no degradar el croma de logos y texto. **Las imágenes con canal alfa solo generan WebP**: el codificador AVIF de ffmpeg descarta la transparencia sin avisar, así que emitirlas produciría un fondo opaco.
 
+### Poda de archivos maestro
+
+Una vez generadas las renditions, el archivo maestro solo servia de respaldo. Se elimina con:
+
+```sh
+npm run optimize:media -- --prune-masters          # simulacion
+npm run optimize:media -- --prune-masters --apply  # borrado real
+```
+
+Solo borra un maestro si **todos** los escalones de su plan existen y pesan mas de cero, y si la carpeta tiene poster. Cualquier otro caso lo conserva e informa por que.
+
+A partir de ahi la rendition mas alta pasa a ser el respaldo, y `findMedia()` deduce el nombre canonico desde las propias renditions. **Las renditions se vuelven la fuente de mayor calidad disponible**: para regenerarlas hace falta el original en `raw/`, que no esta versionado. Antes de podar, guarda los originales fuera del repositorio si vas a necesitarlos.
+
+Los maestros borrados siguen recuperables del historial de Git mientras no se reescriba.
+
 ### Escalones acoplados
 
 Los escalones de video y los anchos de imagen están declarados por duplicado en `scripts/optimize-media.mjs` y en `src/shared/media/types.ts`. Deben mantenerse iguales: el resolvedor de build solo emite las variantes que encuentra en disco y con el nombre exacto que espera, así que una variante generada fuera de esos escalones nunca llegaría al HTML.

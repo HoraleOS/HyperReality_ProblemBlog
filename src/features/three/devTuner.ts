@@ -694,9 +694,7 @@ function loadSlots(): Array<Snapshot | null> {
 function persist(slots: Array<Snapshot | null>): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 const SNAPSHOT_KEYS: readonly (keyof Snapshot)[] = [
@@ -749,9 +747,7 @@ function loadSession(): Session | null {
 function persistSession(session: Session): void {
   try {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function loadBase(): Snapshot | null {
@@ -768,9 +764,7 @@ function loadBase(): Snapshot | null {
 function persistBase(snapshot: Snapshot): void {
   try {
     window.localStorage.setItem(BASE_KEY, JSON.stringify(snapshot));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function loadPos(): { x: number; y: number; w?: number } | null {
@@ -795,9 +789,7 @@ function loadPos(): { x: number; y: number; w?: number } | null {
 function persistPos(x: number, y: number, w?: number): void {
   try {
     window.localStorage.setItem(POS_KEY, JSON.stringify({ x, y, w }));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function clamp(value: number, min: number, max: number): number {
