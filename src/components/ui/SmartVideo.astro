@@ -13,15 +13,21 @@ interface Props extends Omit<HTMLAttributes<'video'>, 'src' | 'poster' | 'preloa
   loop?: boolean;
 }
 
-const { src, poster, loop = true, ...rest } = Astro.props;
+const { src, poster, loop = true, style, ...rest } = Astro.props;
 
 const { src: resolvedSrc, renditions } = resolveVideo(src);
 const resolvedPoster = resolvePosterUrl(poster);
 const sources = renditions.length > 0 ? JSON.stringify(renditions) : undefined;
+
+const posterBackground = resolvedPoster
+  ? `background-image:url("${resolvedPoster}");background-size:cover;background-position:center;background-repeat:no-repeat;`
+  : '';
+const inlineStyle = `${posterBackground}${typeof style === 'string' ? style : ''}` || undefined;
 ---
 
 <video
   poster={resolvedPoster}
+  style={inlineStyle}
   loop={loop}
   muted
   playsinline

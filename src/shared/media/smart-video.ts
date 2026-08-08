@@ -111,6 +111,9 @@ export function getSmartVideo(element: HTMLVideoElement): SmartVideoHandle {
     } catch {}
   };
 
+  element.addEventListener('playing', () => {
+    element.style.backgroundImage = 'none';
+  });
   element.addEventListener('play', () => {
     playing.add(element);
     enforceLimit(element);
