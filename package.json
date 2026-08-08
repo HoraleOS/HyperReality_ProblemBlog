@@ -23,6 +23,7 @@
     "validate:build": "node scripts/validate-build.mjs",
     "validate:models": "node scripts/validate-models.mjs",
     "optimize:media": "node scripts/optimize-media.mjs",
+    "deploy:html-patch": "node scripts/deploy-html-patch.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
