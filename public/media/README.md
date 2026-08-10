@@ -80,6 +80,63 @@ El nombre del archivo no determina la tarjeta. Si hay video e imagen en un mismo
 - Proporción original sin recorte ni ampliación
 - Lado más largo limitado a 1920 px
 
+## Secuencias de frames por scroll
+
+`public/media/sequences/` guarda las animaciones que un `<canvas>` reproduce cuadro por cuadro
+mientras el usuario hace scroll. Cada secuencia parte de un video en `raw/`.
+
+```text
+public/media/sequences/
+└── <secuencia>/
+    ├── raw/
+    │   └── <secuencia>.mp4
+    ├── 480/
+    │   ├── 0001.avif
+    │   └── 0001.webp
+    ├── 960/
+    └── manifest.json
+```
+
+Las carpetas numeradas son el ancho en píxeles. Los frames se numeran desde `0001` con cuatro
+dígitos. `manifest.json` lo genera el script y es la única fuente de verdad: declara el total de
+frames, el relleno del nombre, los formatos y las variantes con su lado corto real.
+
+Para generar la secuencia:
+
+```sh
+npm run extract:frames
+```
+
+Opciones útiles:
+
+- `--only=<nombre>`: procesa una sola secuencia.
+- `--widths=480,960`: limita los anchos generados. El mayor de la lista también es el techo.
+- `--formats=avif`: reduce los formatos de salida.
+- `--fps=30` o `--frames=150`: controla cuántos frames se extraen.
+- `--image-crf=32` y `--webp-quality=78`: ajustan el peso por frame.
+- `--force`, `--dry-run`.
+- `--synthetic=<nombre> --synthetic-frames=60`: genera un video de prueba y su secuencia sin
+  necesidad del material real.
+
+Para mostrarla:
+
+```astro
+<ScrollSequence
+  name="<secuencia>"
+  label="Nombre accesible de la sección"
+  description="Descripción de la animación para lectores de pantalla."
+/>
+```
+
+Si la secuencia no existe, el componente no renderiza nada. `track` y `trackDesktop` definen la
+altura del recorrido en `svh`; con `prefers-reduced-motion` la sección se reduce a una pantalla y
+solo se dibuja el primer frame.
+
+La variante se elige por lado corto contra el tamaño del canvas en píxeles físicos. Un lienzo a
+pantalla completa en un móvil vertical de 2x necesita frames con más de 1300 px de lado corto, así
+que una secuencia apaisada obliga a recortar mucho. Decide antes de exportar si habrá una secuencia
+por orientación.
+
 ## Requisitos
 
 `ffmpeg` y `ffprobe` deben estar instalados y disponibles en el `PATH`. No son dependencias de npm.

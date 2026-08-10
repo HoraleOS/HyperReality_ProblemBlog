@@ -1,0 +1,146 @@
+---
+import { resolveFrameSequence } from '../../lib/frame-sequence';
+import { frameSequenceUrl } from '../../shared/media/frame-sequence';
+import {
+  FRAME_SEQUENCE_ATTRIBUTE,
+  FRAME_SEQUENCE_MANIFEST_ATTRIBUTE,
+} from '../../shared/media/types';
+
+interface Props {
+  name: string;
+  label: string;
+  description: string;
+  track?: number;
+  trackDesktop?: number;
+  class?: string;
+}
+
+const { name, label, description, track = 200, trackDesktop = 300, class: className } = Astro.props;
+
+const manifest = resolveFrameSequence(name);
+
+const posterSources = manifest
+  ? manifest.formats.map((format) => ({
+      type: `image/${format}`,
+      srcset: manifest.variants
+        .map((variant) => `${frameSequenceUrl(variant, format, 0, manifest.pad)} ${variant.width}w`)
+        .join(', '),
+    }))
+  : [];
+
+const posterFallback =
+  manifest && manifest.variants[0] && manifest.formats.at(-1)
+    ? frameSequenceUrl(manifest.variants[0], manifest.formats.at(-1)!, 0, manifest.pad)
+    : undefined;
+
+const trackStyle = `--sequence-track:${track}svh;--sequence-track-desktop:${trackDesktop}svh;`;
+---
+
+{
+  manifest ? (
+    <section
+      data-sequence-track
+      class:list={['relative w-full', className]}
+      style={trackStyle}
+      aria-label={label}
+    >
+      <div class="sticky top-0 h-[100svh] w-full overflow-hidden">
+        <canvas
+          class="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+          {...{ [FRAME_SEQUENCE_ATTRIBUTE]: true }}
+          {...{ [FRAME_SEQUENCE_MANIFEST_ATTRIBUTE]: JSON.stringify(manifest) }}
+        />
+
+        <picture>
+          {posterSources.map((source) => (
+            <source type={source.type} srcset={source.srcset} sizes="100vw" />
+          ))}
+          <img
+            data-sequence-poster
+            src={posterFallback}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
+
+        <p class="sr-only">{description}</p>
+      </div>
+    </section>
+  ) : null
+}
+
+<style>
+  [data-sequence-track] {
+    height: var(--sequence-track);
+  }
+
+  [data-sequence-poster] {
+    transition: opacity 300ms ease-out;
+  }
+
+  @media (min-width: 1280px) {
+    [data-sequence-track] {
+      height: var(--sequence-track-desktop);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sequence-track] {
+      height: 100svh;
+    }
+
+    [data-sequence-poster] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from '@motion/gsap';
+  import { createScrollScene } from '@motion/create-scroll-scene';
+  import { prefersReducedMotion } from '@motion/motion-preferences';
+  import { createFrameSequence, parseFrameSequenceManifest } from '@media/frame-sequence';
+  import { FRAME_SEQUENCE_ATTRIBUTE, FRAME_SEQUENCE_MANIFEST_ATTRIBUTE } from '@media/types';
+
+  const canvases = document.querySelectorAll<HTMLCanvasElement>(
+    `canvas[${FRAME_SEQUENCE_ATTRIBUTE}]`,
+  );
+
+  for (const canvas of canvases) {
+    const manifest = parseFrameSequenceManifest(
+      canvas.getAttribute(FRAME_SEQUENCE_MANIFEST_ATTRIBUTE),
+    );
+    const track = canvas.closest<HTMLElement>('[data-sequence-track]');
+    if (!manifest || !track) continue;
+
+    const poster = track.querySelector<HTMLElement>('[data-sequence-poster]');
+    const sequence = createFrameSequence(canvas, manifest, {
+      onFirstFrame: () => {
+        if (poster) poster.style.opacity = '0';
+      },
+    });
+    if (!sequence) continue;
+
+    const reduced = prefersReducedMotion();
+    void sequence.load(!reduced);
+    if (reduced) continue;
+
+    const state = { progress: 0 };
+    const timeline = gsap.timeline({ defaults: { ease: 'none' } });
+    timeline.to(state, {
+      progress: 1,
+      duration: 1,
+      onUpdate: () => sequence.draw(state.progress),
+    });
+
+    createScrollScene(timeline, {
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+    });
+  }
+</script>

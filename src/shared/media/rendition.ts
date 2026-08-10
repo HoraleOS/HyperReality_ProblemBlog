@@ -1,6 +1,6 @@
 import type { VideoRendition } from './types';
 
-const MAX_PIXEL_RATIO = 2;
+export const MAX_PIXEL_RATIO = 2;
 
 interface NetworkInformation {
   saveData?: boolean;
@@ -53,10 +53,10 @@ export function resolveTargetShortSide(element: Element): number {
   return measureShortSide(element) * ratio;
 }
 
-export function pickRendition(
-  renditions: VideoRendition[],
+export function pickRendition<T extends VideoRendition>(
+  renditions: T[],
   target: number,
-): VideoRendition | undefined {
+): T | undefined {
   if (renditions.length === 0) return undefined;
   return renditions.find((rendition) => rendition.shortSide >= target) ?? renditions.at(-1);
 }

@@ -8,9 +8,40 @@ export interface ImageSource {
   srcset: string;
 }
 
+export type FrameSequenceFormat = 'avif' | 'webp';
+
+export interface FrameSequenceVariant extends VideoRendition {
+  width: number;
+  height: number;
+}
+
+export interface FrameSequenceManifest {
+  name: string;
+  frames: number;
+  pad: number;
+  width: number;
+  height: number;
+  formats: FrameSequenceFormat[];
+  variants: FrameSequenceVariant[];
+}
+
 export const VIDEO_SHORT_SIDES = [480, 720, 1080] as const;
 
 export const IMAGE_WIDTHS = [480, 960, 1440] as const;
+
+export const FRAME_SEQUENCE_FORMATS = ['avif', 'webp'] as const;
+
+export const FRAME_SEQUENCE_DIR = 'media/sequences';
+
+export const FRAME_SEQUENCE_MANIFEST_FILE = 'manifest.json';
+
+export const FRAME_SEQUENCE_ATTRIBUTE = 'data-frame-sequence';
+
+export const FRAME_SEQUENCE_MANIFEST_ATTRIBUTE = 'data-frame-sequence-manifest';
+
+export const FRAME_SEQUENCE_READY_ATTRIBUTE = 'data-frame-sequence-ready';
+
+export const FRAME_SEQUENCE_TARGET_ATTRIBUTE = 'data-frame-sequence-target';
 
 export const SMART_VIDEO_ATTRIBUTE = 'data-smart-video';
 
