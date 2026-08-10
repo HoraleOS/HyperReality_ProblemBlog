@@ -61,6 +61,19 @@ El nombre del archivo no determina la tarjeta. Si hay video e imagen en un mismo
 5. Ejecuta `npm run typecheck` y `npm run build`.
 6. Revisa la landing en desktop, tablet/iPad y mobile, incluyendo ambas orientaciones cuando corresponda.
 
+El paso 2 ya no depende de la memoria: `npm run build` falla si publica una imagen o un video local
+sin sus variantes, nombrando la página y el archivo. Las fuentes remotas quedan fuera de esa
+comprobación porque el optimizador no puede procesarlas.
+
+## Cómo se muestran
+
+Usa `SmartImage` para imágenes y `SmartVideo` para videos. Ambos eligen la variante según el tamaño
+real del elemento, la densidad de pantalla y el ahorro de datos del dispositivo.
+
+`SmartVideo` se activa solo: carga la fuente y arranca la reproducción al entrar en pantalla sin que
+haya que cablear nada. Una sección puede tomar el control llamando a `observeSmartVideos` con sus
+propias opciones, y en ese caso el arranque automático no la toca.
+
 ## Resultado del optimizador
 
 ### Video

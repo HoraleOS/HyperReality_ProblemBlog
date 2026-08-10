@@ -18,6 +18,8 @@ const ENGLISH_MARKERS =
   /\b(the|and|for|with|that|this|from|your|are|their|which|about|into|these|when|been)\b/gi;
 const LANGUAGE_MARGIN = 1.5;
 const VIDEO_BLOCK = /<video\b([^>]*)>([\s\S]*?)<\/video>/gi;
+const SMART_IMAGE_BLOCK = /<picture\b[^>]*\bdata-smart-image\b[^>]*>([\s\S]*?)<\/picture>/gi;
+const REMOTE_SOURCE = /^(?:https?:)?\/\//i;
 
 const budgets = {
   standard: { raw: 500000, gzip: 150 * KIB, brotli: 125 * KIB },
@@ -208,6 +210,26 @@ function validateLazyMedia(indexHtml, pageName, prose) {
     if (/<source\b/i.test(inner)) {
       throw new Error(`${pageName} publica un <video> con <source> y rompe la carga diferida`);
     }
+
+    const fallback = attributes.match(/\sdata-smart-video-src\s*=\s*"([^"]*)"/i)?.[1];
+    if (
+      fallback &&
+      !REMOTE_SOURCE.test(fallback) &&
+      !/\sdata-smart-video-sources\s*=/i.test(attributes)
+    ) {
+      throw new Error(
+        `${pageName} publica ${fallback} sin renditions: ejecuta npm run optimize:media`,
+      );
+    }
+  }
+
+  for (const match of markup.matchAll(SMART_IMAGE_BLOCK)) {
+    const inner = match[1];
+    const source = inner.match(/<img\b[^>]*\ssrc\s*=\s*"([^"]*)"/i)?.[1];
+    if (!source || REMOTE_SOURCE.test(source)) continue;
+    if (/<source\b/i.test(inner)) continue;
+
+    throw new Error(`${pageName} publica ${source} sin variantes: ejecuta npm run optimize:media`);
   }
 
   return count;

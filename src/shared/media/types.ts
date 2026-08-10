@@ -59,4 +59,6 @@ export const SMART_VIDEO_FALLBACK_ATTRIBUTE = 'data-smart-video-src';
 
 export const SMART_VIDEO_READY_ATTRIBUTE = 'data-smart-video-ready';
 
+export const SMART_VIDEO_OBSERVED_ATTRIBUTE = 'data-smart-video-observed';
+
 export const SMART_VIDEO_TARGET_ATTRIBUTE = 'data-smart-video-target';

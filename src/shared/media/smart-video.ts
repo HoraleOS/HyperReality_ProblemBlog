@@ -7,6 +7,7 @@ import {
 } from './rendition';
 import {
   SMART_VIDEO_FALLBACK_ATTRIBUTE,
+  SMART_VIDEO_OBSERVED_ATTRIBUTE,
   SMART_VIDEO_READY_ATTRIBUTE,
   SMART_VIDEO_SOURCES_ATTRIBUTE,
   SMART_VIDEO_TARGET_ATTRIBUTE,
@@ -130,15 +131,22 @@ export function observeSmartVideos(
   elements: Iterable<HTMLVideoElement>,
   options: SmartVideoObserverOptions = {},
 ): () => void {
-  const videos = Array.from(elements);
+  const videos = Array.from(elements).filter(
+    (video) => !video.hasAttribute(SMART_VIDEO_OBSERVED_ATTRIBUTE),
+  );
   if (videos.length === 0) return () => {};
+
+  for (const video of videos) video.setAttribute(SMART_VIDEO_OBSERVED_ATTRIBUTE, 'true');
+
+  const release = () => {
+    for (const video of videos) video.removeAttribute(SMART_VIDEO_OBSERVED_ATTRIBUTE);
+  };
 
   const autoplay = (options.autoplay ?? true) && !prefersReducedMotion();
 
   if (!('IntersectionObserver' in window)) {
-    const first = videos[0];
-    if (first) getSmartVideo(first).prepare();
-    return () => {};
+    for (const video of videos) getSmartVideo(video).prepare();
+    return release;
   }
 
   const prepareMargin = options.prepareMargin ?? (prefersLightMedia() ? '0px' : '200px 0px');
@@ -178,5 +186,6 @@ export function observeSmartVideos(
   return () => {
     prepareObserver.disconnect();
     playbackObserver.disconnect();
+    release();
   };
 }

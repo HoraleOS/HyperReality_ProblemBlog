@@ -39,3 +39,25 @@ const inlineStyle = `${posterBackground}${typeof style === 'string' ? style : ''
 >
   <track kind="captions" />
 </video>
+
+<script>
+  import { observeSmartVideos } from '@media/smart-video';
+  import { SMART_VIDEO_ATTRIBUTE, SMART_VIDEO_OBSERVED_ATTRIBUTE } from '@media/types';
+
+  function observeUnclaimedVideos() {
+    const videos = document.querySelectorAll<HTMLVideoElement>(
+      `video[${SMART_VIDEO_ATTRIBUTE}]:not([${SMART_VIDEO_OBSERVED_ATTRIBUTE}])`,
+    );
+    if (videos.length > 0) observeSmartVideos(videos);
+  }
+
+  function scheduleObserve() {
+    window.requestAnimationFrame(observeUnclaimedVideos);
+  }
+
+  if (document.documentElement.dataset.domContentLoaded === 'true') {
+    scheduleObserve();
+  } else {
+    window.addEventListener('hr:dom-content-loaded', scheduleObserve, { once: true });
+  }
+</script>
