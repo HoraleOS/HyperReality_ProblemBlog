@@ -58,5 +58,8 @@ export function pickRendition<T extends VideoRendition>(
   target: number,
 ): T | undefined {
   if (renditions.length === 0) return undefined;
-  return renditions.find((rendition) => rendition.shortSide >= target) ?? renditions.at(-1);
+  return (
+    renditions.find((rendition) => rendition.shortSide >= target) ??
+    renditions[renditions.length - 1]
+  );
 }

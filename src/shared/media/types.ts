@@ -8,7 +8,7 @@ export interface ImageSource {
   srcset: string;
 }
 
-export type FrameSequenceFormat = 'avif' | 'webp';
+export type FrameSequenceFormat = 'avif' | 'webp' | 'jpg';
 
 export interface FrameSequenceVariant extends VideoRendition {
   width: number;
@@ -29,7 +29,15 @@ export const VIDEO_SHORT_SIDES = [480, 720, 1080] as const;
 
 export const IMAGE_WIDTHS = [480, 960, 1440] as const;
 
-export const FRAME_SEQUENCE_FORMATS = ['avif', 'webp'] as const;
+export const FRAME_SEQUENCE_FORMATS = ['avif', 'webp', 'jpg'] as const;
+
+export const FRAME_SEQUENCE_DEFAULT_FORMATS = ['avif', 'webp'] as const;
+
+export const FRAME_SEQUENCE_MIME: Record<FrameSequenceFormat, string> = {
+  avif: 'image/avif',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+};
 
 export const FRAME_SEQUENCE_DIR = 'media/sequences';
 

@@ -4,6 +4,7 @@ import { frameSequenceUrl } from '../../shared/media/frame-sequence';
 import {
   FRAME_SEQUENCE_ATTRIBUTE,
   FRAME_SEQUENCE_MANIFEST_ATTRIBUTE,
+  FRAME_SEQUENCE_MIME,
 } from '../../shared/media/types';
 
 interface Props {
@@ -21,30 +22,44 @@ const manifest = resolveFrameSequence(name);
 
 const posterSources = manifest
   ? manifest.formats.map((format) => ({
-      type: `image/${format}`,
+      type: FRAME_SEQUENCE_MIME[format],
       srcset: manifest.variants
         .map((variant) => `${frameSequenceUrl(variant, format, 0, manifest.pad)} ${variant.width}w`)
         .join(', '),
     }))
   : [];
 
-const posterFallback =
-  manifest && manifest.variants[0] && manifest.formats.at(-1)
-    ? frameSequenceUrl(manifest.variants[0], manifest.formats.at(-1)!, 0, manifest.pad)
-    : undefined;
+const posterFallback = manifest
+  ? frameSequenceUrl(
+      manifest.variants[0],
+      manifest.formats[manifest.formats.length - 1],
+      0,
+      manifest.pad,
+    )
+  : undefined;
 
-const trackStyle = `--sequence-track:${track}svh;--sequence-track-desktop:${trackDesktop}svh;`;
+const selector = `[data-sequence-track="${name}"]`;
+const trackCss = [
+  `${selector}{height:${track}vh;height:${track}svh;}`,
+  `@media (min-width:1280px){${selector}{height:${trackDesktop}vh;height:${trackDesktop}svh;}}`,
+  `@media (prefers-reduced-motion:reduce){${selector}{height:100vh;height:100svh;}}`,
+].join('');
 ---
 
 {
   manifest ? (
     <section
-      data-sequence-track
+      data-sequence-track={name}
       class:list={['relative w-full', className]}
-      style={trackStyle}
       aria-label={label}
     >
-      <div class="sticky top-0 h-[100svh] w-full overflow-hidden">
+      <style is:inline set:html={trackCss} />
+
+      <div
+        class="sticky top-0 w-full overflow-hidden"
+        style="height:100vh;height:100svh"
+        data-sequence-stage
+      >
         <canvas
           class="absolute inset-0 h-full w-full"
           aria-hidden="true"
@@ -73,25 +88,11 @@ const trackStyle = `--sequence-track:${track}svh;--sequence-track-desktop:${trac
 }
 
 <style>
-  [data-sequence-track] {
-    height: var(--sequence-track);
-  }
-
   [data-sequence-poster] {
     transition: opacity 300ms ease-out;
   }
 
-  @media (min-width: 1280px) {
-    [data-sequence-track] {
-      height: var(--sequence-track-desktop);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    [data-sequence-track] {
-      height: 100svh;
-    }
-
     [data-sequence-poster] {
       transition: none;
     }

@@ -11,8 +11,14 @@ import {
 } from './types';
 import type { FrameSequenceFormat, FrameSequenceManifest, FrameSequenceVariant } from './types';
 
+const RETENTION_BUDGET_LIGHT = 32 * 1024 * 1024;
+const RETENTION_BUDGET_COMPACT = 64 * 1024 * 1024;
+const RETENTION_BUDGET_DESKTOP = 256 * 1024 * 1024;
+const WINDOW_BACK_RATIO = 0.25;
+
 export interface FrameSequenceHandle {
   readonly total: number;
+  readonly retained: number;
   readonly variant: FrameSequenceVariant;
   draw(progress: number): void;
   load(full?: boolean): Promise<void>;
@@ -21,7 +27,6 @@ export interface FrameSequenceHandle {
 
 export interface FrameSequenceOptions {
   onFirstFrame?: () => void;
-  onComplete?: () => void;
 }
 
 function isFormat(value: unknown): value is FrameSequenceFormat {
@@ -35,7 +40,9 @@ function isVariant(value: unknown): value is FrameSequenceVariant {
     typeof candidate.src === 'string' &&
     typeof candidate.shortSide === 'number' &&
     typeof candidate.width === 'number' &&
-    typeof candidate.height === 'number'
+    typeof candidate.height === 'number' &&
+    candidate.width > 0 &&
+    candidate.height > 0
   );
 }
 
@@ -82,9 +89,18 @@ export function frameSequenceUrl(
   return `${variant.src}/${String(index + 1).padStart(pad, '0')}.${format}`;
 }
 
+function isCompactViewport(): boolean {
+  return !window.matchMedia('(min-width: 1280px)').matches;
+}
+
 function concurrencyLimit(): number {
   if (prefersLightMedia()) return 1;
-  return window.matchMedia('(min-width: 1280px)').matches ? 6 : 3;
+  return isCompactViewport() ? 3 : 6;
+}
+
+function retentionBudget(): number {
+  if (prefersLightMedia()) return RETENTION_BUDGET_LIGHT;
+  return isCompactViewport() ? RETENTION_BUDGET_COMPACT : RETENTION_BUDGET_DESKTOP;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -110,9 +126,21 @@ export function createFrameSequence(
   canvas.setAttribute(FRAME_SEQUENCE_TARGET_ATTRIBUTE, String(Math.round(target)));
 
   const total = manifest.frames;
+  const framePixels = Math.max(1, variant.width * variant.height * 4);
+  const retained = Math.max(2, Math.min(total, Math.floor(retentionBudget() / framePixels)));
   const images = new Array<HTMLImageElement | undefined>(total).fill(undefined);
+  const pending = new Set<number>();
+  const missing = new Set<number>();
+
+  let format: FrameSequenceFormat | undefined;
   let current = 0;
   let destroyed = false;
+
+  const windowStart = (): number => {
+    if (retained >= total) return 0;
+    const back = Math.floor(retained * WINDOW_BACK_RATIO);
+    return Math.max(0, Math.min(current - back, total - retained));
+  };
 
   const nearest = (index: number): HTMLImageElement | undefined => {
     for (let offset = 0; offset < total; offset += 1) {
@@ -152,42 +180,78 @@ export function createFrameSequence(
     paint(current);
   };
 
-  const observer =
-    typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : undefined;
-  observer?.observe(canvas);
+  let detachResize = () => {};
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => resize());
+    observer.observe(canvas);
+    detachResize = () => observer.disconnect();
+  } else {
+    const handler = () => resize();
+    window.addEventListener('resize', handler);
+    window.addEventListener('orientationchange', handler);
+    detachResize = () => {
+      window.removeEventListener('resize', handler);
+      window.removeEventListener('orientationchange', handler);
+    };
+  }
+
+  const evict = () => {
+    if (retained >= total) return;
+    const start = windowStart();
+    const end = start + retained - 1;
+    for (let index = 0; index < total; index += 1) {
+      if (index !== 0 && (index < start || index > end)) images[index] = undefined;
+    }
+  };
+
+  const pump = () => {
+    if (destroyed || !format) return;
+
+    const limit = concurrencyLimit();
+    if (pending.size >= limit) return;
+
+    const start = windowStart();
+    const end = Math.min(total - 1, start + retained - 1);
+    const queue: number[] = [];
+    for (let index = start; index <= end; index += 1) {
+      if (!images[index] && !pending.has(index) && !missing.has(index)) queue.push(index);
+    }
+    if (queue.length === 0) return;
+
+    queue.sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
+
+    const chosen = format;
+    for (const index of queue) {
+      if (pending.size >= limit) break;
+      pending.add(index);
+      loadImage(frameSequenceUrl(variant, chosen, index, manifest.pad))
+        .then((image) => {
+          if (destroyed) return;
+          images[index] = image;
+          if (index === current) paint(index);
+        })
+        .catch(() => {
+          missing.add(index);
+        })
+        .finally(() => {
+          pending.delete(index);
+          pump();
+        });
+    }
+  };
 
   const draw = (progress: number) => {
     const clamped = Math.min(Math.max(progress, 0), 1);
     const index = Math.round(clamped * (total - 1));
-    current = index;
+    if (index !== current) {
+      current = index;
+      evict();
+      pump();
+    }
     paint(index);
   };
 
-  const loadRest = async (format: FrameSequenceFormat) => {
-    let next = 1;
-    const limit = Math.max(1, Math.min(concurrencyLimit(), total - 1));
-
-    const worker = async () => {
-      while (!destroyed) {
-        const index = next;
-        next += 1;
-        if (index >= total) return;
-
-        try {
-          images[index] = await loadImage(frameSequenceUrl(variant, format, index, manifest.pad));
-        } catch {
-          return;
-        }
-        if (index === current) paint(index);
-      }
-    };
-
-    await Promise.all(Array.from({ length: limit }, worker));
-  };
-
   const load = async (full = true) => {
-    let format: FrameSequenceFormat | undefined;
-
     for (const candidate of manifest.formats) {
       try {
         images[0] = await loadImage(frameSequenceUrl(variant, candidate, 0, manifest.pad));
@@ -203,20 +267,15 @@ export function createFrameSequence(
     canvas.setAttribute(FRAME_SEQUENCE_READY_ATTRIBUTE, 'true');
     options.onFirstFrame?.();
 
-    if (!full || total < 2) {
-      options.onComplete?.();
-      return;
-    }
-
-    await loadRest(format);
-    if (!destroyed) options.onComplete?.();
+    if (full && total > 1) pump();
   };
 
   const destroy = () => {
     destroyed = true;
-    observer?.disconnect();
+    detachResize();
+    pending.clear();
     images.fill(undefined);
   };
 
-  return { total, variant, draw, load, destroy };
+  return { total, retained, variant, draw, load, destroy };
 }

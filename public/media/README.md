@@ -111,12 +111,22 @@ Opciones útiles:
 
 - `--only=<nombre>`: procesa una sola secuencia.
 - `--widths=480,960`: limita los anchos generados. El mayor de la lista también es el techo.
-- `--formats=avif`: reduce los formatos de salida.
+- `--formats=avif,webp`: formatos de salida. Por defecto `avif,webp`. Agrega `jpg` para cubrir
+  navegadores anteriores a WebP, a costa de casi duplicar el peso en disco.
 - `--fps=30` o `--frames=150`: controla cuántos frames se extraen.
-- `--image-crf=32` y `--webp-quality=78`: ajustan el peso por frame.
+- `--image-crf=32`, `--webp-quality=78`, `--jpeg-quality=4`: ajustan el peso por frame.
+- `--cpu-used=6`: velocidad de codificación AVIF. Menos es más lento y más pequeño.
 - `--force`, `--dry-run`.
 - `--synthetic=<nombre> --synthetic-frames=60`: genera un video de prueba y su secuencia sin
   necesidad del material real.
+
+Los frames que quedan de un formato retirado se borran solos en la siguiente corrida, así que el
+manifest y el disco no se desincronizan.
+
+AVIF no se puede escribir como secuencia numerada en una sola pasada: el muxer `image2` produce
+archivos que el navegador rechaza y el muxer `avif` ignora la numeración. El script extrae PNG a un
+directorio temporal del sistema y codifica cada frame por separado. Es el paso más lento y necesita
+espacio libre equivalente al ancho mayor que se esté generando.
 
 Para mostrarla:
 

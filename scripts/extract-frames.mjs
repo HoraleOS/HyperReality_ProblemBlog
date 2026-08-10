@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const publicDir = path.resolve(process.cwd(), 'public');
@@ -7,12 +8,13 @@ const sequencesDir = path.join(publicDir, 'media', 'sequences');
 
 const IMAGE_WIDTHS = [480, 960, 1440];
 const MAX_IMAGE_WIDTH = 1920;
-const FORMATS = ['avif', 'webp'];
+const SUPPORTED_FORMATS = ['avif', 'webp', 'jpg'];
+const DEFAULT_FORMATS = ['avif', 'webp'];
 const FRAME_PAD = 4;
 const MANIFEST_FILE = 'manifest.json';
 
 const SOURCE_VIDEO_EXTS = new Set(['.mov', '.mp4', '.m4v', '.webm', '.mkv', '.avi']);
-const FRAME_PATTERN = /^\d+\.(?:avif|webp)$/i;
+const FRAME_PATTERN = /^\d+\.(?:avif|webp|jpg)$/i;
 
 const args = process.argv.slice(2);
 const hasFlag = (name) => args.includes(`--${name}`);
@@ -27,6 +29,8 @@ const fpsOption = Number(readOption('fps', '30'));
 const framesOption = Number(readOption('frames', '0'));
 const imageCrf = readOption('image-crf', '32');
 const webpQuality = readOption('webp-quality', '78');
+const jpegQuality = readOption('jpeg-quality', '4');
+const cpuUsed = readOption('cpu-used', '6');
 const pixFmt = readOption('pix-fmt', 'yuv420p');
 const synthetic = readOption('synthetic');
 const syntheticFrames = Number(readOption('synthetic-frames', '60'));
@@ -44,8 +48,9 @@ const formats = readOption('formats')
   ? readOption('formats')
       .split(',')
       .map((value) => value.trim().toLowerCase())
-      .filter((value) => FORMATS.includes(value))
-  : FORMATS;
+      .filter((value) => SUPPORTED_FORMATS.includes(value))
+      .sort((a, b) => SUPPORTED_FORMATS.indexOf(a) - SUPPORTED_FORMATS.indexOf(b))
+  : DEFAULT_FORMATS;
 
 const stats = { generated: 0, skipped: 0, failed: 0, outputBytes: 0 };
 
@@ -133,14 +138,85 @@ function encoderArgs(format) {
       '-crf',
       imageCrf,
       '-cpu-used',
-      '6',
+      cpuUsed,
       '-still-picture',
       '1',
       '-pix_fmt',
       pixFmt,
     ];
   }
+  if (format === 'jpg') {
+    return ['-c:v', 'mjpeg', '-q:v', jpegQuality, '-pix_fmt', 'yuvj420p'];
+  }
   return ['-c:v', 'libwebp', '-quality', webpQuality, '-compression_level', '6'];
+}
+
+function pruneForeignFrames(dir) {
+  if (!fs.existsSync(dir)) return 0;
+
+  let removed = 0;
+  for (const file of fs.readdirSync(dir)) {
+    if (!FRAME_PATTERN.test(file)) continue;
+    if (formats.includes(path.extname(file).slice(1).toLowerCase())) continue;
+    if (!dryRun) fs.rmSync(path.join(dir, file));
+    removed += 1;
+  }
+  return removed;
+}
+
+function ffmpeg(args) {
+  execFileSync('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
+}
+
+function encodeSequence(input, outDir, format, fps, width) {
+  const filter = `fps=${fps},scale='min(${width},iw)':-2:flags=lanczos`;
+
+  if (format !== 'avif') {
+    ffmpeg([
+      '-y',
+      '-i',
+      input,
+      '-vf',
+      filter,
+      ...encoderArgs(format),
+      '-f',
+      'image2',
+      path.join(outDir, `%0${FRAME_PAD}d.${format}`),
+    ]);
+    return;
+  }
+
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'hr-frames-'));
+
+  try {
+    ffmpeg([
+      '-y',
+      '-i',
+      input,
+      '-vf',
+      filter,
+      '-f',
+      'image2',
+      path.join(staging, `%0${FRAME_PAD}d.png`),
+    ]);
+
+    const pngs = fs
+      .readdirSync(staging)
+      .filter((file) => file.endsWith('.png'))
+      .sort();
+
+    for (const png of pngs) {
+      ffmpeg([
+        '-y',
+        '-i',
+        path.join(staging, png),
+        ...encoderArgs('avif'),
+        path.join(outDir, png.replace(/\.png$/, '.avif')),
+      ]);
+    }
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
 }
 
 function extract(label, input, outDir, format, fps, width) {
@@ -153,15 +229,8 @@ function extract(label, input, outDir, format, fps, width) {
   fs.mkdirSync(outDir, { recursive: true });
   clearFrames(outDir, format);
 
-  const output = path.join(outDir, `%0${FRAME_PAD}d.${format}`);
-  const filter = `fps=${fps},scale='min(${width},iw)':-2:flags=lanczos`;
-
   try {
-    execFileSync(
-      'ffmpeg',
-      ['-y', '-i', input, '-vf', filter, ...encoderArgs(format), '-f', 'image2', output],
-      { stdio: ['ignore', 'ignore', 'pipe'] },
-    );
+    encodeSequence(input, outDir, format, fps, width);
     const size = directorySize(outDir, format);
     const count = listFrames(outDir, format).length;
     stats.generated += count;
@@ -290,6 +359,11 @@ function processSequence(name) {
         continue;
       }
       extract(`${name} → ${entry.width}w ${format}`, source, entry.dir, format, fps, entry.width);
+    }
+
+    const orphans = pruneForeignFrames(entry.dir);
+    if (orphans > 0) {
+      console.log(`· ${name} → ${entry.width}w: ${orphans} frames de formatos retirados`);
     }
   }
 
