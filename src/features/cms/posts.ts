@@ -47,9 +47,16 @@ export const BLOG_SEGMENT: Record<Locale, string> = {
   en: 'articles',
 };
 
+export const BLOG_PAGE_SIZE = 12;
+
 export function blogPostPath(slug: string, locale: Locale): string {
   const path = `/${BLOG_SEGMENT[locale]}/${slug}`;
   return locale === 'es' ? path : `/${locale}${path}`;
+}
+
+export function blogArchivePath(locale: Locale, page = 1): string {
+  const base = locale === 'es' ? `/${BLOG_SEGMENT[locale]}` : `/${locale}/${BLOG_SEGMENT[locale]}`;
+  return page > 1 ? `${base}/${page}` : base;
 }
 
 function accentForSlug(slug: string): string {
@@ -371,6 +378,32 @@ export async function getLatestPosts({
   }
 }
 
+const rawPostsCache = new Map<Locale, Promise<WpRestPost[]>>();
+
+function allWpPosts(baseUrl: string, locale: Locale): Promise<WpRestPost[]> {
+  const cached = rawPostsCache.get(locale);
+  if (cached) return cached;
+
+  const pending = fetchAllWpPosts(baseUrl, locale).catch((error: unknown) => {
+    rawPostsCache.delete(locale);
+    throw error;
+  });
+
+  rawPostsCache.set(locale, pending);
+  return pending;
+}
+
+export async function getAllPosts(locale: Locale): Promise<BlogPost[]> {
+  const baseUrl = import.meta.env.WP_API_URL;
+
+  if (!baseUrl) {
+    return sortByNewest(mockPosts(locale, blogPostSeeds.length));
+  }
+
+  const raw = await allWpPosts(baseUrl, locale);
+  return sortByNewest(raw.map((post) => mapWpPostToBlogPost(post, locale)));
+}
+
 export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
   const baseUrl = import.meta.env.WP_API_URL;
   const siteOrigin = import.meta.env.SITE_URL;
@@ -379,7 +412,7 @@ export async function getAllArticles(locale: Locale): Promise<BlogArticle[]> {
     return mockArticles(locale, siteOrigin);
   }
 
-  const raw = await fetchAllWpPosts(baseUrl, locale);
+  const raw = await allWpPosts(baseUrl, locale);
 
   return sortByNewest(
     raw.map((post) => {

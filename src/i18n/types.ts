@@ -86,6 +86,19 @@ export interface TranslationSchema {
     tagContent3d: string;
     empty: string;
     viewAll: string;
+    archive: {
+      metaTitle: string;
+      metaDescription: string;
+      title1: string;
+      title2: string;
+      intro: string;
+      countLabel: string;
+      paginationLabel: string;
+      previous: string;
+      next: string;
+      pageLabel: string;
+      ofLabel: string;
+    };
     article: {
       publishedOn: string;
       readingTime: string;

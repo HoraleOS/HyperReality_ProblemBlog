@@ -140,6 +140,20 @@ export const en: TranslationSchema = {
     tagContent3d: '3D Content',
     empty: 'New stories coming soon.',
     viewAll: 'Read more blogs',
+    archive: {
+      metaTitle: 'Blog | Hyper Reality',
+      metaDescription:
+        'Articles on augmented reality, virtual reality, CGI and immersive experiences for brands.',
+      title1: 'HYPER',
+      title2: 'BLOGS',
+      intro: 'Ideas, cases and lessons from our extended reality projects.',
+      countLabel: 'articles',
+      paginationLabel: 'Article pagination',
+      previous: 'Previous',
+      next: 'Next',
+      pageLabel: 'Page',
+      ofLabel: 'of',
+    },
     article: {
       publishedOn: 'Published on',
       readingTime: 'min read',

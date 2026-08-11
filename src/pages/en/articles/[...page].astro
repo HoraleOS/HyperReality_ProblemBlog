@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/layout/Header.astro';
+import ArticlesLanding from '../../../components/pages/ArticlesLanding.astro';
+import { BLOG_PAGE_SIZE, getAllPosts, type BlogPost } from '../../../features/cms/posts';
+import { useTranslations } from '../../../i18n/utils';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getAllPosts('en');
+  return paginate(posts, { pageSize: BLOG_PAGE_SIZE });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<BlogPost> };
+const t = useTranslations('en');
+const archive = t.blog.archive;
+const title =
+  page.currentPage > 1
+    ? `${archive.title1} ${archive.title2} · ${archive.pageLabel} ${page.currentPage} | Hyper Reality`
+    : archive.metaTitle;
+---
+
+<Layout title={title} description={archive.metaDescription} lang="en" showPreloader={false}>
+  <Header />
+  <ArticlesLanding locale="en" page={page} />
+</Layout>

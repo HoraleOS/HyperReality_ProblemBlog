@@ -1,14 +1,13 @@
 ---
 import { getLocaleFromUrl, useTranslations } from '../../i18n/utils';
-import { getLatestPosts } from '../../features/cms/posts';
+import { blogArchivePath, getLatestPosts } from '../../features/cms/posts';
 import BlogCard from './BlogCard.astro';
 import Button from '../ui/Button.astro';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const posts = await getLatestPosts({ locale, limit: 4 });
-const baseUrl = import.meta.env.WP_API_URL;
-const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
+const blogArchiveUrl = blogArchivePath(locale);
 ---
 
 <section
@@ -42,7 +41,7 @@ const blogArchiveUrl = baseUrl ? new URL('/blog/', baseUrl).toString() : '#';
     }
 
     <div data-blog-cta>
-      <Button href={blogArchiveUrl} variant="outline" target="_blank" rel="noopener">
+      <Button href={blogArchiveUrl} variant="outline">
         {t.blog.viewAll}
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
           <path
