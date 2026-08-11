@@ -47,7 +47,7 @@ export const BLOG_SEGMENT: Record<Locale, string> = {
   en: 'articles',
 };
 
-export const BLOG_PAGE_SIZE = 12;
+export const BLOG_PAGE_SIZE = 8;
 
 export function blogPostPath(slug: string, locale: Locale): string {
   const path = `/${BLOG_SEGMENT[locale]}/${slug}`;
